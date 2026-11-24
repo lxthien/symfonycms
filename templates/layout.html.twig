@@ -23,8 +23,8 @@
         <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}">
         <link rel="icon" href="{{ asset('favicon.ico') }}" type="image/x-icon">
         <link rel="manifest" href="/site.webmanifest">
-        <meta name="msapplication-TileColor" content="#da532c">
-        <meta name="theme-color" content="#ffffff">
+        <meta name="msapplication-TileColor" content="#1e3a5f">
+        <meta name="theme-color" content="#1e3a5f">
         
         <meta name="geo.region" content="VI-VN">
         <meta name="geo.placename" content="Ho Chi Minh, Viet Nam">
@@ -33,7 +33,9 @@
         {% block robots %}<meta name="robots" content="index, follow">{% endblock %}
         <meta name="revisit-after" content="1 days">
         
-        {# Preload critical fonts #}
+        {# Preload critical self-hosted Vietnamese fonts & icons #}
+        <link rel="preload" href="{{ asset('assets/fonts/be-vietnam-pro/be-vietnam-pro-0.woff2') }}" as="font" type="font/woff2" crossorigin>
+        <link rel="preload" href="{{ asset('assets/fonts/be-vietnam-pro/be-vietnam-pro-9.woff2') }}" as="font" type="font/woff2" crossorigin>
         <link rel="preload" href="{{ asset('build/fonts/fa-solid-900.woff2') }}" as="font" type="font/woff2" crossorigin>
         <link rel="preload" href="{{ asset('build/fonts/fa-brands-400.woff2') }}" as="font" type="font/woff2" crossorigin>
         {% block lcpPreload %}{% endblock %}
@@ -75,32 +77,29 @@
         <!-- Google Tag Manager -->
         {% if app.environment == 'prod' %}
         <script>
-            document.addEventListener('DOMContentLoaded', () => { /** init gtm after 3500 seconds - this could be adjusted */
-                setTimeout(initGTM, 3500);
-            });
-            document.addEventListener('scroll', initGTMOnEvent);
-            document.addEventListener('mousemove', initGTMOnEvent);
-            document.addEventListener('touchstart', initGTMOnEvent);
-
-            function initGTMOnEvent(event) {
-                initGTM();
-                event.currentTarget.removeEventListener(event.type, initGTMOnEvent); // remove the event listener that got triggered
-            }
-            
+            window.dataLayer = window.dataLayer || [];
             function initGTM() {
-                if (window.gtmDidInit) {
-                    return false;
-                }
-                window.gtmDidInit = true; // flag to ensure script does not get added to DOM more than once.
+                if (window.gtmDidInit) return;
+                window.gtmDidInit = true;
+                window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
                 const script = document.createElement('script');
-                script.type = 'text/javascript';
                 script.async = true;
-                // ensure PageViews is always tracked (on script load)
-                script.onload = () => {
-                    dataLayer.push({event: 'gtm.js', 'gtm.start': new Date().getTime(), 'gtm.uniqueEventId': 0});
-                };
                 script.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-PKBMR78';
                 document.head.appendChild(script);
+            }
+            function initGTMOnEvent() {
+                initGTM();
+                ['scroll', 'mousemove', 'touchstart', 'pointerdown', 'keydown'].forEach((evt) => {
+                    document.removeEventListener(evt, initGTMOnEvent);
+                });
+            }
+            if (/[?&]gtm_debug=/.test(window.location.search)) {
+                initGTM();
+            } else {
+                document.addEventListener('DOMContentLoaded', () => { setTimeout(initGTM, 2500); });
+                ['scroll', 'mousemove', 'touchstart', 'pointerdown', 'keydown'].forEach((evt) => {
+                    document.addEventListener(evt, initGTMOnEvent, { passive: true, once: true });
+                });
             }
         </script>
         {% endif %}
@@ -114,6 +113,7 @@
         </style>
         <link href="{{ asset('build/css/app.css') }}" rel="preload stylesheet" as="style" onload="this.rel='stylesheet'" >
         <noscript><link rel="stylesheet" href="{{ asset('build/css/app.css') }}"></noscript>
+        <link rel="stylesheet" href="{{ asset('build/css/nav.css') }}">
         {% block stylesheets %}{% endblock %}
     </head>
     <body>
@@ -121,8 +121,7 @@
         <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PKBMR78" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         {% endif %}
         <div class="container-fluid wrapper">
-            {{ include('layout/header.html.twig') }}
-            {{ include('layout/menu.html.twig') }}
+            {% include 'layout/site_header.html.twig' with { header_overlay: false } %}
             {{ include('layout/slide.html.twig') }}
 
             <main id="main-content">
@@ -138,6 +137,7 @@
             {% endblock %}
 
             {{ get_setting('facebookMessenger')|raw }}
+            <script defer src="{{ asset('assets/js/front/nav.js') }}"></script>
         </div>
     </body>
 </html>

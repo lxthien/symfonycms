@@ -1,85 +1,297 @@
-{% extends 'layout.html.twig' %}
+{% extends 'layout_home.html.twig' %}
 
-{% block title %}{{ post.getPageTitle() is not null ? post.getPageTitle() : post.getTitle() }}{% endblock %}
-{% block description %}{{ post.getPageDescription() is not null ? post.getPageDescription() : post.getDescription() }}{% endblock %}
-{% block keyword %}{{ post.getPageKeyword() }}{% endblock %}
+{% set hasPost = post is defined and post is not null %}
+{% set seoTitle = hasPost and post.getPageTitle() is not null ? post.getPageTitle() : (hasPost ? post.getTitle() : 'Liên Hệ Xây Dựng Minh Duy') %}
+{% set seoDesc = hasPost and post.getPageDescription() is not null ? post.getPageDescription() : (hasPost and post.getDescription() ? post.getDescription()|striptags : 'Liên hệ Xây Dựng Minh Duy để được kỹ sư tư vấn trực tiếp, khảo sát hiện trạng miễn phí và nhận bảng dự toán chi tiết tại TP.HCM.') %}
+{% set heroBgRaw = asset('/assets/images/xay-nha-tron-goi-nha-pho-3-tang.jpg') %}
+{% set heroBgWebp = convert_images.webpConvert2(heroBgRaw, '') %}
+{% set heroDisplayImg = heroBgWebp ? asset(heroBgWebp) : heroBgRaw %}
+{% set contactUrl = absolute_url(path('contact')) %}
+{% set companyAddress = get_setting('companyAddress') %}
+{% set googleMapsPlaceUrl = 'https://www.google.com/maps/place/X%C3%82Y+D%E1%BB%B0NG+MINH+DUY/@10.7498673,106.7050454,17z/data=!4m6!3m5!1s0x31752f85bb58d12d:0x23e09b54066a52fe!8m2!3d10.749862!4d106.7076257!16s%2Fg%2F11j01hy2fg' %}
+{% set googleMapsEmbedUrl = 'https://maps.google.com/maps?q=10.749862,106.7076257%20(X%C3%82Y%20D%E1%BB%B0NG%20MINH%20DUY)&hl=vi&z=17&output=embed' %}
 
-{% block structuredOpenGraph %}
-    <meta property="og:type" content="article" />
-    <meta property="og:title" content="{{ post.getPageTitle() is not null ? post.getPageTitle() : post.getTitle() }}" />
-    <meta property="og:description" content="{{ post.getPageDescription() is not null ? post.getPageDescription() : post.getDescription() }}" />
+{% set breadcrumbItems = [
+    { 'name': 'Trang chủ', 'url': path('homepage') },
+    { 'name': 'Liên hệ', 'url': path('contact') }
+] %}
+
+{% block title %}{{ seoTitle }}{% endblock %}
+{% block description %}{{ seoDesc }}{% endblock %}
+{% block keyword %}{{ hasPost and post.getPageKeyword() ? post.getPageKeyword() : get_setting('pageKeyword') }}{% endblock %}
+
+{% block canonical %}
+    <link rel="canonical" href="{{ contactUrl }}">
 {% endblock %}
 
-{% block body %}
-    {# Hero Section #}
-    <div class="contact-hero">
-        <div class="container">
-            <h1 class="hero-title">Liên hệ với chúng tôi</h1>
-            <p class="hero-subtitle">Chúng tôi luôn sẵn sàng lắng nghe và hỗ trợ bạn</p>
-        </div>
-    </div>
+{% block lcpPreload %}
+    <link rel="preload" as="image" href="{{ heroDisplayImg }}" fetchpriority="high">
+{% endblock %}
 
-    <div class="contact-page">
-        <div class="container">
-            <div class="contact-wrapper">
-                {# Contact Info Cards #}
-                <div class="contact-info-section">
-                    <div class="info-cards">
-                        <div class="info-card">
-                            <div class="info-icon">
-                                <i class="fas fa-map-marker-alt"></i>
-                            </div>
-                            <div class="info-content">
-                                <h3>Địa chỉ văn phòng</h3>
-                                <p>{{ get_setting('companyAddress') }}</p>
+{% block structuredOpenGraph %}
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="{{ seoTitle }}">
+    <meta property="og:description" content="{{ seoDesc }}">
+    <meta property="og:image" content="{{ absolute_url(asset('/assets/images/xaydungminhduy-2.jpg')) }}">
+    <meta property="og:image:alt" content="{{ seoTitle }}">
+{% endblock %}
+
+{% block twitterImage %}
+    <meta name="twitter:image" content="{{ absolute_url(asset('/assets/images/xaydungminhduy-2.jpg')) }}">
+{% endblock %}
+
+{% block structuredWebSite %}
+    {{ schema_site() }}
+    {{ schema_breadcrumb(breadcrumbItems) }}
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "ContactPage",
+        "@id": "{{ contactUrl }}#contactpage",
+        "url": "{{ contactUrl }}",
+        "name": {{ seoTitle|json_encode(constant('JSON_UNESCAPED_UNICODE'))|raw }},
+        "description": {{ seoDesc|json_encode(constant('JSON_UNESCAPED_UNICODE'))|raw }},
+        "inLanguage": "vi-VN",
+        "mainEntity": {
+            "@type": "HomeAndConstructionBusiness",
+            "name": "Xây Dựng Minh Duy",
+            "url": "{{ absolute_url(path('homepage')) }}",
+            "telephone": "{{ get_setting('hotLine2') }}",
+            "email": "{{ get_setting('emailContact') }}",
+            "hasMap": "{{ googleMapsPlaceUrl }}",
+            "geo": {
+                "@type": "GeoCoordinates",
+                "latitude": 10.749862,
+                "longitude": 106.7076257
+            },
+            "address": {
+                "@type": "PostalAddress",
+                "streetAddress": {{ companyAddress|json_encode(constant('JSON_UNESCAPED_UNICODE'))|raw }},
+                "addressLocality": "TP. Hồ Chí Minh",
+                "addressCountry": "VN"
+            }
+        }
+    }
+    </script>
+{% endblock %}
+
+{% block site_header %}
+    {% include 'layout/site_header.html.twig' with { header_overlay: false } %}
+{% endblock %}
+
+{% block page_scripts %}{% endblock %}
+
+{% block body %}
+    {# ================================================================
+       1. QUIET LUXURY ARCHITECTURAL PHOTO BREADCRUMB & CONTACT HERO
+       ================================================================ #}
+    <section class="relative overflow-hidden bg-[#071120] py-12 lg:py-16 text-white">
+        <div class="pointer-events-none absolute inset-0" aria-hidden="true">
+            <img
+                src="{{ heroDisplayImg }}"
+                alt=""
+                width="1600"
+                height="900"
+                fetchpriority="high"
+                decoding="async"
+                class="h-full w-full object-cover object-[68%_22%]"
+            >
+            <div class="absolute inset-0 bg-gradient-to-r from-[#071120]/96 via-[#0E2038]/88 to-[#163052]/62"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#071120]/92 via-transparent to-[#071120]/45"></div>
+            <div
+                class="absolute inset-0 opacity-[0.04]"
+                style="background-image: linear-gradient(to right, #FFFFFF 1px, transparent 1px), linear-gradient(to bottom, #FFFFFF 1px, transparent 1px); background-size: 64px 64px;"
+            ></div>
+        </div>
+
+        <div class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <nav aria-label="Breadcrumb" class="mb-5">
+                <ol class="inline-flex flex-wrap items-center gap-2 rounded-[2px] border border-white/15 bg-[#071120]/65 px-3.5 py-1.5 text-xs text-[#D2DFEE] backdrop-blur-xs">
+                    <li>
+                        <a href="{{ path('homepage') }}" class="inline-flex items-center gap-1.5 transition-colors hover:text-white">
+                            <svg class="h-3.5 w-3.5 text-[#C9A96E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+                            <span>Trang chủ</span>
+                        </a>
+                    </li>
+                    <li class="text-white/35" aria-hidden="true">/</li>
+                    <li aria-current="page" class="font-semibold text-[#EADBC0]">Liên hệ</li>
+                </ol>
+            </nav>
+
+            <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+                <div class="max-w-3xl">
+                    <div class="mb-3.5 inline-flex items-center gap-3">
+                        <span class="h-px w-8 bg-[#C9A96E]" aria-hidden="true"></span>
+                        <span class="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#C9A96E]">
+                            Tư Vấn &amp; Khảo Sát Miễn Phí · Xây Dựng Minh Duy
+                        </span>
+                    </div>
+                    <h1 id="contact-hero-title" class="font-display text-3xl sm:text-4xl lg:text-[44px] font-medium leading-[1.15] tracking-[-0.015em] text-white">
+                        Liên Hệ Tư Vấn &amp; Đặt Lịch Khảo Sát
+                    </h1>
+                    <p class="mt-3.5 max-w-2xl text-[15px] sm:text-[16px] leading-[1.75] text-[#D2DFEE]">
+                        Trao đổi trực tiếp cùng đội ngũ kỹ sư Xây Dựng Minh Duy về phương án thiết kế, thi công nhà phố, biệt thự hoặc cải tạo nhà — trực tiếp thi công, không bán thầu.
+                    </p>
+                </div>
+
+                <div class="flex shrink-0 flex-wrap items-center gap-3 text-xs text-[#D2DFEE]">
+                    <span class="inline-flex items-center gap-2 rounded-[2px] border border-[#C9A96E]/35 bg-[#071120]/55 px-3.5 py-2 font-medium text-white backdrop-blur-xs">
+                        <svg class="h-3.5 w-3.5 text-[#C9A96E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        <span>Thứ 2 – Thứ 7: 7:30 – 17:30 · Hotline 24/7</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {# ================================================================
+       2. TWO-COLUMN QUIET LUXURY CONTACT HUB & CONSULTATION FORM
+       ================================================================ #}
+    <section class="bg-[#F7F9FB] py-8 lg:py-12">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start lg:gap-6">
+                {# LEFT COLUMN: Quiet Luxury Contact Hub + 3-Step Process + Estimator Link #}
+                <div class="space-y-5 lg:col-span-5">
+                    {# 1. Quiet Luxury Dark-Navy Contact Hub #}
+                    <div class="overflow-hidden rounded-[2px] border border-[#1E3A5F] bg-gradient-to-b from-[#071120] via-[#0E2038] to-[#163052] text-white shadow-lg">
+                        <div class="border-b border-white/12 bg-white/[0.03] px-5 py-4 sm:px-6 sm:py-5">
+                            <span class="block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#C9A96E]">Kênh kết nối chính thức</span>
+                            <div class="mt-2.5 flex items-center gap-3.5">
+                                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-[2px] border border-[#C9A96E]/40 bg-white/[0.06] text-[#C9A96E]">
+                                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+                                </div>
+                                <div>
+                                    <h2 class="font-display text-xl font-medium leading-snug text-white">Thông Tin Liên Hệ Trực Tiếp</h2>
+                                    <p class="mt-0.5 text-xs text-[#B8C7DB]">Công Ty TNHH Xây Dựng Minh Duy</p>
+                                </div>
                             </div>
                         </div>
-                        <div class="info-card">
-                            <div class="info-icon">
-                                <i class="fas fa-phone-alt"></i>
-                            </div>
-                            <div class="info-content">
-                                <h3>Hotline</h3>
-                                <p><a href="tel:{{ get_setting('hotLine2') }}">{{ get_setting('hotLine1') }}</a> - Mr Minh</p>
-                            </div>
+
+                        <div class="px-5 py-2 sm:px-6">
+                            <ul class="divide-y divide-white/10">
+                                <li class="flex items-center gap-3.5 py-3.5">
+                                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-[2px] border border-[#C9A96E]/30 bg-white/[0.06] text-[#C9A96E]">
+                                        <svg class="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                                    </span>
+                                    <div class="min-w-0">
+                                        <span class="block text-[10px] font-semibold uppercase tracking-[0.14em] text-[#96AAC2]">Hotline tư vấn 24/7 (Mr. Minh)</span>
+                                        <a href="tel:{{ get_setting('hotLine2') }}" class="mt-0.5 block text-xl font-bold leading-tight tabular-nums tracking-tight text-white transition-colors hover:text-[#EADBC0]">
+                                            {{ get_setting('hotLine1') }}
+                                        </a>
+                                    </div>
+                                </li>
+                                <li class="flex items-start gap-3.5 py-3.5">
+                                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-[2px] border border-[#C9A96E]/30 bg-white/[0.06] text-[#C9A96E]">
+                                        <svg class="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                                    </span>
+                                    <div class="min-w-0">
+                                        <span class="block text-[10px] font-semibold uppercase tracking-[0.14em] text-[#96AAC2]">Văn phòng đại diện</span>
+                                        <span class="mt-0.5 block text-sm font-medium leading-snug text-white">{{ companyAddress }}</span>
+                                    </div>
+                                </li>
+                                <li class="flex items-center gap-3.5 py-3.5">
+                                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-[2px] border border-[#C9A96E]/30 bg-white/[0.06] text-[#C9A96E]">
+                                        <svg class="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                                    </span>
+                                    <div class="min-w-0">
+                                        <span class="block text-[10px] font-semibold uppercase tracking-[0.14em] text-[#96AAC2]">Email tiếp nhận hồ sơ</span>
+                                        <a href="mailto:{{ get_setting('emailContact') }}" class="mt-0.5 block break-all text-sm font-semibold text-white transition-colors hover:text-[#EADBC0]">
+                                            {{ get_setting('emailContact') }}
+                                        </a>
+                                    </div>
+                                </li>
+                                <li class="flex items-center gap-3.5 py-3.5">
+                                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-[2px] border border-[#C9A96E]/30 bg-white/[0.06] text-[#C9A96E]">
+                                        <svg class="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                                    </span>
+                                    <div class="min-w-0">
+                                        <span class="block text-[10px] font-semibold uppercase tracking-[0.14em] text-[#96AAC2]">Website chính thức</span>
+                                        <a href="{{ path('homepage') }}" class="mt-0.5 block text-sm font-semibold text-white transition-colors hover:text-[#EADBC0]">
+                                            {{ get_setting('companyWebsite') }}
+                                        </a>
+                                    </div>
+                                </li>
+                            </ul>
                         </div>
-                        <div class="info-card">
-                            <div class="info-icon">
-                                <i class="fas fa-envelope"></i>
-                            </div>
-                            <div class="info-content">
-                                <h3>Email</h3>
-                                <p><a href="mailto:{{ get_setting('emailContact') }}">{{ get_setting('emailContact') }}</a></p>
-                            </div>
-                        </div>
-                        <div class="info-card">
-                            <div class="info-icon">
-                                <i class="fas fa-globe"></i>
-                            </div>
-                            <div class="info-content">
-                                <h3>Website</h3>
-                                <p><a href="{{ path('homepage') }}" target="_blank">{{ get_setting('companyWebsite') }}</a></p>
+
+                        <div class="border-t border-white/12 bg-[#071120]/55 px-5 py-4 sm:px-6">
+                            <p class="mb-2.5 text-[11px] font-medium text-[#96AAC2]">Kết nối nhanh với kỹ sư phụ trách:</p>
+                            <div class="grid grid-cols-3 gap-2">
+                                <a href="tel:{{ get_setting('hotLine2') }}" class="flex h-10 items-center justify-center rounded-[2px] bg-white text-xs font-semibold text-[#0B1829] transition-colors hover:bg-[#F5EFE4]">
+                                    Gọi ngay
+                                </a>
+                                <a href="https://zalo.me/{{ get_setting('hotLine1')|replace({'.': ''}) }}" target="_blank" rel="nofollow noreferrer" class="flex h-10 items-center justify-center rounded-[2px] border border-white/25 bg-white/5 text-xs font-semibold text-white transition-colors hover:border-[#C9A96E] hover:bg-white/10 hover:text-[#EADBC0]">
+                                    Nhắn Zalo
+                                </a>
+                                <a href="https://m.me/minhduyconstruction" target="_blank" rel="nofollow noreferrer" class="flex h-10 items-center justify-center rounded-[2px] border border-white/25 bg-white/5 text-xs font-semibold text-white transition-colors hover:border-[#C9A96E] hover:bg-white/10 hover:text-[#EADBC0]">
+                                    Messenger
+                                </a>
                             </div>
                         </div>
                     </div>
+
+                    {# 2. Direct-Execution Commitments (Complements the 6-Step Workflow below) #}
+                    <div class="rounded-[2px] border border-[#DCE4EE] bg-white p-5">
+                        <div class="border-b border-[#E3E8EF] pb-3.5">
+                            <span class="block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#7D5E26]">Nguyên tắc thi công</span>
+                            <h2 class="mt-0.5 font-display text-lg font-medium text-[#0E1724]">
+                                Cam Kết Từ Xây Dựng Minh Duy
+                            </h2>
+                        </div>
+                        <ul class="mt-4 space-y-3 text-sm text-[#334155]">
+                            <li class="flex items-start gap-2.5">
+                                <svg class="mt-0.5 h-4 w-4 shrink-0 text-[#7D5E26]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                                <span><strong class="font-semibold text-[#0E1724]">Trực tiếp thi công, không bán thầu:</strong> Đội ngũ kỹ sư và thợ cơ hữu triển khai xuyên suốt từ móng đến hoàn thiện.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <svg class="mt-0.5 h-4 w-4 shrink-0 text-[#7D5E26]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                                <span><strong class="font-semibold text-[#0E1724]">Giám sát trực tiếp bởi Founder Lê Xuân Minh:</strong> Kiểm soát nghiệm thu kết cấu, chống thấm và tiến độ từng giai đoạn.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <svg class="mt-0.5 h-4 w-4 shrink-0 text-[#7D5E26]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                                <span><strong class="font-semibold text-[#0E1724]">Dự toán minh bạch &amp; khảo sát miễn phí:</strong> Bóc tách rõ chủng loại vật tư, không phát sinh ngoài hợp đồng đã thống nhất.</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    {# 3. Link to Online Cost Estimator #}
+                    <div class="flex items-center justify-between gap-4 rounded-[2px] border border-[#DCE4EE] bg-white p-4 sm:p-5">
+                        <div>
+                            <span class="block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#7D5E26]">Công cụ trực tuyến</span>
+                            <p class="mt-0.5 text-sm font-semibold text-[#0E1724]">Muốn ước tính ngân sách sơ bộ trước?</p>
+                            <p class="mt-0.5 text-xs text-[#526071]">Tính nhanh chi phí theo diện tích, số tầng, móng và mái.</p>
+                        </div>
+                        <a href="{{ path('caculator_cost_construction') }}" class="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-[2px] bg-[#0B1829] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#1E3A5F]">
+                            <span>Dự toán ngay</span>
+                            <svg class="h-3.5 w-3.5 text-[#EADBC0]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+                        </a>
+                    </div>
                 </div>
 
-                {# Contact Form Section #}
-                <div class="contact-form-section">
-                    <div class="form-container">
-                        <div class="form-header">
-                            <h2><i class="fas fa-paper-plane"></i> Gửi tin nhắn cho chúng tôi</h2>
-                            <p>Điền thông tin bên dưới, chúng tôi sẽ liên hệ lại trong thời gian sớm nhất</p>
+                {# RIGHT COLUMN: Consultation & Quote Request Form + Updated Google Maps #}
+                <div class="lg:col-span-7">
+                    <div id="form-tu-van" class="rounded-[2px] border border-[#DCE4EE] bg-white p-5 sm:p-6 lg:p-7 scroll-mt-24">
+                        <div class="border-b border-[#E3E8EF] pb-4">
+                            <span class="block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#7D5E26]">Phản hồi trực tiếp từ kỹ sư</span>
+                            <h2 class="mt-1 font-display text-2xl font-medium tracking-[-0.015em] text-[#0E1724]">
+                                Gửi Yêu Cầu Tư Vấn &amp; Báo Giá
+                            </h2>
+                            <p class="mt-1 text-sm text-[#526071]">
+                                Điền thông tin bên dưới — kỹ sư Xây Dựng Minh Duy sẽ liên hệ trao đổi trực tiếp theo nhu cầu thực tế của bạn.
+                            </p>
                         </div>
 
                         {% for message in app.flashes('error') %}
-                            <div class="alert alert-danger" role="alert">
-                                <i class="fas fa-exclamation-circle"></i> {{ message }}
+                            <div role="alert" class="mt-5 flex items-start gap-2.5 rounded-[2px] border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-sm font-medium text-[#7F1D1D]">
+                                <svg class="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                                <span>{{ message }}</span>
                             </div>
                         {% endfor %}
+
                         {% for message in app.flashes('notice') %}
-                            <div class="alert alert-success" role="alert">
-                                <i class="fas fa-check-circle"></i> {{ message }}
+                            <div role="status" class="mt-5 flex items-start gap-2.5 rounded-[2px] border border-[#C5DFCE] bg-[#EFF7F2] px-4 py-3 text-sm font-medium text-[#144937]">
+                                <svg class="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                                <span>{{ message }}</span>
                             </div>
                             <script>
                                 window.dataLayer = window.dataLayer || [];
@@ -89,51 +301,105 @@
                             </script>
                         {% endfor %}
 
-                        {{ form_start(form, {'attr': {'class': 'contact-form', 'id': 'contact-form'}}) }}
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label class="form-label" for="{{ form.name.vars.id }}">
-                                        <i class="fas fa-user"></i> {{ form.name.vars.label|trans }}
+                        {{ form_start(form, {'attr': {'class': 'mt-5 space-y-4', 'id': 'contact-form'}}) }}
+                            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                <div>
+                                    <label for="{{ form.name.vars.id }}" class="mb-1.5 block text-xs font-semibold text-[#334155]">
+                                        {{ form.name.vars.label|trans }} <span class="text-[#B91C1C]" aria-hidden="true">*</span>
                                     </label>
-                                    {{ form_widget(form.name, {'attr': {'class': 'form-control', 'placeholder': 'Nhập họ tên của bạn'}}) }}
-                                    {{ form_errors(form.name) }}
+                                    {{ form_widget(form.name, {'attr': {
+                                        'class': 'h-11 w-full rounded-[2px] border border-[#CBD5E1] bg-white px-3.5 text-sm text-[#0E1724] placeholder:text-[#64748B] focus:border-[#1E3A5F] focus:outline-none',
+                                        'placeholder': 'Nhập họ và tên của bạn'
+                                    }}) }}
+                                    <div class="mt-1 text-xs font-medium text-[#B91C1C]">{{ form_errors(form.name) }}</div>
                                 </div>
-                                <div class="form-group">
-                                    <label class="form-label" for="{{ form.phone.vars.id }}">
-                                        <i class="fas fa-phone"></i> {{ form.phone.vars.label|trans }}
+
+                                <div>
+                                    <label for="{{ form.phone.vars.id }}" class="mb-1.5 block text-xs font-semibold text-[#334155]">
+                                        {{ form.phone.vars.label|trans }} <span class="text-[#B91C1C]" aria-hidden="true">*</span>
                                     </label>
-                                    {{ form_widget(form.phone, {'attr': {'class': 'form-control', 'placeholder': 'Nhập số điện thoại'}}) }}
-                                    {{ form_errors(form.phone) }}
+                                    {{ form_widget(form.phone, {'attr': {
+                                        'class': 'h-11 w-full rounded-[2px] border border-[#CBD5E1] bg-white px-3.5 text-sm tabular-nums text-[#0E1724] placeholder:text-[#64748B] focus:border-[#1E3A5F] focus:outline-none',
+                                        'placeholder': 'Nhập số điện thoại liên hệ'
+                                    }}) }}
+                                    <div class="mt-1 text-xs font-medium text-[#B91C1C]">{{ form_errors(form.phone) }}</div>
                                 </div>
                             </div>
-                            <div class="form-group">
-                                <label class="form-label" for="{{ form.email.vars.id }}">
-                                    <i class="fas fa-envelope"></i> {{ form.email.vars.label|trans }}
+
+                            <div>
+                                <label for="{{ form.email.vars.id }}" class="mb-1.5 block text-xs font-semibold text-[#334155]">
+                                    {{ form.email.vars.label|trans }}
                                 </label>
-                                {{ form_widget(form.email, {'attr': {'class': 'form-control', 'placeholder': 'Nhập địa chỉ email'}}) }}
-                                {{ form_errors(form.email) }}
+                                {{ form_widget(form.email, {'attr': {
+                                    'class': 'h-11 w-full rounded-[2px] border border-[#CBD5E1] bg-white px-3.5 text-sm text-[#0E1724] placeholder:text-[#64748B] focus:border-[#1E3A5F] focus:outline-none',
+                                    'placeholder': 'Nhập địa chỉ email nhận bảng dự toán (tùy chọn)'
+                                }}) }}
+                                <div class="mt-1 text-xs font-medium text-[#B91C1C]">{{ form_errors(form.email) }}</div>
                             </div>
-                            <div class="form-group">
-                                <label class="form-label" for="{{ form.contents.vars.id }}">
-                                    <i class="fas fa-comment-alt"></i> {{ form.contents.vars.label|trans }}
+
+                            <div>
+                                <label for="{{ form.contents.vars.id }}" class="mb-1.5 block text-xs font-semibold text-[#334155]">
+                                    {{ form.contents.vars.label|trans }} <span class="text-[#B91C1C]" aria-hidden="true">*</span>
                                 </label>
-                                {{ form_widget(form.contents, {'attr': {'class': 'form-control', 'placeholder': 'Nhập nội dung tin nhắn...', 'rows': '5'}}) }}
-                                {{ form_errors(form.contents) }}
+                                {{ form_widget(form.contents, {'attr': {
+                                    'class': 'w-full rounded-[2px] border border-[#CBD5E1] bg-white px-3.5 py-3 text-sm leading-relaxed text-[#0E1724] placeholder:text-[#64748B] focus:border-[#1E3A5F] focus:outline-none',
+                                    'placeholder': 'Ví dụ: Xây nhà phố 5x16m (1 trệt 2 lầu) tại Quận 7, muốn tư vấn xây trọn gói và thời gian dự kiến khởi công...',
+                                    'rows': '5'
+                                }}) }}
+                                <div class="mt-1 text-xs font-medium text-[#B91C1C]">{{ form_errors(form.contents) }}</div>
                             </div>
-                            <div class="form-group recaptcha-group">
+
+                            <div class="pt-1">
                                 {{ form_widget(form.recaptcha) }}
-                                {{ form_errors(form.recaptcha) }}
+                                <div class="mt-1 text-xs font-medium text-[#B91C1C]">{{ form_errors(form.recaptcha) }}</div>
                             </div>
-                            <div class="form-actions">
-                                <button type="submit" class="btn-submit">
-                                    <i class="fas fa-paper-plane"></i>
-                                    <span>Gửi tin nhắn</span>
+
+                            <div class="flex flex-col justify-between gap-3 border-t border-[#EEF2F7] pt-4 sm:flex-row sm:items-center">
+                                <p class="text-xs text-[#526071]">
+                                    Thông tin của bạn được bảo mật tuyệt đối theo <a href="{{ path('news_show', {'slug': 'chinh-sach-bao-mat-thong-tin'}) }}" class="font-medium text-[#1E3A5F] hover:underline">Chính sách bảo mật</a>.
+                                </p>
+                                <button type="submit" class="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-[2px] bg-[#0B1829] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#1E3A5F] cursor-pointer">
+                                    <span>Gửi yêu cầu tư vấn</span>
+                                    <svg class="h-4 w-4 text-[#EADBC0]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
                                 </button>
                             </div>
                         {{ form_end(form) }}
                     </div>
+
+                    {# Office Map Card — XÂY DỰNG MINH DUY (10.749862, 106.7076257) #}
+                    <div class="mt-5 overflow-hidden rounded-[2px] border border-[#DCE4EE] bg-white">
+                        <div class="flex flex-col justify-between gap-2 border-b border-[#E3E8EF] px-5 py-3.5 sm:flex-row sm:items-center">
+                            <div class="flex items-center gap-2.5">
+                                <svg class="h-4 w-4 shrink-0 text-[#7D5E26]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                                <h2 class="font-display text-base font-medium text-[#0E1724]">Bản Đồ Văn Phòng Xây Dựng Minh Duy</h2>
+                            </div>
+                            <a href="{{ googleMapsPlaceUrl }}" target="_blank" rel="nofollow noreferrer" class="border-b border-[#C9A96E] pb-0.5 text-xs font-semibold text-[#1E3A5F] transition-colors hover:border-[#0B1829] hover:text-[#0B1829]">
+                                Mở chỉ đường Google Maps &rarr;
+                            </a>
+                        </div>
+                        <div class="h-[300px] w-full bg-[#EEF2F7]">
+                            <iframe
+                                title="Bản đồ văn phòng Công Ty Xây Dựng Minh Duy"
+                                src="{{ googleMapsEmbedUrl }}"
+                                width="100%"
+                                height="300"
+                                loading="lazy"
+                                referrerpolicy="no-referrer-when-downgrade"
+                                class="h-full w-full border-0"
+                            ></iframe>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
+    </section>
+
+    {# ================================================================
+       3. UNIFIED 6-STEP ARCHITECTURAL WORKFLOW (Synced with Homepage)
+       ================================================================ #}
+    {% include 'components/workflow_section.html.twig' with {
+        section_classes: 'border-t border-[#E3E8EF] bg-white py-14 lg:py-20',
+        cta_href: '#form-tu-van',
+        cta_label: 'Gửi yêu cầu khảo sát ngay'
+    } %}
 {% endblock %}

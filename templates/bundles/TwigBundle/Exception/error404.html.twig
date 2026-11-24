@@ -1,26 +1,6 @@
-{% extends 'layout.html.twig' %}
-
-{% block robots %}
-<meta name="robots" content="nofollow, noindex" />
-{% endblock %}
-
-{% block body %}
-    <div class="container wrapper-container">
-        <div class="row">
-            <div class="col-12 col-md-12 col-lg-12">
-                <div class="error">
-                    <h1 class="text-danger text-center">
-                        {{ 'http_error.name'|trans({ '%status_code%': 404 }) }}
-                    </h1>
-
-                    <p class="lead text-center">
-                        {{ 'http_error_404.description'|trans }}
-                    </p>
-                    <p class="text-center">
-                        {{ 'http_error_404.suggestion'|trans({ '%url%': path('homepage') })|raw }}
-                    </p>
-                </div>
-            </div>
-        </div>
-    </div>
-{% endblock %}
+{% set error_code = 404 %}
+{% set error_badge = 'Không Tìm Thấy Nội Dung · HTTP 404' %}
+{% set error_title = 'Trang Bạn Tìm Kiếm Không Tồn Tại' %}
+{% set error_description = 'Đường dẫn này có thể đã được cập nhật, di chuyển sang chuyên mục mới hoặc nhập chưa chính xác. Bạn có thể tìm kiếm nội dung bên dưới hoặc quay về trang chủ Xây Dựng Minh Duy.' %}
+{% set error_show_search = true %}
+{% extends '@Twig/Exception/_error_layout.html.twig' %}

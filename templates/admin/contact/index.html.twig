@@ -16,7 +16,9 @@
                                 <thead>
                                     <tr>
                                         <th>{{ 'label.author'|trans }}</th>
+                                        <th>{{ 'label.phone'|trans }}</th>
                                         <th>{{ 'label.email'|trans }}</th>
+                                        <th>Nguồn trang</th>
                                         <th>{{ 'label.published_at'|trans }}</th>
                                         <th>{{ 'label.actions'|trans }}</th>
                                     </tr>
@@ -25,7 +27,15 @@
                                     {% for row in objects %}
                                         <tr>
                                             <td>{{ row.getName() }}</td>
+                                            <td>{{ row.getPhone() }}</td>
                                             <td>{{ row.getEmail() }}</td>
+                                            <td>
+                                                {% if row.getSourcePage() %}
+                                                    <span class="badge badge-info">{{ row.getSourcePage() }}</span>
+                                                {% else %}
+                                                    <span class="text-muted">/lien-he</span>
+                                                {% endif %}
+                                            </td>
                                             <td>{{ row.getCreatedAt() | localizeddate('medium', 'short', null, 'Asia/Ho_Chi_Minh', 'd/M/YYYY') }}</td>
                                             <td>
                                                 <div class="item-actions">

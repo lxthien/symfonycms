@@ -1,75 +1,97 @@
 // ============================================
-// COLOR PALETTE - MODERN CONSTRUCTION THEME
+// COLOR SYSTEM — PREMIUM MINIMALISM (#1E3A5F)
+// Production Primary Navy (Thuy sinh Moc - 1988 Mau Thin)
 // ============================================
 
-// Base Colors
+// Base Neutrals — Pure Architectural Gallery Canvas
 $white: #ffffff;
-$black: #000000;
+$black: #0e1724;
 
-// Gray Scale
-$gray100: #f8f9fa;
-$gray200: #e9ecef;
-$gray300: #dee2e6;
-$gray400: #ced4da;
-$gray500: #adb5bd;
-$gray600: #6c757d;
-$gray700: #495057;
-$gray800: #343a40;
-$gray900: #212529;
+// Cool Architectural Slate Scale
+$gray100: #f7f9fb;
+$gray200: #eef2f7;
+$gray300: #e3e8ef;
+$gray400: #c5d0de;
+$gray500: #8c9bae;
+$gray600: #526071;
+$gray700: #384658;
+$gray800: #1e2c3e;
+$gray900: #0e1724;
 
-// Legacy gray names (for backward compatibility)
-$gray94: #F9F9F9;
-$grayf1: #f1f1f1;
-$mercury: #e2e2e2;
-$gallery: #ededed;
-$geyser: #DBE0E8;
-$mineShaft: #222222;
+// Legacy gray aliases
+$gray94: #f7f9fb;
+$grayf1: #eef2f7;
+$mercury: #e3e8ef;
+$gallery: #f7f9fb;
+$geyser: #dce3ec;
+$mineShaft: #0e1724;
 
-// Primary Colors - Corporate Blue Theme
-$primaryColor: #1e3a5f;      // Deep corporate blue for headers
-$primaryColor2: #2563a8;     // Vibrant blue for accents
-$primaryDark: #142740;       // Darker shade for depth
+// Brand Primary — Production Deep Architectural Navy (#1E3A5F)
+$navyPrimary: #1e3a5f;      // Production signature primary color
+$navyDeep: #11233b;         // Midnight navy anchor (hero, footer, top bar)
+$navyDarker: #0c192a;       // Deepest architectural navy (footer base)
+$navyHover: #152c49;        // Deep hover state
+$navyAccent: #2c5282;       // Refined slate-blue link & active highlight
 
-// Secondary Colors - Vibrant Orange
-$secondaryColor: #ff6b35;    // Energetic orange for CTAs
-$secondaryLight: #ff8c5a;    // Lighter orange for hover
+// Legacy SCSS variables harmonized to Production #1E3A5F Premium Minimalism
+$primaryColor: $navyPrimary;
+$primaryColor2: $navyAccent;
+$primaryDark: $navyDeep;
+$secondaryColor: $navyPrimary;
+$secondaryLight: $navyAccent;
 
-// Accent Colors
-$accentGreen: #28a745;       // Success/Trust color
-$accentTeal: #17a2b8;        // Info color
+// Semantic Accents (restrained)
+$accentGreen: #1e6049;
+$accentTeal: #2c5282;
+$red: #b91c1c;
+$chambray: #1e3a5f;
+$killarney: #1e6049;
+$fadedJade: #2c5282;
 
-// Legacy accent colors
-$red: #FF0000;
-$chambray: #3C5A98;
-$killarney: #356649;
-$fadedJade: #3C746B;
+// Restrained Architectural Gradients
+$gradientPrimary: linear-gradient(135deg, $navyDeep 0%, $navyPrimary 100%);
+$gradientSecondary: linear-gradient(135deg, $navyPrimary 0%, $navyAccent 100%);
+$gradientHeader: linear-gradient(90deg, $navyDarker 0%, $navyDeep 100%);
 
-// Gradients
-$gradientPrimary: linear-gradient(135deg, $primaryColor 0%, $primaryColor2 100%);
-$gradientSecondary: linear-gradient(135deg, $secondaryColor 0%, #ff8c5a 100%);
-$gradientHeader: linear-gradient(90deg, $primaryColor 0%, darken($primaryColor2, 10%) 100%);
-
-// Shadows
-$shadowSm: 0 2px 4px rgba($black, 0.08);
-$shadowMd: 0 4px 12px rgba($black, 0.12);
-$shadowLg: 0 8px 24px rgba($black, 0.16);
+// Minimalist Shadows (whisper-light, offset + soft blur)
+$shadowSm: 0 2px 8px rgba(14, 23, 36, 0.05);
+$shadowMd: 0 8px 24px rgba(14, 23, 36, 0.08);
+$shadowLg: 0 18px 40px rgba(14, 23, 36, 0.13);
 
 // Transitions
-$transitionFast: 0.2s ease;
-$transitionNormal: 0.3s ease;
+$transitionFast: 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+$transitionNormal: 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 
 :root {
-    --md-primary: #F37021;            /* Cam thương hiệu Minh Duy */
-    --md-primary-dark: #D85A0F;       /* Cam đậm khi hover */
-    --md-primary-light: #FFF4EC;      /* Cam nhạt nền box */
-    --md-primary-tint: #FFE4D1;       /* Cam pastel viền box */
-    --md-blue: #1E5AA8;               /* Xanh dương cho stat phụ */
-    --md-blue-light: #EAF2FB;
-    --md-green: #2E7D4F;              /* Xanh lá cho stat tích cực */
-    --md-green-light: #E8F5EE;
-    --md-text: #1F2937;               /* Text chính */
-    --md-text-soft: #4B5563;          /* Text phụ */
-    --md-border: #E5E7EB;             /* Viền nhẹ */
-    --md-radius: 8px;                 /* Bo góc */
-    --md-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    // Premium Minimalism (#1E3A5F) Semantic Tokens
+    --md-bg: #FFFFFF;
+    --md-surface: #FFFFFF;
+    --md-surface-alt: #F7F9FB;
+    --md-navy: #1E3A5F;
+    --md-navy-deep: #11233B;
+    --md-navy-darker: #0C192A;
+    --md-navy-hover: #152C49;
+    --md-navy-accent: #2C5282;
+    --md-navy-tint: #EEF2F7;
+    --md-obsidian: #0E1724;
+    --md-ink-muted: #526071;
+    --md-ink-on-dark: #F8FAFC;
+    --md-ink-on-dark-muted: #B8C7DB;
+    --md-border: #E3E8EF;
+    --md-border-strong: #CBD5E1;
+    --md-border-dark: rgba(248, 250, 252, 0.14);
+
+    // Backward-compatible tokens
+    --md-primary: #1E3A5F;
+    --md-primary-dark: #11233B;
+    --md-primary-light: #F7F9FB;
+    --md-primary-tint: #DCE5F0;
+    --md-blue: #1E3A5F;
+    --md-blue-light: #EEF2F7;
+    --md-green: #1E6049;
+    --md-green-light: #E9F3EF;
+    --md-text: #0E1724;
+    --md-text-soft: #526071;
+    --md-radius: 6px;
+    --md-shadow: 0 8px 24px rgba(14, 23, 36, 0.07);
 }

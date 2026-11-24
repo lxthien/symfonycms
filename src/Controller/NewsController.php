@@ -259,7 +259,13 @@ class NewsController extends AbstractController
 
         $qAs = $post->getQa();
         $imageSize = $this->getPostImageSize($post);
-        $template = $post->isPage() ? 'news/page.html.twig' : 'news/show.html.twig';
+        if ($post->isPage()) {
+            $template = 'news/page.html.twig';
+        } elseif ($post->getTemplate() === '1_column') {
+            $template = 'news/show_landing.html.twig';
+        } else {
+            $template = 'news/show.html.twig';
+        }
         $parameters = array(
             'post' => $post,
             'qAs' => !empty($qAs) ? json_decode($qAs) : NULL,
@@ -275,11 +281,46 @@ class NewsController extends AbstractController
             'imageSize' => $imageSize,
         );
 
-        if (!$post->isPage()) {
+        if ($post->isPage()) {
+            $pageAncestors = array();
+            $visited = $post->getId() ? array($post->getId() => true) : array();
+            $cursor = $post->getParent();
+            while ($cursor !== null) {
+                $cursorId = $cursor->getId();
+                if ($cursorId && isset($visited[$cursorId])) {
+                    break;
+                }
+                if ($cursorId) {
+                    $visited[$cursorId] = true;
+                }
+                $pageAncestors[] = array(
+                    'name' => $cursor->getTitle(),
+                    'url' => $cursor->getStatus() === News::STATUS_PUBLISHED
+                        ? $this->generateUrl('news_show', array('slug' => $cursor->getUrl()))
+                        : null,
+                );
+                $cursor = $cursor->getParent();
+            }
+            $parameters['pageAncestors'] = array_reverse($pageAncestors);
+        } else {
             $parameters['articleBody'] = $articleBody;
             $parameters['wordCount'] = str_word_count($articleBody);
             $parameters['relatedNews'] = !empty($relatedNews) ? $relatedNews : NULL;
             $parameters['category'] = $category;
+
+            if ($template === 'news/show.html.twig') {
+                $parameters['recentNews'] = $postRepository->createQueryBuilder('r')
+                    ->where('r.postType = :postType')
+                    ->andWhere('r.status = :status')
+                    ->andWhere('r.id != :currentId')
+                    ->setParameter('postType', 'post')
+                    ->setParameter('status', News::STATUS_PUBLISHED)
+                    ->setParameter('currentId', $post->getId())
+                    ->orderBy('r.createdAt', 'DESC')
+                    ->setMaxResults(5)
+                    ->getQuery()
+                    ->getResult();
+            }
         }
 
         $response = $this->render($template, $parameters);
@@ -1132,15 +1173,16 @@ class NewsController extends AbstractController
 
     /**
      * @Route("/chi-phi-xay-dung", name="caculator_cost_construction")
-     * 
+     *
      */
     public function caculatorCostConstructionAction(Request $request, $type = null)
     {
+        // Keep lightweight Symfony form (GET) for embedded legacy sidebar/page widgets
         $form = $this->createFormBuilder(null, array(
             'csrf_protection' => false,
         ))
             ->setAction($this->generateUrl('caculator_cost_construction'))
-            ->setMethod('POST')
+            ->setMethod('GET')
             ->add('type', ChoiceType::class, array(
                 'choices' => array(
                     'Nhà phố' => 1,
@@ -1182,18 +1224,18 @@ class NewsController extends AbstractController
             ))
             ->add('mong', ChoiceType::class, array(
                 'choices' => array(
-                    'Móng đài cọc' => 1,
-                    'Móng băng' => 2,
+                    'Móng cọc (Móng đài)' => 2,
+                    'Móng băng' => 1,
                     'Móng đơn' => 3,
                 ),
                 'label' => 'Móng nhà'
             ))
             ->add('mai', ChoiceType::class, array(
                 'choices' => array(
-                    'Mái bằng đúc BTCT' => 1,
-                    'Mái lợp tôn lạnh' => 2,
-                    'Mái xà gồ thép lợp ngói' => 3,
-                    'Mái đúc BTCT lợp ngói' => 4,
+                    'Mái BTCT' => 2,
+                    'Mái tôn' => 1,
+                    'Xà gồ + ngói' => 3,
+                    'BTCT + ngói' => 4,
                 ),
                 'label' => 'Mái nhà'
             ))
@@ -1207,116 +1249,159 @@ class NewsController extends AbstractController
 
         $form->handleRequest($request);
 
-        $costs = [];
+        // Single source of truth for Minh Duy 2026 reference pricing & area coefficients
+        $calcConfig = array(
+            'unitPrices' => array(
+                // loainha => [loaixay (1=phần thô, 2=trọn gói) => [mucdautu (1=Phổ thông, 2=Khá, 3=Cao cấp)]]
+                1 => array(
+                    1 => array(1 => 3500000, 2 => 3800000, 3 => 4200000),
+                    2 => array(1 => 5400000, 2 => 6200000, 3 => 7400000),
+                ),
+                2 => array(
+                    1 => array(1 => 4000000, 2 => 4400000, 3 => 4800000),
+                    2 => array(1 => 6200000, 2 => 7200000, 3 => 8500000),
+                ),
+                3 => array(
+                    1 => array(1 => 3300000, 2 => 3500000, 3 => 3700000),
+                    2 => array(1 => 4600000, 2 => 5200000, 3 => 5900000),
+                ),
+            ),
+            'houseLabels' => array(1 => 'Nhà phố', 2 => 'Biệt thự', 3 => 'Nhà cấp 4'),
+            'serviceLabels' => array(1 => 'Xây nhà phần thô & nhân công hoàn thiện', 2 => 'Xây nhà trọn gói (chìa khóa trao tay)'),
+            'tierLabels' => array(1 => 'Phổ thông (Trung bình)', 2 => 'Khá (TB – Khá)', 3 => 'Cao cấp (Khá+)'),
+            'facadeExtra' => array(1 => 0, 2 => 150000),
+            'alleyExtra' => array(1 => 0, 2 => 100000, 3 => 250000),
+            'alleyLabels' => array(1 => 'Hẻm rộng hơn 5m', 2 => 'Hẻm rộng 3m – 5m', 3 => 'Hẻm nhỏ hơn 3m'),
+            'foundation' => array(
+                1 => array('label' => 'Móng băng', 'coef' => 0.55),
+                2 => array('label' => 'Móng cọc (Móng đài)', 'coef' => 0.45),
+                3 => array('label' => 'Móng đơn', 'coef' => 0.30),
+            ),
+            'basement' => array(
+                1 => array('label' => 'Không tầng hầm', 'coef' => 0.0),
+                2 => array('label' => 'Tầng hầm (độ sâu 1.0 – 1.2m)', 'coef' => 1.5),
+                3 => array('label' => 'Tầng hầm (độ sâu 1.2 – 1.5m)', 'coef' => 1.7),
+                4 => array('label' => 'Tầng hầm (độ sâu 1.5 – 1.7m)', 'coef' => 1.8),
+                5 => array('label' => 'Tầng hầm (độ sâu 1.7 – 2.0m)', 'coef' => 2.0),
+                6 => array('label' => 'Tầng hầm (độ sâu 2.0 – 2.5m)', 'coef' => 2.2),
+                7 => array('label' => 'Tầng hầm (độ sâu 2.5 – 3.0m)', 'coef' => 2.5),
+            ),
+            'terrace' => array(
+                1 => array('label' => 'Sân thượng (không mái)', 'coef' => 0.45),
+                2 => array('label' => 'Sân thượng có mái / giàn lam', 'coef' => 0.65),
+            ),
+            'roof' => array(
+                1 => array('label' => 'Mái tôn', 'coef' => 0.30),
+                2 => array('label' => 'Mái bê tông cốt thép (BTCT)', 'coef' => 0.45),
+                3 => array('label' => 'Mái xà gồ thép + lợp ngói', 'coef' => 0.70),
+                4 => array('label' => 'Mái BTCT + lợp ngói', 'coef' => 1.00),
+            ),
+            'mezzanineVoidCoef' => 0.50,
+            'gardenCoef' => 0.70,
+            'balconyDepth' => 1.0,
+        );
 
-        if ($form->isSubmitted() && $form->isValid()) {
-            $type = $form->get('type')->getData();
-            $method = $form->get('method')->getData();
-            $long = $form->get('long')->getData();
-            $wide = $form->get('wide')->getData();
-            $floor = $form->get('floor')->getData() ? $form->get('floor')->getData() : 1;
-            $mong = $form->get('mong')->getData();
-            $mai = $form->get('mai')->getData();
-            $cost = 0;
-            $title = '';
-            $titleMong = '';
-            $areaMong = 0;
-            $titleMai = '';
-            $areaMai = 0;
-            $note = 'Chi phí xây dựng trên chỉ áp dụng đối với diện tích xây dựng 80 m<sup>2</sup>/1sàn trở lên. Áp dụng với các nhà phố thông dụng không có các kiến trúc kết cấu đặc biệt.';
+        // Defaults (short, clean GET parameter names for easy URL sharing)
+        $calcInput = array(
+            'nha' => 1,
+            'goi' => 1,
+            'muc' => 1,
+            'mt' => 1,
+            'r' => 5.0,
+            'd' => 20.0,
+            'tang' => 3,
+            'hem' => 1,
+            'lung' => 0.0,
+            'tum' => 0.0,
+            'st' => 1,
+            'bc' => 0,
+            'mong' => 2,
+            'ham' => 1,
+            'mai' => 2,
+            'sv' => 0.0,
+        );
 
-            if (!is_numeric($long) || !is_numeric($wide) || !is_numeric($type) || !is_numeric($method) || !is_numeric($floor) || !is_numeric($mong) || !is_numeric($mai)) {
-                $this->addFlash(
-                    'error',
-                    "Vui lòng nhập đúng dữ liệu"
-                );
+        // Short GET param => legacy long param alias (100% backward compatible)
+        $paramAliases = array(
+            'nha' => 'loainha',
+            'goi' => 'loaixay',
+            'muc' => 'mucdautu',
+            'mt' => 'mattien',
+            'r' => 'rty',
+            'd' => 'dty',
+            'tang' => 'tang',
+            'hem' => 'hem',
+            'lung' => 'lung',
+            'tum' => 'tum',
+            'st' => 'loaisanthuong',
+            'bc' => 'bancong',
+            'mong' => 'mong',
+            'ham' => 'tangham',
+            'mai' => 'mai',
+            'sv' => 'sanvuon',
+        );
+
+        $readParam = function (string $shortKey, $default) use ($request, $paramAliases) {
+            if ($request->query->has($shortKey) && $request->query->get($shortKey) !== '') {
+                return $request->query->get($shortKey);
+            }
+            $alias = $paramAliases[$shortKey] ?? null;
+            if ($alias && $request->query->has($alias) && $request->query->get($alias) !== '') {
+                return $request->query->get($alias);
+            }
+            return $default;
+        };
+
+        $hasExplicitInput = false;
+
+        // 1. Accept clean GET query parameters (short names + legacy long aliases)
+        foreach ($paramAliases as $shortKey => $alias) {
+            if (
+                ($request->query->has($shortKey) && $request->query->get($shortKey) !== '') ||
+                ($request->query->has($alias) && $request->query->get($alias) !== '')
+            ) {
+                $hasExplicitInput = true;
+                break;
+            }
+        }
+
+        if ($hasExplicitInput) {
+            $calcInput['nha'] = max(1, min(3, (int) $readParam('nha', $calcInput['nha'])));
+            $calcInput['goi'] = max(1, min(2, (int) $readParam('goi', $calcInput['goi'])));
+            $calcInput['muc'] = max(1, min(3, (int) $readParam('muc', $calcInput['muc'])));
+            $calcInput['mt'] = max(1, min(2, (int) $readParam('mt', $calcInput['mt'])));
+            $calcInput['r'] = max(0.0, min(100.0, (float) $readParam('r', $calcInput['r'])));
+            $calcInput['d'] = max(0.0, min(200.0, (float) $readParam('d', $calcInput['d'])));
+            $calcInput['tang'] = max(1, min(10, (int) $readParam('tang', $calcInput['tang'])));
+            $calcInput['hem'] = max(1, min(3, (int) $readParam('hem', $calcInput['hem'])));
+            $calcInput['lung'] = max(0.0, (float) $readParam('lung', $calcInput['lung']));
+            $calcInput['tum'] = max(0.0, (float) $readParam('tum', $calcInput['tum']));
+            $calcInput['st'] = max(1, min(2, (int) $readParam('st', $calcInput['st'])));
+            $calcInput['bc'] = max(0, min(1, (int) $readParam('bc', $calcInput['bc'])));
+            $calcInput['mong'] = max(1, min(3, (int) $readParam('mong', $calcInput['mong'])));
+            $calcInput['ham'] = max(1, min(7, (int) $readParam('ham', $calcInput['ham'])));
+            $calcInput['mai'] = max(1, min(4, (int) $readParam('mai', $calcInput['mai'])));
+            $calcInput['sv'] = max(0.0, (float) $readParam('sv', $calcInput['sv']));
+        } elseif ($form->isSubmitted() && $form->isValid()) {
+            // 2. Map embedded Symfony widget GET submissions cleanly & redirect to clean short GET URL
+            $legacyWide = $form->get('wide')->getData();
+            $legacyLong = $form->get('long')->getData();
+            if (!is_numeric($legacyWide) || !is_numeric($legacyLong) || (float) $legacyWide <= 0 || (float) $legacyLong <= 0) {
+                $this->addFlash('error', 'Vui lòng nhập đúng kích thước chiều rộng và chiều dài.');
                 return $this->redirectToRoute('caculator_cost_construction');
             }
-
-            $area = $long * $wide;
-
-            if ($type === 1) {
-                if ($method === 1) {
-                    $cost = 2950000;
-                    $title = "Đơn giá nhà phố phần thô";
-                } else {
-                    $cost = 4600000;
-                    $title = "Đơn giá nhà phố trọn gói";
-                }
-            } elseif ($type === 3) {
-                if ($method === 1) {
-                    $cost = 2750000;
-                    $title = "Đơn giá nhà cấp 4 phần thô";
-                } else {
-                    $cost = 3900000;
-                    $title = "Đơn giá nhà cấp 4 trọn gói";
-                }
-            } else {
-                if ($method === 1) {
-                    $cost = 3200000;
-                    $title = "Đơn giá biệt thự phần thô";
-                } else {
-                    $cost = 6000000;
-                    $title = "Đơn giá biệt thự trọn gói";
-                }
-            }
-
-            if ($type !== 3) {
-                if ($mong === 1) {
-                    $areaMong = $area * 0.5;
-                } elseif ($mong === 2) {
-                    $areaMong = $area * 0.55;
-                } else {
-                    $areaMong = $area * 0.3;
-                }
-
-                if ($mai === 1) {
-                    $areaMai = $area * 0.4;
-                } elseif ($mai === 2) {
-                    $areaMai = $area * 0.25;
-                } elseif ($mai === 3) {
-                    $areaMai = $area * 0.7;
-                } else {
-                    $areaMai = $area * 1;
-                }
-
-                $areaTotal = ($area * $floor) + $areaMong + $areaMai;
-            } else {
-                $areaTotal = $area;
-            }
-
-            if ($mong === 1) {
-                $titleMong = "Móng đài cọc";
-            } elseif ($mong === 2) {
-                $titleMong = "Móng băng";
-            } else {
-                $titleMong = "Móng đơn";
-            }
-
-            if ($mai === 1) {
-                $titleMai = "Mái bằng đúc BTCT";
-            } elseif ($mai === 2) {
-                $titleMai = "Mái lợp tôn lạnh";
-            } elseif ($mai === 3) {
-                $titleMai = "Mái xà gồ thép lợp ngói";
-            } else {
-                $titleMai = "Mái đúc BTCT lợp ngói";
-            }
-
-            $costs = (object) array(
-                'area' => $area,
-                'floor' => $floor,
-                'titleMong' => $titleMong,
-                'areaMong' => $areaMong,
-                'titleMai' => $titleMai,
-                'areaMai' => $areaMai,
-                'areaTotal' => $areaTotal,
-                'cost' => $cost,
-                'costTotal' => $cost * $areaTotal,
-                'title' => $title,
-                'note' => $note
-            );
+            return $this->redirectToRoute('caculator_cost_construction', array(
+                'nha' => max(1, min(3, (int) $form->get('type')->getData())),
+                'goi' => max(1, min(2, (int) $form->get('method')->getData())),
+                'r' => (float) $legacyWide,
+                'd' => (float) $legacyLong,
+                'tang' => max(1, min(10, (int) ($form->get('floor')->getData() ?: 1))),
+                'mong' => max(1, min(3, (int) $form->get('mong')->getData())),
+                'mai' => max(1, min(4, (int) $form->get('mai')->getData())),
+            ));
         }
+
+        $calcResult = $this->computeConstructionEstimate($calcInput, $calcConfig);
 
         $breadcrumbs = $this->get("white_october_breadcrumbs");
         $breadcrumbs->addItem("home", $this->generateUrl("homepage"));
@@ -1339,9 +1424,187 @@ class NewsController extends AbstractController
         } else {
             return $this->render('form/caculatorcost/caculator.html.twig', [
                 'form' => $form->createView(),
-                'costs' => $costs ? $costs : null,
+                'calcInput' => $calcInput,
+                'calcResult' => $calcResult,
+                'calcConfig' => $calcConfig,
+                'hasExplicitInput' => $hasExplicitInput,
                 'post' => $post
             ]);
         }
+    }
+
+    private function computeConstructionEstimate(array $in, array $cfg): array
+    {
+        $loainha = $in['nha'];
+        $loaixay = $in['goi'];
+        $mucdautu = $in['muc'];
+        $mattien = $in['mt'];
+        $hem = $in['hem'];
+        $rty = $in['r'];
+        $dty = $in['d'];
+        $tang = $in['tang'];
+        $floorArea = round($rty * $dty, 2);
+
+        $baseUnitPrice = $cfg['unitPrices'][$loainha][$loaixay][$mucdautu] ?? 3500000;
+        $facadeExtra = $cfg['facadeExtra'][$mattien] ?? 0;
+        $alleyExtra = $cfg['alleyExtra'][$hem] ?? 0;
+        $unitPrice = $baseUnitPrice + $facadeExtra + $alleyExtra;
+
+        $adjustments = array();
+        if ($facadeExtra > 0) {
+            $adjustments[] = array('label' => 'Phụ phí công trình 2 mặt tiền', 'amount' => $facadeExtra);
+        }
+        if ($alleyExtra > 0) {
+            $adjustments[] = array('label' => 'Phụ phí thi công ' . mb_strtolower($cfg['alleyLabels'][$hem]), 'amount' => $alleyExtra);
+        }
+
+        $items = array();
+        $stt = 1;
+
+        if ($floorArea > 0) {
+            // 1. Móng
+            $mongInfo = $cfg['foundation'][$in['mong']] ?? $cfg['foundation'][2];
+            $mongArea = round($floorArea * $mongInfo['coef'], 2);
+            $items[] = array(
+                'stt' => $stt++,
+                'name' => $mongInfo['label'],
+                'note' => round($mongInfo['coef'] * 100) . '% diện tích sàn trệt',
+                'area' => $mongArea,
+                'amount' => round($mongArea * $unitPrice),
+            );
+
+            // 2. Tầng hầm (nếu có)
+            $hamInfo = $cfg['basement'][$in['ham']] ?? $cfg['basement'][1];
+            if ($hamInfo['coef'] > 0) {
+                $hamArea = round($floorArea * $hamInfo['coef'], 2);
+                $items[] = array(
+                    'stt' => $stt++,
+                    'name' => $hamInfo['label'],
+                    'note' => round($hamInfo['coef'] * 100) . '% diện tích sàn trệt',
+                    'area' => $hamArea,
+                    'amount' => round($hamArea * $unitPrice),
+                );
+            }
+
+            // 3. Tầng trệt & các tầng lầu
+            for ($f = 0; $f < $tang; $f++) {
+                $floorName = $f === 0 ? 'Tầng trệt' : ('Lầu ' . $f . ' (Tầng ' . ($f + 1) . ')');
+                $items[] = array(
+                    'stt' => $stt++,
+                    'name' => $floorName,
+                    'note' => '100% diện tích sàn',
+                    'area' => $floorArea,
+                    'amount' => round($floorArea * $unitPrice),
+                );
+            }
+
+            // 4. Ban công các tầng lầu (nếu có & từ 2 tầng trở lên)
+            if ($in['bc'] === 1 && $tang > 1) {
+                $upperFloors = $tang - 1;
+                $balconyArea = round($rty * $cfg['balconyDepth'] * $upperFloors, 2);
+                if ($balconyArea > 0) {
+                    $items[] = array(
+                        'stt' => $stt++,
+                        'name' => 'Ban công (' . $upperFloors . ' tầng lầu)',
+                        'note' => '100% diện tích ban công (vươn 1.0m)',
+                        'area' => $balconyArea,
+                        'amount' => round($balconyArea * $unitPrice),
+                    );
+                }
+            }
+
+            // 5. Tầng lửng & Ô thông lửng
+            if ($in['lung'] > 0) {
+                $lungArea = round(min($in['lung'], $floorArea), 2);
+                $items[] = array(
+                    'stt' => $stt++,
+                    'name' => 'Tầng lửng',
+                    'note' => '100% diện tích sàn lửng',
+                    'area' => $lungArea,
+                    'amount' => round($lungArea * $unitPrice),
+                );
+                $voidRaw = max(0.0, $floorArea - $lungArea);
+                if ($voidRaw > 0) {
+                    $voidArea = round($voidRaw * $cfg['mezzanineVoidCoef'], 2);
+                    $items[] = array(
+                        'stt' => $stt++,
+                        'name' => 'Ô thông tầng lửng',
+                        'note' => round($cfg['mezzanineVoidCoef'] * 100) . '% diện tích khoảng thông tầng',
+                        'area' => $voidArea,
+                        'amount' => round($voidArea * $unitPrice),
+                    );
+                }
+            }
+
+            // 6. Tum (Tầng thượng) & Sân thượng
+            $hasTum = $in['tum'] > 0;
+            $tumArea = $hasTum ? round(min($in['tum'], $floorArea), 2) : 0.0;
+            if ($hasTum) {
+                $items[] = array(
+                    'stt' => $stt++,
+                    'name' => 'Tum (Tầng thượng)',
+                    'note' => '100% diện tích tum',
+                    'area' => $tumArea,
+                    'amount' => round($tumArea * $unitPrice),
+                );
+                $terraceRaw = max(0.0, $floorArea - $tumArea);
+                if ($terraceRaw > 0) {
+                    $terraceInfo = $cfg['terrace'][$in['st']] ?? $cfg['terrace'][1];
+                    $terraceArea = round($terraceRaw * $terraceInfo['coef'], 2);
+                    $items[] = array(
+                        'stt' => $stt++,
+                        'name' => $terraceInfo['label'],
+                        'note' => round($terraceInfo['coef'] * 100) . '% diện tích sân thượng còn lại',
+                        'area' => $terraceArea,
+                        'amount' => round($terraceArea * $unitPrice),
+                    );
+                }
+            }
+
+            // 7. Mái (tính theo diện tích tum nếu có tum, ngược lại tính theo diện tích sàn)
+            $roofInfo = $cfg['roof'][$in['mai']] ?? $cfg['roof'][2];
+            $roofBase = $hasTum ? $tumArea : $floorArea;
+            $roofArea = round($roofBase * $roofInfo['coef'], 2);
+            $items[] = array(
+                'stt' => $stt++,
+                'name' => $roofInfo['label'],
+                'note' => round($roofInfo['coef'] * 100) . '% diện tích ' . ($hasTum ? 'mái tum' : 'sàn mái'),
+                'area' => $roofArea,
+                'amount' => round($roofArea * $unitPrice),
+            );
+
+            // 8. Sân vườn + móng sân
+            if ($in['sv'] > 0) {
+                $gardenArea = round($in['sv'] * $cfg['gardenCoef'], 2);
+                $items[] = array(
+                    'stt' => $stt++,
+                    'name' => 'Sân vườn + móng sân & tường rào',
+                    'note' => round($cfg['gardenCoef'] * 100) . '% diện tích sân vườn',
+                    'area' => $gardenArea,
+                    'amount' => round($gardenArea * $unitPrice),
+                );
+            }
+        }
+
+        $totalArea = 0.0;
+        $totalCost = 0;
+        foreach ($items as $it) {
+            $totalArea += $it['area'];
+            $totalCost += $it['amount'];
+        }
+        $totalArea = round($totalArea, 2);
+
+        return array(
+            'floorArea' => $floorArea,
+            'baseUnitPrice' => $baseUnitPrice,
+            'unitPrice' => $unitPrice,
+            'adjustments' => $adjustments,
+            'houseLabel' => $cfg['houseLabels'][$loainha] ?? 'Nhà phố',
+            'serviceLabel' => $cfg['serviceLabels'][$loaixay] ?? 'Xây nhà phần thô',
+            'tierLabel' => $cfg['tierLabels'][$mucdautu] ?? 'Phổ thông',
+            'items' => $items,
+            'totalArea' => $totalArea,
+            'totalCost' => $totalCost,
+        );
     }
 }

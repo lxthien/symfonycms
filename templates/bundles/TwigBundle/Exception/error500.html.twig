@@ -1,12 +1,6 @@
-{% extends 'layout.html.twig' %}
-
-{% block body %}
-    <h1 class="text-danger">{{ 'http_error.name'|trans({ '%status_code%': 500 }) }}</h1>
-
-    <p class="lead">
-        {{ 'http_error_500.description'|trans }}
-    </p>
-    <p>
-        {{ 'http_error_500.suggestion'|trans({ '%url%': path('homepage') })|raw }}
-    </p>
-{% endblock %}
+{% set error_code = 500 %}
+{% set error_badge = 'Gián Đoạn Hệ Thống · HTTP 500' %}
+{% set error_title = 'Hệ Thống Đang Tạm Gián Đoạn' %}
+{% set error_description = 'Đã xảy ra sự cố kỹ thuật ngoài ý muốn khi xử lý yêu cầu của bạn. Vui lòng tải lại trang sau ít phút, quay về trang chủ hoặc gọi trực tiếp Hotline để được kỹ sư hỗ trợ ngay.' %}
+{% set error_show_search = false %}
+{% extends '@Twig/Exception/_error_layout.html.twig' %}

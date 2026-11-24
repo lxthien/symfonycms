@@ -1,58 +1,97 @@
-{% extends 'layout.html.twig' %}
+{% extends 'layout_home.html.twig' %}
 
-{% block title %}{{ post.getPageTitle() is not null ? post.getPageTitle() : post.getTitle() }}{% endblock %}
-{% block description %}{{ post.getPageDescription() is not null ? post.getPageDescription() : post.getDescription() }}{% endblock %}
-{% block keyword %}{{ post.getPageKeyword() }}{% endblock %}
+{% set seoTitle = post.getPageTitle() is not null ? post.getPageTitle() : post.getTitle() %}
+{% set seoDesc = post.getPageDescription() is not null ? post.getPageDescription() : post.getDescription() %}
+{% set hasCustomCover = vich_uploader_asset(post, 'imageFile') is not empty %}
+{% set coverSrc = hasCustomCover ? vich_uploader_asset(post, 'imageFile') : asset('assets/images/no-image.png') %}
+{% set heroBgRaw = hasCustomCover ? coverSrc : asset('/assets/images/xay-nha-tron-goi-nha-pho-3-tang.jpg') %}
+{% set heroWebp = convert_images.webpConvert2(heroBgRaw, '') %}
+{% set heroDisplayImg = heroWebp ? asset(heroWebp) : heroBgRaw %}
+{% set share = share_image(coverSrc) %}
+{% set ogImageUrl = share ? absolute_url(share.url) : absolute_url(coverSrc) %}
+{% set postUrl = path('news_show', {'slug': post.getUrl()}) %}
+
+{# Dynamic Breadcrumb items & category URL #}
+{% set breadcrumbItems = [{ 'name': 'Trang chủ', 'url': path('homepage') }] %}
+{% set categoryUrl = null %}
+{% if category is defined and category is not null %}
+    {% if category.getParentcat() is not null and category.getParentcat() != 'root' %}
+        {% set categoryUrl = path('list_category', { 'level1': category.getParentcat().getUrl(), 'level2': category.getUrl() }) %}
+        {% set breadcrumbItems = breadcrumbItems|merge([
+            {
+                'name': category.getParentcat().getName(),
+                'url': path('news_category', { 'level1': category.getParentcat().getUrl() })
+            },
+            {
+                'name': category.getName(),
+                'url': categoryUrl
+            }
+        ]) %}
+    {% else %}
+        {% set categoryUrl = path('news_category', { 'level1': category.getUrl() }) %}
+        {% set breadcrumbItems = breadcrumbItems|merge([{
+            'name': category.getName(),
+            'url': categoryUrl
+        }]) %}
+    {% endif %}
+{% endif %}
+{% set breadcrumbItems = breadcrumbItems|merge([{ 'name': post.getTitle(), 'url': postUrl }]) %}
+
+{% block title %}{{ seoTitle }}{% endblock %}
+{% block description %}{{ seoDesc }}{% endblock %}
+{% block keyword %}{{ post.getPageKeyword() ? post.getPageKeyword() : get_setting('pageKeyword') }}{% endblock %}
+
 {% block robots %}
     <meta name="robots" content="{{ post.getIsIndex() ? 'index' : 'noindex' }}, {{ post.getIsFollow() ? 'follow' : 'nofollow' }}">
 {% endblock %}
 
-{% block stylesheets %}
-    <link href="{{ asset('build/css/show.css') }}" rel="stylesheet">
-    {% if post.getTemplate() == '1_column' %}
-        <link href="{{ asset('build/css/list.css') }}" rel="stylesheet">
-    {% endif %}
-{% endblock %}
-
-{% set coverSrc = vich_uploader_asset(post, 'imageFile') ?: asset('assets/images/no-image.png') %}
-{% set share = share_image(coverSrc) %}
-{% set ogImageUrl = share ? absolute_url(share.url) : absolute_url(coverSrc) %}
-{% set keywords = post.getPageKeyword() is not null ? post.getPageKeyword()|split(',') : null %}
-
-{# LCP Optimization - Preload Local Roboto Condensed Bold for post title #}
 {% block lcpPreload %}
-    <link rel="preload" href="{{ asset('build/fonts/RobotoCondensed-Bold.ttf') }}" as="font" type="font/ttf" crossorigin>
+    {% if heroDisplayImg %}
+        <link rel="preload" as="image" href="{{ heroDisplayImg }}" fetchpriority="high">
+    {% endif %}
 {% endblock %}
 
 {% block structuredOpenGraph %}
-    <meta property="og:type" content="article" />
-    <meta property="og:title" content="{{ post.getPageTitle() is not null ? post.getPageTitle() : post.getTitle() }}" />
-    <meta property="og:description" content="{{ post.getPageDescription() is not null ? post.getPageDescription() : post.getDescription() }}" />
-    <meta property="article:author" content="Lê Xuân Minh" />
-    <meta property="article:published_time" content="{{ post.getCreatedAt()|date("Y-m-d h:m:s") ~ "+07:00" }}" />
-    <meta property="article:modified_time" content="{{ post.getUpdatedAt()|date("Y-m-d h:m:s") ~ "+07:00" }}" />
-    {% if share %}
-        <meta property="og:image" content="{{ absolute_url(share.url) }}" />
-        <meta property="og:image:type" content="{{ share.type }}" />
-        <meta property="og:image:width" content="{{ share.width }}" />
-        <meta property="og:image:height" content="{{ share.height }}" />
-    {% else %}
-        <meta property="og:image" content="{{ absolute_url(coverSrc) }}" />
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="{{ seoTitle }}">
+    <meta property="og:description" content="{{ seoDesc }}">
+    <meta property="article:author" content="Lê Xuân Minh">
+    {% if post.getCreatedAt() %}
+        <meta property="article:published_time" content="{{ post.getCreatedAt()|date('c') }}">
     {% endif %}
-    <meta property="og:image:alt" content="{{ post.getTitle() }}" />
+    {% if post.getUpdatedAt() %}
+        <meta property="article:modified_time" content="{{ post.getUpdatedAt()|date('c') }}">
+    {% endif %}
+    {% if share %}
+        <meta property="og:image" content="{{ absolute_url(share.url) }}">
+        <meta property="og:image:type" content="{{ share.type }}">
+        <meta property="og:image:width" content="{{ share.width }}">
+        <meta property="og:image:height" content="{{ share.height }}">
+    {% else %}
+        <meta property="og:image" content="{{ absolute_url(coverSrc) }}">
+    {% endif %}
+    <meta property="og:image:alt" content="{{ post.getTitle() }}">
 {% endblock %}
 
 {% block twitterImage %}
-    <meta property="twitter:image" content="{{ ogImageUrl }}" />
+    <meta name="twitter:image" content="{{ ogImageUrl }}">
 {% endblock %}
 
-{% block structuredReview %}
-    {% if ratingCount > 0 %}
+{% block structuredWebSite %}
+    {{ schema_site() }}
+    {{ schema_news(post, {
+        category: category|default(null),
+        wordCount: wordCount|default(0),
+        comments: comments|default([]),
+        image: ogImageUrl
+    }) }}
+    {{ schema_breadcrumb(breadcrumbItems) }}
+    {% if ratingCount is defined and ratingCount > 0 %}
         <script type="application/ld+json">
         {
             "@context": "https://schema.org/",
             "@type": "CreativeWorkSeries",
-            "name": {{ (post.getPageTitle() is not null ? post.getPageTitle() : post.getTitle())|json_encode(constant('JSON_UNESCAPED_UNICODE'))|raw }},
+            "name": {{ seoTitle|json_encode(constant('JSON_UNESCAPED_UNICODE'))|raw }},
             "aggregateRating": {
                 "@type": "AggregateRating",
                 "ratingValue": "{{ rating }}",
@@ -63,241 +102,435 @@
         }
         </script>
     {% endif %}
+    {% if qAs is not null and qAs|length > 0 %}
+        <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+                {% for qA in qAs %}
+                {
+                    "@type": "Question",
+                    "name": {{ qA.question|json_encode(constant('JSON_UNESCAPED_UNICODE'))|raw }},
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": {{ qA.answer|json_encode(constant('JSON_UNESCAPED_UNICODE'))|raw }}
+                    }
+                }{{ loop.last ? '' : ',' }}
+                {% endfor %}
+            ]
+        }
+        </script>
+    {% endif %}
+{% endblock %}
 
-    {{ schema_news(post, {
-        category: category|default(null),
-        wordCount: wordCount|default(0),
-        comments: comments|default([]),
-        image: ogImageUrl
-    }) }}
+{% block site_header %}
+    {% include 'layout/site_header.html.twig' with { header_overlay: false } %}
+{% endblock %}
+
+{% block page_scripts %}
+    <script defer src="{{ asset('assets/js/front/landing.js') }}"></script>
+    <script defer src="{{ asset('assets/js/front/post.js') }}"></script>
 {% endblock %}
 
 {% block body %}
-    {% if post.getTemplate() == '1_column' %}
-        {# ================================================================ #}
-        {# LANDING PAGE VIEW - Modern Design                                #}
-        {# ================================================================ #}
-        <div class="landing-page">
-            {# Hero Section #}
-            <section class="landing-hero">
-                <div class="landing-hero-bg">
-                    <div class="hero-overlay"></div>
-                </div>
-                <div class="container">
-                    <div class="landing-hero-content">
-                        {# Breadcrumbs #}
-                        {{ include('news/components/breadcrumbs.html.twig') }}
-                        
-                        <h1 class="landing-hero-title">
-                            {{ post.getTitle() }}
-                        </h1>
-                        
-                        {% if post.getDescription() %}
-                            <p class="landing-hero-desc">{{ post.getDescription()|striptags }}</p>
-                        {% endif %}
-
-                        <div class="landing-hero-cta">
-                            <a href="tel:{{ get_setting('hotLine2') }}" class="btn-hero btn-hero-primary">
-                                <i class="fas fa-phone-alt"></i>
-                                <span>{{ get_setting('hotLine1') }}</span>
-                            </a>
-                            <a href="{{ path('contact') }}" class="btn-hero btn-hero-secondary">
-                                <i class="fas fa-file-invoice"></i>
-                                <span>Nhận báo giá</span>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            {# Features/Highlights Section #}
-            <section class="landing-highlights">
-                <div class="container">
-                    <div class="highlights-grid">
-                        <div class="highlight-item">
-                            <div class="highlight-icon">
-                                <i class="fas fa-award"></i>
-                            </div>
-                            <div class="highlight-text">
-                                <span class="highlight-number">10+</span>
-                                <span class="highlight-label">Năm kinh nghiệm</span>
-                            </div>
-                        </div>
-                        <div class="highlight-item">
-                            <div class="highlight-icon">
-                                <i class="fas fa-home"></i>
-                            </div>
-                            <div class="highlight-text">
-                                <span class="highlight-number">500+</span>
-                                <span class="highlight-label">Công trình hoàn thành</span>
-                            </div>
-                        </div>
-                        <div class="highlight-item">
-                            <div class="highlight-icon">
-                                <i class="fas fa-users"></i>
-                            </div>
-                            <div class="highlight-text">
-                                <span class="highlight-number">100%</span>
-                                <span class="highlight-label">Khách hàng hài lòng</span>
-                            </div>
-                        </div>
-                        <div class="highlight-item">
-                            <div class="highlight-icon">
-                                <i class="fas fa-shield-alt"></i>
-                            </div>
-                            <div class="highlight-text">
-                                <span class="highlight-number">5</span>
-                                <span class="highlight-label">Năm bảo hành</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            {# Main Content Section #}
-            <section class="landing-content-section">
-                <div class="container">
-                    <div class="landing-content-wrapper">
-                        <article class="landing-article">
-                            <div class="landing-article-content news-container">
-                                {{ contentsLazy|replace({'10E3 Đường 30, P. Tân Phong, Quận 7, TP.HCM': '95/121 Đường Lê Văn Lương, P. Tân Hưng, TP.HCM', 'A45 Đường Số 2, KDC Kim Sơn, P. Tân Phong, Quận 7, TP HCM': '95/121 Đường Lê Văn Lương, P. Tân Hưng, TP.HCM'})|render_shortcodes(post.getId())|raw }}
-                                {% if post.getAutoFulfillAddress() %}
-                                    {{ get_setting('addressInPost')|raw }}
-                                {% endif %}
-                            </div>
-                            {{ include('news/components/album.html.twig') }}
-                        </article>
-                    </div>
-                </div>
-            </section>
-
-            {# CTA Section #}
-            <section class="landing-cta-section">
-                <div class="container">
-                    <div class="cta-box">
-                        <div class="cta-content">
-                            <h3 class="cta-title">
-                                <i class="fas fa-phone-volume"></i>
-                                Liên hệ tư vấn miễn phí
-                            </h3>
-                            <p class="cta-text">Gọi ngay cho chúng tôi để được tư vấn và báo giá nhanh nhất!</p>
-                        </div>
-                        <div class="cta-actions">
-                            <a href="tel:{{ get_setting('hotLine2') }}" class="btn-cta btn-cta-phone">
-                                <i class="fas fa-phone-alt"></i>
-                                <span>{{ get_setting('hotLine1') }}</span>
-                            </a>
-                            <a href="{{ path('contact') }}" class="btn-cta btn-cta-contact">
-                                <i class="fas fa-envelope"></i>
-                                <span>Gửi yêu cầu báo giá</span>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </section>
-            
-            {# Comments Section for Landing Page #}
-             <section class="landing-comments-section">
-                <div class="container">
-                    <div class="landing-content-wrapper">
-                        {{ include('news/comments/list.html.twig') }}
-                        {{ include('news/comments/form.html.twig') }}
-                    </div>
-                </div>
-            </section>
+    {# ================================================================
+       1. QUIET LUXURY ARCHITECTURAL PHOTO BREADCRUMB & BLOG HEADER
+       ================================================================ #}
+    <section class="relative overflow-hidden bg-[#071120] py-10 lg:py-14 text-white">
+        <div class="pointer-events-none absolute inset-0" aria-hidden="true">
+            <img
+                src="{{ heroDisplayImg }}"
+                alt=""
+                width="1600"
+                height="900"
+                fetchpriority="high"
+                decoding="async"
+                class="h-full w-full object-cover {{ hasCustomCover ? 'object-center' : 'object-[68%_22%]' }}"
+            >
+            <div class="absolute inset-0 bg-gradient-to-r from-[#071120]/96 via-[#0E2038]/88 to-[#163052]/62"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#071120]/92 via-transparent to-[#071120]/45"></div>
+            <div
+                class="absolute inset-0 opacity-[0.04]"
+                style="background-image: linear-gradient(to right, #FFFFFF 1px, transparent 1px), linear-gradient(to bottom, #FFFFFF 1px, transparent 1px); background-size: 64px 64px;"
+            ></div>
         </div>
-    {% else %}
-        {# ================================================================ #}
-        {# BLOG POST VIEW - Standard with Sidebar                           #}
-        {# ================================================================ #}
-        {# Hero Breadcrumb #}
-        <div class="post-hero">
-            <div class="container">
-                {{ include('news/components/breadcrumbs.html.twig') }}
+
+        <div class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <nav aria-label="Breadcrumb" class="mb-5">
+                <ol class="inline-flex flex-wrap items-center gap-2 rounded-[2px] border border-white/15 bg-[#071120]/65 px-3.5 py-1.5 text-xs text-[#D2DFEE] backdrop-blur-xs">
+                    {% for crumb in breadcrumbItems %}
+                        {% if not loop.first %}
+                            <li class="text-white/35" aria-hidden="true">/</li>
+                        {% endif %}
+                        <li>
+                            {% if loop.last %}
+                                <span aria-current="page" class="font-semibold text-[#EADBC0]">{{ crumb.name }}</span>
+                            {% else %}
+                                <a href="{{ crumb.url }}" class="inline-flex items-center gap-1.5 transition-colors hover:text-white">
+                                    {% if loop.first %}
+                                        <svg class="h-3.5 w-3.5 text-[#C9A96E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+                                    {% endif %}
+                                    <span>{{ crumb.name }}</span>
+                                </a>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ol>
+            </nav>
+
+            <div class="max-w-4xl">
+                <div class="mb-3.5 inline-flex items-center gap-3">
+                    <span class="h-px w-8 bg-[#C9A96E]" aria-hidden="true"></span>
+                    {% if category is defined and category is not null and categoryUrl %}
+                        <a href="{{ categoryUrl }}" class="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#C9A96E] transition-colors hover:text-[#EADBC0]">
+                            {{ category.getName() }} · Xây Dựng Minh Duy
+                        </a>
+                    {% else %}
+                        <span class="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#C9A96E]">
+                            Cẩm Nang Kiến Trúc &amp; Thi Công
+                        </span>
+                    {% endif %}
+                </div>
+
+                <h1 id="article-hero-title" class="font-display text-3xl sm:text-4xl lg:text-[42px] font-medium leading-[1.16] tracking-[-0.015em] text-white">
+                    {{ post.getTitle() }}
+                </h1>
+
+                {% if post.getDescription() %}
+                    <p class="mt-3.5 max-w-2xl text-[15px] leading-[1.72] text-[#D2DFEE]">
+                        {{ post.getDescription()|striptags }}
+                    </p>
+                {% endif %}
+
+                <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/15 pt-4 text-xs text-[#D2DFEE]">
+                    <span class="inline-flex items-center gap-1.5">
+                        <svg class="h-3.5 w-3.5 text-[#C9A96E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        <span>Tác giả: <a href="{{ path('author', {'slug': 'webmaster'}) }}" class="font-semibold text-white transition-colors hover:text-[#EADBC0]">Lê Xuân Minh</a></span>
+                    </span>
+                    {% if post.getUpdatedAt() %}
+                        <span class="inline-flex items-center gap-1.5">
+                            <svg class="h-3.5 w-3.5 text-[#C9A96E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                            <time datetime="{{ post.getUpdatedAt()|date('Y-m-d') }}">Cập nhật {{ post.getUpdatedAt()|date('d/m/Y') }}</time>
+                        </span>
+                    {% endif %}
+                </div>
             </div>
         </div>
+    </section>
 
-        <div class="post-page">
-            <div class="container">
-                <div class="post-layout">
-                    {# Main Content #}
-                    <div class="post-main">
-                        <article id="post-{{ post.getId() }}" class="post-article">
-                            {# Post Header #}
-                            <header class="post-header">
-                                <h1 class="post-title">{{ post.getTitle() }}</h1>
-                                <div class="post-meta">
-                                    <span class="meta-item">
-                                        <i class="far fa-calendar-alt"></i>
-                                        {{ post.getUpdatedAt()|date('d/m/Y') }}
-                                    </span>
-                                    <span class="meta-item">
-                                        <i class="far fa-user"></i>
-                                        <a href="{{ absolute_url(path('author', {'slug': 'webmaster' })) }}" target="_blank">Lê Xuân Minh</a>
-                                    </span>
-                                </div>
-                            </header>
+    {# ================================================================
+       2. TWO-COLUMN BLOG WORKSPACE (WIDE READING COLUMN + SLIM BLOG SIDEBAR)
+       ================================================================ #}
+    <section class="bg-[#F7F9FB] py-8 lg:py-10">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_308px] xl:grid-cols-[minmax(0,1fr)_324px] lg:items-start lg:gap-6">
+                {# LEFT COLUMN: Wide Blog Reading Area + Author Box + Related + Comments #}
+                <div class="min-w-0">
+                    <article id="post-{{ post.getId() }}" class="rounded-[2px] border border-[#DCE4EE] bg-white p-4 sm:p-6 lg:p-7">
+                        <div id="md-landing-content" class="md-prose md-landing-prose text-[16.5px]">
+                            {{ contentsLazy|replace({
+                                '10E3 Đường 30, P. Tân Phong, Quận 7, TP.HCM': '95/121 Đường Lê Văn Lương, P. Tân Hưng, TP.HCM',
+                                'A45 Đường Số 2, KDC Kim Sơn, P. Tân Phong, Quận 7, TP HCM': '95/121 Đường Lê Văn Lương, P. Tân Hưng, TP.HCM'
+                            })|render_shortcodes(post.getId())|raw }}
 
-                            {# Post Content #}
-                            <div class="post-content news-container">
-                                {{ contentsLazy|replace({'10E3 Đường 30, P. Tân Phong, Quận 7, TP.HCM': '95/121 Đường Lê Văn Lương, P. Tân Hưng, TP.HCM', 'A45 Đường Số 2, KDC Kim Sơn, P. Tân Phong, Quận 7, TP HCM': '95/121 Đường Lê Văn Lương, P. Tân Hưng, TP.HCM'})|render_shortcodes(post.getId())|raw }}
-                                {% if post.getAutoFulfillAddress() %}
+                            {% if post.getAutoFulfillAddress() %}
+                                <div class="mt-6 rounded-[2px] border border-[#E3E8EF] bg-[#F7F9FB] p-4 sm:p-5">
                                     {{ get_setting('addressInPost')|raw }}
-                                {% endif %}
-                            </div>
-
-                            {{ include('news/components/album.html.twig') }}
-
-                            {# Post Footer #}
-                            <footer class="post-footer">
-                                {# Tags #}
-                                {{ include('news/components/tags.html.twig') }}
-
-                                {# Rating #}
-                                <div class="post-rating-wrapper">
-                                    {{ include('news/rating/rating.html.twig') }}
                                 </div>
+                            {% endif %}
+                        </div>
 
-                                {# Share Buttons #}
-                                <div class="post-share">
-                                    <span class="share-label"><i class="fas fa-share-alt"></i> Chia sẻ:</span>
-                                    <div class="share-buttons">
-                                        <a href="https://www.facebook.com/sharer/sharer.php?u={{ absolute_url(path('news_show', {'slug': post.getUrl() })) }}" target="_blank" class="share-btn share-facebook" title="Chia sẻ lên Facebook">
-                                            <i class="fab fa-facebook-f"></i>
+                        {# Photo Album Grid (if attached) #}
+                        {% set albumItems = post.getMediaItems() %}
+                        {% if albumItems|length > 0 %}
+                            <section aria-labelledby="post-album-heading" class="mt-8 border-t border-[#E3E8EF] pt-7">
+                                <span class="block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#7D5E26]">Tư liệu công trình</span>
+                                <h2 id="post-album-heading" class="mt-1 font-display text-2xl font-medium tracking-[-0.015em] text-[#0E1724]">Hình Ảnh Thực Tế</h2>
+                                <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                    {% for item in albumItems %}
+                                        {% set media = item.getMedia() %}
+                                        {% if media %}
+                                            <figure class="overflow-hidden rounded-[2px] border border-[#DCE4EE] bg-white p-2">
+                                                <a href="{{ asset(media.path) }}" target="_blank" rel="noopener" class="block aspect-video overflow-hidden rounded-[1px] border border-[#E6ECF3]">
+                                                    <img src="{{ asset(media.thumbnailPath ?: media.path) }}" alt="{{ item.getEffectiveAlt() ?: post.getTitle() }}" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 hover:scale-[1.03]">
+                                                </a>
+                                                {% if item.getEffectiveCaption() %}
+                                                    <figcaption class="px-2 pt-2.5 pb-1 text-xs text-[#526071]">{{ item.getEffectiveCaption() }}</figcaption>
+                                                {% endif %}
+                                            </figure>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </section>
+                        {% endif %}
+
+                        {# Author / Technical Review Dossier Box (Blog E-E-A-T Signal) #}
+                        <div class="mt-8 flex flex-col gap-4 rounded-[2px] border border-[#DCE4EE] bg-[#F7F9FB] p-4 sm:flex-row sm:items-center sm:p-5">
+                            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-[2px] border border-[#C9A96E]/50 bg-[#0B1829] font-display text-base font-medium tracking-wider text-[#EADBC0]">
+                                LM
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <span class="block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#7D5E26]">Biên soạn &amp; Kiểm duyệt chuyên môn</span>
+                                <div class="mt-1 flex flex-wrap items-center gap-2">
+                                    <a href="{{ path('author', {'slug': 'webmaster'}) }}" class="text-sm font-bold text-[#0E1724] transition-colors hover:text-[#1E3A5F] hover:underline">
+                                        Lê Xuân Minh
+                                    </a>
+                                    <span class="rounded-[2px] border border-[#D8E2EE] bg-white px-2 py-0.5 text-[11px] font-semibold text-[#1E3A5F]">Founder &amp; CEO · Xây Dựng Minh Duy</span>
+                                </div>
+                                <p class="mt-1.5 text-xs leading-relaxed text-[#526071]">
+                                    Nội dung kỹ thuật và kinh nghiệm thi công được biên soạn, kiểm duyệt trực tiếp từ thực tế công trình nhà phố, biệt thự và cải tạo tại TP.HCM — cam kết trực tiếp thi công, không bán thầu.
+                                </p>
+                            </div>
+                        </div>
+
+                        {# Post Footer: Tags + Inline Rating + Share #}
+                        <footer class="mt-6 space-y-5 border-t border-[#E3E8EF] pt-5">
+                            {% if post.getTags()|length > 0 %}
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="text-xs font-semibold text-[#526071]">Chủ đề:</span>
+                                    {% for tag in post.getTags() %}
+                                        <a href="{{ path('tags', {'slug': tag.getUrl()}) }}" title="{{ tag.getName() }}" class="rounded-[2px] border border-[#DCE4EE] bg-[#F7F9FB] px-2.5 py-1 text-xs font-medium text-[#334155] transition-colors hover:border-[#C9A96E] hover:bg-white hover:text-[#0B1829]">
+                                            # {{ tag.getName() }}
                                         </a>
-                                        <a href="https://twitter.com/intent/tweet?url={{ absolute_url(path('news_show', {'slug': post.getUrl() })) }}&text={{ post.getTitle()|url_encode }}" target="_blank" class="share-btn share-twitter" title="Chia sẻ lên Twitter">
-                                            <i class="fab fa-twitter"></i>
-                                        </a>
-                                        <a href="https://www.linkedin.com/shareArticle?mini=true&url={{ absolute_url(path('news_show', {'slug': post.getUrl() })) }}" target="_blank" class="share-btn share-linkedin" title="Chia sẻ lên LinkedIn">
-                                            <i class="fab fa-linkedin-in"></i>
-                                        </a>
-                                        <a href="https://pinterest.com/pin/create/button/?url={{ absolute_url(path('news_show', {'slug': post.getUrl() })) }}&media={{ ogImageUrl }}&description={{ post.getTitle()|url_encode }}" target="_blank" class="share-btn share-pinterest" title="Chia sẻ lên Pinterest">
-                                            <i class="fab fa-pinterest-p"></i>
-                                        </a>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+
+                            <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                                <div>
+                                    <div
+                                        id="md-post-rating"
+                                        data-endpoint="{{ path('rating') }}"
+                                        data-news-id="{{ post.getId() }}"
+                                        data-initial="{{ ratingValue|default(0) }}"
+                                        class="flex flex-wrap items-center gap-2.5"
+                                    >
+                                        <div class="flex items-center gap-1" role="group" aria-label="Đánh giá bài viết">
+                                            {% for s in 1..5 %}
+                                                <button type="button" data-star-value="{{ s }}" aria-label="Đánh giá {{ s }} sao" class="text-slate-300 transition-colors hover:scale-110 cursor-pointer">
+                                                    <svg class="h-5 w-5 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                                                </button>
+                                            {% endfor %}
+                                        </div>
+                                        <span class="text-xs text-[#526071] tabular-nums">
+                                            {% if ratingCount > 0 %}
+                                                <strong class="font-semibold text-[#0E1724]">{{ rating }}/5</strong> ({{ ratingCount }} đánh giá)
+                                            {% else %}
+                                                Hãy đánh giá bài viết này
+                                            {% endif %}
+                                        </span>
                                     </div>
+                                    <p id="md-rating-message" role="status" class="hidden mt-1.5 text-xs font-semibold text-[#1B5E48]"></p>
                                 </div>
-                            </footer>
-                        </article>
 
-                        {# FAQ Section #}
-                        {{ include('news/components/qa.html.twig') }}
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs font-medium text-[#526071]">Chia sẻ:</span>
+                                    <a href="https://www.facebook.com/sharer/sharer.php?u={{ absolute_url(postUrl) }}" target="_blank" rel="nofollow noreferrer" aria-label="Chia sẻ Facebook" class="inline-flex h-8 w-8 items-center justify-center rounded-[2px] border border-[#DCE4EE] text-[#526071] transition-colors hover:border-[#C9A96E] hover:text-[#0B1829]">
+                                        <svg class="h-3.5 w-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 9H16V6h-2.5C11.57 6 10 7.57 10 9.5V11H8v3h2v7h3v-7h2.5l.5-3H13v-1.5c0-.28.22-.5.5-.5Z"/></svg>
+                                    </a>
+                                    <a href="https://twitter.com/intent/tweet?url={{ absolute_url(postUrl) }}&text={{ post.getTitle()|url_encode }}" target="_blank" rel="nofollow noreferrer" aria-label="Chia sẻ X" class="inline-flex h-8 w-8 items-center justify-center rounded-[2px] border border-[#DCE4EE] text-[#526071] transition-colors hover:border-[#C9A96E] hover:text-[#0B1829]">
+                                        <svg class="h-3.5 w-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                                    </a>
+                                    <a href="https://www.linkedin.com/shareArticle?mini=true&url={{ absolute_url(postUrl) }}" target="_blank" rel="nofollow noreferrer" aria-label="Chia sẻ LinkedIn" class="inline-flex h-8 w-8 items-center justify-center rounded-[2px] border border-[#DCE4EE] text-[#526071] transition-colors hover:border-[#C9A96E] hover:text-[#0B1829]">
+                                        <svg class="h-3.5 w-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.94 5a2 2 0 1 1-4-.002 2 2 0 0 1 4 .002ZM7 8.48H3V21h4V8.48Zm6.32 0H9.34V21h3.94v-6.57c0-3.66 4.77-4 4.77 0V21H22v-7.93c0-6.17-7.06-5.94-8.72-2.91l.04-1.68Z"/></svg>
+                                    </a>
+                                </div>
+                            </div>
+                        </footer>
+                    </article>
 
-                        {# Related Posts #}
-                        {% if post.getTemplate() != '1_column' %}
-                            {{ include('news/components/related.html.twig') }}
-                        {% endif %}
+                    {# Optional Post Q&A FAQ Section #}
+                    {% if qAs is not null and qAs|length > 0 %}
+                        <section aria-labelledby="post-faq-heading" class="mt-6 rounded-[2px] border border-[#DCE4EE] bg-white p-4 sm:p-6">
+                            <div class="border-b border-[#E3E8EF] pb-3.5">
+                                <span class="block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#7D5E26]">Giải đáp chuyên môn</span>
+                                <h2 id="post-faq-heading" class="mt-1 font-display text-2xl font-medium text-[#0E1724]">
+                                    Những Câu Hỏi Thường Gặp
+                                </h2>
+                            </div>
+                            <div class="mt-4 divide-y divide-[#E3E8EF]">
+                                {% for qA in qAs %}
+                                    <details class="group py-3.5 first:pt-0 last:pb-0" {{ loop.first ? 'open' : '' }}>
+                                        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-[15px] font-semibold text-[#0E1724] hover:text-[#1E3A5F]">
+                                            <span>{{ qA.question }}</span>
+                                            <svg class="h-4 w-4 shrink-0 text-[#7D5E26] transition-transform duration-200 group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                                        </summary>
+                                        <p class="mt-2.5 pr-6 text-sm leading-relaxed text-[#526071]">{{ qA.answer }}</p>
+                                    </details>
+                                {% endfor %}
+                            </div>
+                        </section>
+                    {% endif %}
 
-                        {# Comments Section #}
-                        {{ include('news/comments/list.html.twig') }}
-                        {{ include('news/comments/form.html.twig') }}
-                    </div>
+                    {# Related Posts Grid (3 columns desktop — unified 16:9 Studio Card) #}
+                    {% if relatedNews is defined and relatedNews|length > 0 %}
+                        <section aria-labelledby="related-posts-heading" class="mt-6 rounded-[2px] border border-[#DCE4EE] bg-white p-4 sm:p-5 lg:p-6">
+                            <div class="flex items-end justify-between gap-3 border-b border-[#E3E8EF] pb-3.5">
+                                <div>
+                                    <span class="block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#7D5E26]">Đọc tiếp cùng chuyên mục</span>
+                                    <h2 id="related-posts-heading" class="mt-1 font-display text-2xl font-medium text-[#0E1724]">
+                                        {{ 'news.news_related'|trans }}
+                                    </h2>
+                                </div>
+                                {% if categoryUrl %}
+                                    <a href="{{ categoryUrl }}" class="shrink-0 border-b border-[#C9A96E] pb-0.5 text-xs font-semibold text-[#1E3A5F] transition-colors hover:border-[#0B1829] hover:text-[#0B1829]">
+                                        Xem tất cả &rarr;
+                                    </a>
+                                {% endif %}
+                            </div>
+                            <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                                {% for row in relatedNews|slice(0, 6) %}
+                                    {{ include('news/components/article_card.html.twig', {
+                                        row: row,
+                                        heading_tag: 'h3'
+                                    }, with_context = false) }}
+                                {% endfor %}
+                            </div>
+                        </section>
+                    {% endif %}
 
-                    {# Sidebar #}
-                    <aside class="post-sidebar">
-                        {{ include('layout/sidebar.html.twig') }}
-                    </aside>
+                    {# Unified Quiet Luxury Comments Section #}
+                    {{ include('news/components/post_comments.html.twig') }}
                 </div>
+
+                {# RIGHT COLUMN: Slimmer Quiet Luxury Blog Sidebar #}
+                <aside aria-label="Bài viết liên quan, mới nhất và liên hệ" class="space-y-5 lg:sticky lg:top-24">
+                    {# 1. Related Posts in Same Category (16:9 safe thumbnails) #}
+                    {% if relatedNews is defined and relatedNews|length > 0 %}
+                        <section aria-labelledby="sidebar-related-heading" class="rounded-[2px] border border-[#DCE4EE] bg-white p-4">
+                            <div class="border-b border-[#E3E8EF] pb-3">
+                                <span class="block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#7D5E26]">Cùng chủ đề</span>
+                                <h2 id="sidebar-related-heading" class="mt-0.5 font-display text-[17px] font-medium text-[#0E1724]">Tin Cùng Chuyên Mục</h2>
+                            </div>
+                            <ul class="mt-3 divide-y divide-[#EEF2F7]">
+                                {% for row in relatedNews|slice(0, 5) %}
+                                    {% set sRaw = vich_uploader_asset(row, 'imageFile') ? vich_uploader_asset(row, 'imageFile') : asset('assets/images/no-image.png') %}
+                                    {% set sFiltered = sRaw | imagine_filter('news_480_270') %}
+                                    {% set sWebp = convert_images.fileExists(sRaw) ? convert_images.webpConvert(sFiltered, '', true) : false %}
+                                    {% set sSrc = sWebp != false ? asset(sWebp) : asset(sFiltered) %}
+
+                                    <li class="py-2.5 first:pt-0 last:pb-0">
+                                        <a href="{{ path('news_show', {'slug': row.getUrl()}) }}" class="group flex items-start gap-3" title="{{ row.getTitle() }}">
+                                            <div class="aspect-video w-[84px] shrink-0 overflow-hidden rounded-[1px] border border-[#E6ECF3] bg-[#EEF2F7]">
+                                                <img src="{{ sSrc }}" alt="{{ row.getTitle() }}" width="160" height="90" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]">
+                                            </div>
+                                            <span class="min-w-0 flex-1 line-clamp-2 text-[13px] font-medium leading-snug text-[#0E1724] transition-colors group-hover:text-[#1E3A5F]">
+                                                {{ row.getTitle() }}
+                                            </span>
+                                        </a>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </section>
+                    {% endif %}
+
+                    {# 2. Latest Blog Posts (16:9 safe thumbnails) #}
+                    {% if recentNews is defined and recentNews|length > 0 %}
+                        <section aria-labelledby="sidebar-recent-heading" class="rounded-[2px] border border-[#DCE4EE] bg-white p-4">
+                            <div class="border-b border-[#E3E8EF] pb-3">
+                                <span class="block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#7D5E26]">Cập nhật gần đây</span>
+                                <h2 id="sidebar-recent-heading" class="mt-0.5 font-display text-[17px] font-medium text-[#0E1724]">Bài Viết Mới Nhất</h2>
+                            </div>
+                            <ul class="mt-3 divide-y divide-[#EEF2F7]">
+                                {% for item in recentNews %}
+                                    {% set nRaw = vich_uploader_asset(item, 'imageFile') ? vich_uploader_asset(item, 'imageFile') : asset('assets/images/no-image.png') %}
+                                    {% set nFiltered = nRaw | imagine_filter('news_480_270') %}
+                                    {% set nWebp = convert_images.fileExists(nRaw) ? convert_images.webpConvert(nFiltered, '', true) : false %}
+                                    {% set nSrc = nWebp != false ? asset(nWebp) : asset(nFiltered) %}
+
+                                    <li class="py-2.5 first:pt-0 last:pb-0">
+                                        <a href="{{ path('news_show', {'slug': item.getUrl()}) }}" class="group flex items-start gap-3" title="{{ item.getTitle() }}">
+                                            <div class="aspect-video w-[84px] shrink-0 overflow-hidden rounded-[1px] border border-[#E6ECF3] bg-[#EEF2F7]">
+                                                <img src="{{ nSrc }}" alt="{{ item.getTitle() }}" width="160" height="90" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]">
+                                            </div>
+                                            <span class="min-w-0 flex-1 line-clamp-2 text-[13px] font-medium leading-snug text-[#0E1724] transition-colors group-hover:text-[#1E3A5F]">
+                                                {{ item.getTitle() }}
+                                            </span>
+                                        </a>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </section>
+                    {% endif %}
+
+                    {# 3. Reference Services & Pricing Directory #}
+                    <nav aria-label="Báo giá và dịch vụ tham khảo" class="rounded-[2px] border border-[#DCE4EE] bg-white p-4">
+                        <div class="border-b border-[#E3E8EF] pb-3">
+                            <span class="block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#7D5E26]">Danh mục nổi bật</span>
+                            <h2 class="mt-0.5 font-display text-[17px] font-medium text-[#0E1724]">Dịch Vụ &amp; Báo Giá</h2>
+                        </div>
+                        <ul class="mt-2.5 divide-y divide-[#EEF2F7] text-[13px]">
+                            <li>
+                                <a href="{{ path('list_category', {'level1': 'xay-dung', 'level2': 'xay-nha-tron-goi'}) }}" class="flex items-center justify-between py-2.5 font-medium text-[#334155] transition-colors hover:text-[#0B1829]">
+                                    <span>Xây nhà trọn gói</span>
+                                    <span class="text-[#7D5E26]">&rarr;</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ path('news_show', {'slug': 'bang-gia-xay-dung-nha-phan-tho'}) }}" class="flex items-center justify-between py-2.5 font-medium text-[#334155] transition-colors hover:text-[#0B1829]">
+                                    <span>Báo giá xây nhà phần thô</span>
+                                    <span class="text-[#7D5E26]">&rarr;</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ path('news_show', {'slug': 'bao-gia-sua-nha-tron-goi'}) }}" class="flex items-center justify-between py-2.5 font-medium text-[#334155] transition-colors hover:text-[#0B1829]">
+                                    <span>Báo giá sửa nhà trọn gói</span>
+                                    <span class="text-[#7D5E26]">&rarr;</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ path('news_category', {'level1': 'thiet-ke'}) }}" class="flex items-center justify-between py-2.5 font-medium text-[#334155] transition-colors hover:text-[#0B1829]">
+                                    <span>Thiết kế kiến trúc nhà đẹp</span>
+                                    <span class="text-[#7D5E26]">&rarr;</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ path('caculator_cost_construction') }}" class="flex items-center justify-between pt-2.5 pb-1 font-semibold text-[#0B1829] transition-colors hover:text-[#1E3A5F]">
+                                    <span>Tính chi phí xây dựng online</span>
+                                    <span class="text-[#7D5E26]">&rarr;</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
+
+                    {# 4. Compact Quiet Luxury Executive Consultation Card #}
+                    <div class="overflow-hidden rounded-[2px] border border-[#1E3A5F] bg-gradient-to-b from-[#071120] via-[#0E2038] to-[#163052] text-white shadow-md">
+                        <div class="border-b border-white/12 bg-white/[0.03] px-4 py-3.5">
+                            <span class="block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#C9A96E]">Tư vấn kỹ sư trực tiếp</span>
+                            <div class="mt-2 flex items-center gap-3">
+                                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-[2px] border border-[#C9A96E]/40 bg-white/[0.06] text-[#C9A96E]">
+                                    <svg class="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                                </div>
+                                <div class="min-w-0">
+                                    <h2 class="font-display text-base font-medium leading-snug text-white">Cần Kỹ Sư Tư Vấn?</h2>
+                                    <p class="text-[11px] text-[#B8C7DB]">Khảo sát &amp; báo giá miễn phí</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <a href="tel:{{ get_setting('hotLine2') }}" class="block text-center text-xl font-bold tabular-nums tracking-tight text-white transition-colors hover:text-[#EADBC0]">
+                                {{ get_setting('hotLine1') }}
+                            </a>
+                            <p class="mt-1 text-center text-[11px] text-[#96AAC2]">Trực tiếp thi công · Không bán thầu</p>
+                            <div class="mt-3.5 space-y-2">
+                                <a href="{{ path('contact') }}" class="flex h-10 w-full items-center justify-center gap-1.5 rounded-[2px] bg-white px-3 text-xs font-semibold text-[#0B1829] transition-colors hover:bg-[#F5EFE4]">
+                                    <span>Đặt lịch khảo sát</span>
+                                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+                                </a>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <a href="tel:{{ get_setting('hotLine2') }}" class="flex h-9 items-center justify-center rounded-[2px] border border-white/25 bg-white/5 text-xs font-semibold text-white transition-colors hover:border-[#C9A96E] hover:bg-white/10 hover:text-[#EADBC0]">
+                                        Gọi ngay
+                                    </a>
+                                    <a href="https://zalo.me/{{ get_setting('hotLine1')|replace({'.': ''}) }}" target="_blank" rel="nofollow noreferrer" class="flex h-9 items-center justify-center rounded-[2px] border border-white/25 bg-white/5 text-xs font-semibold text-white transition-colors hover:border-[#C9A96E] hover:bg-white/10 hover:text-[#EADBC0]">
+                                        Nhắn Zalo
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
             </div>
         </div>
-    {% endif %}
+    </section>
 {% endblock %}

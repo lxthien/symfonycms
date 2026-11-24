@@ -25,12 +25,12 @@ class Builder implements ContainerAwareInterface
             ),
         ));
 
-        $menu->addChild('<i class="fa fa-home"></i>', [
+        /* $menu->addChild('<i class="fa fa-home"></i>', [
             'route' => 'homepage',
             'extras' => ['safe_label' => true]
         ])
         ->setLinkAttribute('class', 'home')
-        ->setLinkAttribute('aria-label', 'Xây Dựng Minh Duy');
+        ->setLinkAttribute('aria-label', 'Xây Dựng Minh Duy'); */
 
         $menu->addChild('Giới thiệu', [
             'route' => 'news_show',
@@ -129,7 +129,7 @@ class Builder implements ContainerAwareInterface
             'routeParameters' => ['slug' => 'dich-vu-xin-giay-phep-xay-dung']
         ]);
 
-        $menu['Xây dựng']->addChild('Dự toán chi phí', [
+        $menu['Xây dựng']->addChild('Tính chi phí xây dựng online', [
             'route' => 'caculator_cost_construction'
         ]);
 

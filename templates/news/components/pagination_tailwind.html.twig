@@ -1,0 +1,81 @@
+{% if pageCount > 1 %}
+    <nav aria-label="Phân trang" class="mt-9 flex justify-center">
+        <ul class="inline-flex flex-wrap items-center gap-1.5">
+            {% if previous is defined %}
+                <li>
+                    <a
+                        rel="prev"
+                        href="{{ path(route, query|merge({(pageParameterName): previous})) }}"
+                        aria-label="Trang trước"
+                        class="inline-flex h-10 items-center gap-1.5 rounded-[2px] border border-[#DCE4EE] bg-white px-3.5 text-xs font-semibold uppercase tracking-[0.08em] text-[#334155] transition-colors hover:border-[#C9A96E] hover:text-[#0B1829]"
+                    >
+                        <svg class="h-3.5 w-3.5 text-[#7D5E26]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                        <span class="hidden sm:inline">Trước</span>
+                    </a>
+                </li>
+            {% endif %}
+
+            {% if first is defined and first not in pagesInRange %}
+                <li>
+                    <a
+                        href="{{ path(route, query|merge({(pageParameterName): first})) }}"
+                        class="inline-flex h-10 min-w-10 items-center justify-center rounded-[2px] border border-[#DCE4EE] bg-white px-3 text-sm font-semibold tabular-nums text-[#334155] transition-colors hover:border-[#C9A96E] hover:text-[#0B1829]"
+                    >
+                        {{ first }}
+                    </a>
+                </li>
+                {% if pagesInRange|first > first + 1 %}
+                    <li aria-hidden="true" class="px-1.5 text-sm text-[#5A6B7F]">&hellip;</li>
+                {% endif %}
+            {% endif %}
+
+            {% for page in pagesInRange %}
+                <li>
+                    {% if page != current %}
+                        <a
+                            href="{{ path(route, query|merge({(pageParameterName): page})) }}"
+                            class="inline-flex h-10 min-w-10 items-center justify-center rounded-[2px] border border-[#DCE4EE] bg-white px-3 text-sm font-semibold tabular-nums text-[#334155] transition-colors hover:border-[#C9A96E] hover:text-[#0B1829]"
+                        >
+                            {{ page }}
+                        </a>
+                    {% else %}
+                        <span
+                            aria-current="page"
+                            class="inline-flex h-10 min-w-10 items-center justify-center rounded-[2px] border border-[#0B1829] bg-[#0B1829] px-3 text-sm font-semibold tabular-nums text-[#EADBC0]"
+                        >
+                            {{ page }}
+                        </span>
+                    {% endif %}
+                </li>
+            {% endfor %}
+
+            {% if last is defined and last not in pagesInRange %}
+                {% if pagesInRange|last < last - 1 %}
+                    <li aria-hidden="true" class="px-1.5 text-sm text-[#5A6B7F]">&hellip;</li>
+                {% endif %}
+                <li>
+                    <a
+                        href="{{ path(route, query|merge({(pageParameterName): last})) }}"
+                        class="inline-flex h-10 min-w-10 items-center justify-center rounded-[2px] border border-[#DCE4EE] bg-white px-3 text-sm font-semibold tabular-nums text-[#334155] transition-colors hover:border-[#C9A96E] hover:text-[#0B1829]"
+                    >
+                        {{ last }}
+                    </a>
+                </li>
+            {% endif %}
+
+            {% if next is defined %}
+                <li>
+                    <a
+                        rel="next"
+                        href="{{ path(route, query|merge({(pageParameterName): next})) }}"
+                        aria-label="Trang tiếp theo"
+                        class="inline-flex h-10 items-center gap-1.5 rounded-[2px] border border-[#DCE4EE] bg-white px-3.5 text-xs font-semibold uppercase tracking-[0.08em] text-[#334155] transition-colors hover:border-[#C9A96E] hover:text-[#0B1829]"
+                    >
+                        <span class="hidden sm:inline">Tiếp</span>
+                        <svg class="h-3.5 w-3.5 text-[#7D5E26]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                    </a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+{% endif %}

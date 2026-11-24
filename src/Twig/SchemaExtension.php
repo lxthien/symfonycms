@@ -23,6 +23,8 @@ class SchemaExtension extends AbstractExtension
             new TwigFunction('schema_site', array($this, 'site'), array('is_safe' => array('html'))),
             new TwigFunction('schema_news', array($this, 'news'), array('is_safe' => array('html'))),
             new TwigFunction('schema_category', array($this, 'category'), array('is_safe' => array('html'))),
+            new TwigFunction('schema_calculator', array($this, 'calculator'), array('is_safe' => array('html'))),
+            new TwigFunction('schema_breadcrumb', array($this, 'breadcrumb'), array('is_safe' => array('html'))),
             new TwigFunction('schema_url', array($this, 'url')),
         );
     }
@@ -40,6 +42,16 @@ class SchemaExtension extends AbstractExtension
     public function category(NewsCategory $category, array $context = array())
     {
         return $this->schemaBuilder->renderCategory($category, $context);
+    }
+
+    public function calculator(?News $post = null, array $faqs = array())
+    {
+        return $this->schemaBuilder->renderCalculator($post, $faqs);
+    }
+
+    public function breadcrumb(array $items)
+    {
+        return $this->schemaBuilder->renderBreadcrumb($items);
     }
 
     public function url($path)

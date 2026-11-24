@@ -1,93 +1,214 @@
-{% extends 'layout.html.twig' %}
+{% extends 'layout_home.html.twig' %}
 
-{% block title %}{% if q %}{{ 'post.archives.title'|trans({'%title%': q, '%currentPage%': pagination.currentPageNumber, '%totalPage%': pagination.pageCount}) }}{% else %}Tìm kiếm | {{ get_setting('siteName') }}{% endif %}{% endblock %}
+{% set searchTitle = q ? 'post.archives.title'|trans({'%title%': q, '%currentPage%': pagination.currentPageNumber, '%totalPage%': pagination.pageCount}) : 'Tìm kiếm | ' ~ get_setting('siteName') %}
+{% set breadcrumbItems = [
+    { 'name': 'Trang chủ', 'url': path('homepage') },
+    { 'name': q ? 'Tìm kiếm: ' ~ q : 'Tìm kiếm', 'url': baseUrl }
+] %}
+
+{% block title %}{{ searchTitle }}{% endblock %}
+{% block description %}{{ q ? 'Tìm thấy ' ~ pagination.getTotalItemCount ~ ' bài viết phù hợp với từ khoá “' ~ q ~ '” tại Xây Dựng Minh Duy.' : 'Tìm kiếm báo giá xây nhà, dịch vụ thiết kế thi công và kinh nghiệm xây dựng tại Xây Dựng Minh Duy.' }}{% endblock %}
 
 {% block robots %}
-    <meta name="robots" content="noindex,follow" />
-{% endblock %}
-
-{% block stylesheets %}
-    <link href="{{ asset('build/css/list.css') }}" rel="stylesheet">
-{% endblock %}
-
-{% block structuredOpenGraph %}
-    <meta property="og:type" content="object" />
-    <meta property="og:title" content="{{ 'post.archives.title'|trans({'%title%': q, '%currentPage%': pagination.currentPageNumber, '%totalPage%': pagination.pageCount}) }}" />
-    <meta property="og:image" content="{{ absolute_url(convert_images.webpConvert2(asset('/assets/images/xaydungminhduy-2.jpg'), '')) }}" />
-    <meta property="og:image:alt" content="{{ 'post.archives.title'|trans({'%title%': q, '%currentPage%': pagination.currentPageNumber, '%totalPage%': pagination.pageCount}) }}" />
-    <meta property="og:image:width" content="800" />
-    <meta property="og:image:height" content="420" />
-    {% if pagination.currentPageNumber == 1 and pagination.pageCount > 1 %}
-        <link rel="next" href="{{ baseUrl ~ '&page=' ~ (pagination.currentPageNumber + 1) }}" />
-    {% endif %}
-    {% if pagination.currentPageNumber > 1 and pagination.currentPageNumber < pagination.pageCount %}
-        <link rel="prev" href="{{ baseUrl ~ '&page=' ~ (pagination.currentPageNumber - 1) }}" />
-        <link rel="next" href="{{ baseUrl ~ '&page=' ~ (pagination.currentPageNumber + 1) }}" />
-    {% endif %}
-    {% if pagination.currentPageNumber == pagination.pageCount and pagination.pageCount > 1 %}
-        <link rel="prev" href="{{ baseUrl ~ '&page=' ~ (pagination.currentPageNumber - 1) }}" />
-    {% endif %}
+    <meta name="robots" content="noindex, follow">
 {% endblock %}
 
 {% block canonical %}
-    <link rel="canonical" href="{{ baseUrl }}"/>
+    <link rel="canonical" href="{{ baseUrl }}">
 {% endblock %}
 
+{% block structuredOpenGraph %}
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="{{ searchTitle }}">
+    <meta property="og:image" content="{{ absolute_url(convert_images.webpConvert2(asset('/assets/images/xaydungminhduy-2.jpg'), '')) }}">
+    <meta property="og:image:alt" content="{{ searchTitle }}">
+    <meta property="og:image:width" content="800">
+    <meta property="og:image:height" content="420">
+    {% if pagination.currentPageNumber == 1 and pagination.pageCount > 1 %}
+        <link rel="next" href="{{ baseUrl ~ '&page=' ~ (pagination.currentPageNumber + 1) }}">
+    {% endif %}
+    {% if pagination.currentPageNumber > 1 and pagination.currentPageNumber < pagination.pageCount %}
+        <link rel="prev" href="{{ baseUrl ~ '&page=' ~ (pagination.currentPageNumber - 1) }}">
+        <link rel="next" href="{{ baseUrl ~ '&page=' ~ (pagination.currentPageNumber + 1) }}">
+    {% endif %}
+    {% if pagination.currentPageNumber == pagination.pageCount and pagination.pageCount > 1 %}
+        <link rel="prev" href="{{ baseUrl ~ '&page=' ~ (pagination.currentPageNumber - 1) }}">
+    {% endif %}
+{% endblock %}
+
+{% block structuredWebSite %}
+    {{ schema_site() }}
+    {{ schema_breadcrumb(breadcrumbItems) }}
+{% endblock %}
+
+{% block site_header %}
+    {% include 'layout/site_header.html.twig' with { header_overlay: false } %}
+{% endblock %}
+
+{% block page_scripts %}{% endblock %}
+
 {% block body %}
-    {# breadcrumbs #}
-    {{ include('news/components/breadcrumbs.html.twig', {
-        type: 'category',
-        title: q ? 'Kết quả tìm kiếm cho từ khoá: "' ~ q ~ '"' : 'Tìm kiếm',
-        description: (q ? 'Tìm thấy ' ~ pagination.getTotalItemCount ~ ' bài viết phù hợp với từ khoá “' ~ q ~ '”.' : 'Tìm dịch vụ, báo giá và kinh nghiệm xây nhà bạn cần.')|e
-    }) }}
+    {# ================================================================
+       1. QUIET LUXURY ARCHITECTURAL PHOTO SEARCH HERO
+       ================================================================ #}
+    {% set searchBgRaw = asset('/assets/images/xay-nha-tron-goi-nha-pho-3-tang.jpg') %}
+    {% set searchBgWebp = convert_images.webpConvert2(searchBgRaw, '') %}
+    <section class="relative overflow-hidden bg-[#071120] py-10 lg:py-14 text-white">
+        <div class="pointer-events-none absolute inset-0" aria-hidden="true">
+            <img
+                src="{{ searchBgWebp ? asset(searchBgWebp) : searchBgRaw }}"
+                alt=""
+                width="1600"
+                height="900"
+                fetchpriority="high"
+                decoding="async"
+                class="h-full w-full object-cover object-[68%_22%]"
+            >
+            <div class="absolute inset-0 bg-gradient-to-r from-[#071120]/96 via-[#0E2038]/88 to-[#163052]/62"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#071120]/92 via-transparent to-[#071120]/45"></div>
+            <div
+                class="absolute inset-0 opacity-[0.04]"
+                style="background-image: linear-gradient(to right, #FFFFFF 1px, transparent 1px), linear-gradient(to bottom, #FFFFFF 1px, transparent 1px); background-size: 64px 64px;"
+            ></div>
+        </div>
 
-    <style>
-        .search-page__form { max-width: 720px; margin: 20px auto 30px; }
-        .search-page__form label { display: block; font-weight: 600; margin-bottom: 8px; }
-        .search-page__fields { display: flex; gap: 10px; }
-        .search-page__fields input { flex: 1; min-width: 0; height: 46px; padding: 0 14px; border: 1px solid #ccc; border-radius: 6px; font-size: 16px; }
-        .search-page__fields button { height: 46px; padding: 0 22px; border: 0; border-radius: 6px; background: #f39c12; color: #fff; font-weight: 600; }
-        .search-page__empty { text-align: center; padding: 30px 15px 50px; }
-        .search-page__empty h2 { font-size: 22px; margin-bottom: 10px; }
-        .search-view mark, .list-news-items mark { background: #fff3a3; color: inherit; padding: 0 2px; border-radius: 2px; }
-    </style>
+        <div class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <nav aria-label="Breadcrumb" class="mb-5">
+                <ol class="inline-flex flex-wrap items-center gap-2 rounded-[2px] border border-white/15 bg-[#071120]/65 px-3.5 py-1.5 text-xs text-[#D2DFEE] backdrop-blur-xs">
+                    {% for crumb in breadcrumbItems %}
+                        {% if not loop.first %}
+                            <li class="text-white/35" aria-hidden="true">/</li>
+                        {% endif %}
+                        <li>
+                            {% if loop.last %}
+                                <span aria-current="page" class="font-semibold text-[#EADBC0]">{{ crumb.name }}</span>
+                            {% else %}
+                                <a href="{{ crumb.url }}" class="inline-flex items-center gap-1.5 transition-colors hover:text-white">
+                                    <svg class="h-3.5 w-3.5 text-[#C9A96E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+                                    <span>{{ crumb.name }}</span>
+                                </a>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ol>
+            </nav>
 
-    <div class="container wrapper-container">
-        <form class="search-page__form" action="{{ path('news_search') }}" method="get" role="search">
-            <label for="search-query">Bạn muốn tìm nội dung gì?</label>
-            <div class="search-page__fields">
-                <input id="search-query" type="search" name="q" value="{{ q }}" placeholder="Ví dụ: chi phí xây nhà" required maxlength="200" enterkeyhint="search">
-                <button type="submit"><i class="fas fa-search"></i> Tìm kiếm</button>
-            </div>
-        </form>
+            <div class="max-w-3xl">
+                <div class="mb-3.5 inline-flex items-center gap-3">
+                    <span class="h-px w-8 bg-[#C9A96E]" aria-hidden="true"></span>
+                    <span class="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#C9A96E]">
+                        Tra Cứu Kiến Thức &amp; Báo Giá · Xây Dựng Minh Duy
+                    </span>
+                </div>
 
-        <div class="row category-list-items">
-            <div class="col-12 col-md-12 col-lg-12">
-                {# List item on this page #}
-                {% if pagination|length > 0  %}
-                    {# Sort items #}
-                    {% if get_setting('isShowSortOnCategory') %}
-                        {{ include('news/components/sort.html.twig') }}
+                <h1 class="font-display text-3xl sm:text-4xl lg:text-[42px] font-medium leading-[1.15] tracking-[-0.015em] text-white">
+                    {% if q %}
+                        Kết quả tìm kiếm: <em class="font-normal italic text-[#EADBC0]">“{{ q }}”</em>
+                    {% else %}
+                        Tìm Kiếm Dịch Vụ &amp; Cẩm Nang Xây Dựng
                     {% endif %}
+                </h1>
 
-                    <div class="list-news-items">
-                        <div class="row">
-                            {% for row in pagination %}
-                                {{ include('news/components/itemsGrid.html.twig') }}
-                            {% endfor %}
+                <p class="mt-3 text-[15px] leading-relaxed text-[#C8D6E7]">
+                    {% if q %}
+                        Tìm thấy <strong class="font-semibold text-white tabular-nums">{{ pagination.getTotalItemCount }}</strong> bài viết phù hợp với từ khoá “{{ q }}”.
+                    {% else %}
+                        Nhập từ khoá để tra cứu bảng giá xây dựng, quy trình thi công, pháp lý hoặc mẫu nhà phố, biệt thự.
+                    {% endif %}
+                </p>
+
+                {# Integrated Quiet Luxury Search Console #}
+                <form action="{{ path('news_search') }}" method="get" role="search" class="mt-6 max-w-2xl">
+                    <label for="search-query" class="sr-only">Bạn muốn tìm nội dung gì?</label>
+                    <div class="flex flex-col gap-2.5 sm:flex-row">
+                        <div class="relative flex-1">
+                            <svg class="pointer-events-none absolute left-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-[#5A6B7F]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                            <input
+                                id="search-query"
+                                type="search"
+                                name="q"
+                                value="{{ q }}"
+                                placeholder="Ví dụ: xây nhà trọn gói, báo giá phần thô, sửa nhà..."
+                                required
+                                maxlength="200"
+                                enterkeyhint="search"
+                                class="h-12 w-full rounded-[2px] border border-white/20 bg-white pl-11 pr-4 text-[15px] text-[#0E1724] placeholder:text-[#64748B] focus:border-[#C9A96E] focus:outline-none"
+                            >
                         </div>
+                        <button
+                            type="submit"
+                            class="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-[2px] border border-[#C9A96E] bg-[#C9A96E] px-6 text-sm font-semibold text-[#071120] transition-colors hover:bg-[#EADBC0] cursor-pointer"
+                        >
+                            <span>Tìm kiếm</span>
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+                        </button>
                     </div>
+                </form>
 
-                    {# Pagination #}
-                    {{ include('news/components/pagination.html.twig') }}
-                {% elseif q %}
-                    <div class="search-page__empty">
-                        <h2>Chưa tìm thấy nội dung phù hợp</h2>
-                        <p>Hãy thử từ khóa ngắn hơn, kiểm tra chính tả hoặc tìm theo chủ đề như “xây nhà”, “báo giá”, “thiết kế”.</p>
-                        <a class="btn btn-primary" href="{{ path('homepage') }}">Về trang chủ</a>
-                    </div>
-                {% endif %}
+                {# Quick Suggested Topics #}
+                <div class="mt-4 flex flex-wrap items-center gap-2 text-xs">
+                    <span class="text-[#96AAC2]">Gợi ý nhanh:</span>
+                    {% for suggestion in ['xây nhà trọn gói', 'báo giá phần thô', 'sửa chữa nhà', 'chi phí xây dựng', 'thiết kế nhà phố'] %}
+                        <a href="{{ path('news_search', { 'q': suggestion }) }}" class="rounded-[2px] border border-white/18 bg-white/[0.05] px-2.5 py-1 text-[#D2DFEE] transition-colors hover:border-[#C9A96E] hover:text-[#EADBC0]">
+                            {{ suggestion }}
+                        </a>
+                    {% endfor %}
+                </div>
             </div>
         </div>
-    </div>
+    </section>
+
+    {# ================================================================
+       2. UNIFIED SEARCH RESULTS GRID
+       ================================================================ #}
+    <section class="bg-[#F7F9FB] py-8 lg:py-12">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            {% if pagination|length > 0 %}
+                {% set pageData = pagination.getPaginationData() %}
+                <div class="mb-6 flex flex-col justify-between gap-3 rounded-[2px] border border-[#E3E8EF] bg-white px-4 py-3 sm:flex-row sm:items-center">
+                    <p class="text-xs font-medium text-[#526071] tabular-nums">
+                        Hiển thị <strong class="font-semibold text-[#0E1724]">{{ pageData.firstItemNumber }}–{{ pageData.lastItemNumber }}</strong> trong tổng <strong class="font-semibold text-[#0E1724]">{{ pagination.getTotalItemCount }}</strong> kết quả
+                    </p>
+
+                    {% if get_setting('isShowSortOnCategory') %}
+                        <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                            <span class="mr-1 font-semibold text-[#526071]">Sắp xếp:</span>
+                            <span class="inline-flex items-center gap-1.5 [&_a]:rounded-[2px] [&_a]:border [&_a]:border-[#E3E8EF] [&_a]:bg-[#F7F9FB] [&_a]:px-2.5 [&_a]:py-1 [&_a]:font-medium [&_a]:text-[#334155] [&_a]:transition-colors [&_a:hover]:border-[#C9A96E] [&_a:hover]:text-[#0B1829]">
+                                {{ knp_pagination_sortable(pagination, 'Mới nhất'|trans, 'createdAt', {'direction': 'desc'}) }}
+                                {{ knp_pagination_sortable(pagination, 'Cũ nhất'|trans, 'createdAt', {'direction': 'asc'}) }}
+                                {{ knp_pagination_sortable(pagination, 'Tên A–Z'|trans, 'name', {'direction': 'asc'}) }}
+                            </span>
+                        </div>
+                    {% endif %}
+                </div>
+
+                {# Unified 4-Column Quiet Luxury Editorial Grid with <mark> Keyword Highlight #}
+                <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                    {% for row in pagination %}
+                        {{ include('news/components/article_card.html.twig', {
+                            row: row,
+                            heading_tag: 'h2',
+                            highlight: highlights[row.getId()] ?? null,
+                            eager: loop.index <= 4
+                        }, with_context = false) }}
+                    {% endfor %}
+                </div>
+
+                {{ knp_pagination_render(pagination, 'news/components/pagination_tailwind.html.twig') }}
+            {% elseif q %}
+                <div class="rounded-[2px] border border-[#E3E8EF] bg-white px-6 py-14 text-center">
+                    <span class="block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#7D5E26]">Không có kết quả trùng khớp</span>
+                    <h2 class="mt-2 font-display text-2xl font-medium text-[#0E1724]">Chưa tìm thấy nội dung phù hợp với “{{ q }}”</h2>
+                    <p class="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-[#526071]">
+                        Hãy thử từ khóa ngắn hơn, kiểm tra lại dấu tiếng Việt hoặc khám phá trực tiếp các danh mục báo giá và dự toán chi phí bên dưới.
+                    </p>
+                    <div class="mt-6 flex flex-wrap justify-center gap-3">
+                        <a href="{{ path('list_category', {'level1': 'xay-dung', 'level2': 'xay-nha-tron-goi'}) }}" class="inline-flex h-10 items-center rounded-[2px] bg-[#0B1829] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#1E3A5F]">Báo giá xây nhà trọn gói</a>
+                        <a href="{{ path('caculator_cost_construction') }}" class="inline-flex h-10 items-center rounded-[2px] border border-[#CBD5E1] bg-white px-5 text-sm font-semibold text-[#0B1829] transition-colors hover:border-[#C9A96E]">Dự toán chi phí</a>
+                        <a href="{{ path('homepage') }}" class="inline-flex h-10 items-center rounded-[2px] border border-[#CBD5E1] bg-white px-5 text-sm font-semibold text-[#526071] transition-colors hover:border-[#0B1829] hover:text-[#0B1829]">Về trang chủ</a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </section>
 {% endblock %}

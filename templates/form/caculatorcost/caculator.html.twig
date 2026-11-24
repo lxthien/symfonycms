@@ -1,347 +1,765 @@
-{% extends 'layout.html.twig' %}
+{% extends 'layout_home.html.twig' %}
 
-{% block title %}{{ post.getPageTitle() is not null ? post.getPageTitle() : post.getTitle() }}{% endblock %}
-{% block description %}{{ post.getPageDescription() is not null ? post.getPageDescription() : post.getDescription() }}{% endblock %}
-{% block keyword %}{{ post.getPageKeyword() }}{% endblock %}
+{% set calcFaqs = [
+    {
+        'q': 'Cách tính tổng diện tích xây dựng nhà phố, biệt thự tại TP.HCM gồm những hạng mục nào?',
+        'a': 'Tổng diện tích xây dựng (m²) bằng tổng diện tích quy đổi theo hệ số của từng hạng mục: móng (móng đơn 30%, móng cọc/đài 45%, móng băng 55%), tầng hầm nếu có (150%–250% tùy độ sâu), các tầng trệt và tầng lầu (100%), ban công vươn (100%), tầng lửng (100% sàn lửng + 50% ô thông tầng), tum (100%) và phần sân thượng còn lại (45% không mái hoặc 65% có mái), mái (tôn 30%, BTCT 45%, xà gồ ngói 70%, BTCT lợp ngói 100%) và sân vườn + móng sân (70%).'
+    },
+    {
+        'q': 'Đơn giá xây nhà phần thô và trọn gói trên công cụ đã bao gồm và chưa bao gồm gì?',
+        'a': 'Đơn giá xây nhà phần thô đã bao gồm vật tư thô (sắt thép, xi măng, cát, đá, gạch, hệ thống điện nước âm tường) và toàn bộ nhân công phần thô cùng nhân công hoàn thiện. Đơn giá xây nhà trọn gói bao gồm thêm vật tư hoàn thiện theo gói Phổ thông, Khá hoặc Cao cấp. Các chi phí tham khảo trên chưa bao gồm ép cọc bê tông, phá dỡ nhà cũ, nội thất rời hoặc kết cấu đặc thù.'
+    },
+    {
+        'q': 'Nhà trong hẻm nhỏ dưới 5m hoặc nhà 2 mặt tiền ảnh hưởng thế nào đến chi phí thi công?',
+        'a': 'Công trình có 2 mặt tiền phát sinh thêm diện tích tô trát, chống thấm, sơn nước và giàn giáo mặt ngoài (phụ phí tham khảo +150.000 đ/m²). Công trình nằm trong hẻm 3m–5m (+100.000 đ/m²) hoặc hẻm nhỏ dưới 3m (+250.000 đ/m²) phát sinh thêm chi phí trung chuyển vật tư bằng xe nhỏ hoặc thủ công.'
+    },
+    {
+        'q': 'Làm sao để nhận bảng dự toán bóc tách khối lượng chính xác từ Xây Dựng Minh Duy?',
+        'a': 'Bạn có thể gửi yêu cầu nhận bảng giá chi tiết ngay trên trang dự toán, sao chép link dự toán hiện tại hoặc đặt lịch khảo sát miễn phí qua trang Liên hệ, Hotline 0982.969.379 hoặc Zalo. Kỹ sư cơ hữu của Xây Dựng Minh Duy (dưới sự giám sát trực tiếp của Founder Lê Xuân Minh, cam kết không bán thầu) sẽ đến đo đạc hiện trạng tại TP.HCM và các tỉnh phía Nam để lập bảng bóc tách khối lượng và chủng loại vật tư chi tiết.'
+    }
+] %}
+
+{% set calcBgRaw = asset('/assets/images/xay-nha-tron-goi-nha-pho-3-tang.jpg') %}
+{% set calcBgWebp = convert_images.webpConvert2(calcBgRaw, '') %}
+{% set calcHeroSrc = calcBgWebp ? asset(calcBgWebp) : calcBgRaw %}
+
+{% block title %}{{ post is not null and post.getPageTitle() is not null ? post.getPageTitle() : (post is not null ? post.getTitle() : 'Dự toán chi phí xây dựng | Xây Dựng Minh Duy') }}{% endblock %}
+{% block description %}{{ post is not null and post.getPageDescription() is not null ? post.getPageDescription() : (post is not null ? post.getDescription() : 'Công cụ tính diện tích và dự toán chi phí xây dựng nhà phố, biệt thự, nhà cấp 4 chi tiết tại TP.HCM và các tỉnh phía Nam.') }}{% endblock %}
+{% block keyword %}{{ post is not null and post.getPageKeyword() ? post.getPageKeyword() : get_setting('pageKeyword') }}{% endblock %}
+
+{% block robots %}
+    <meta name="robots" content="{{ hasExplicitInput ? 'noindex, follow' : 'index, follow' }}">
+{% endblock %}
+
+{% block lcpPreload %}
+    <link rel="preload" as="image" href="{{ calcHeroSrc }}" fetchpriority="high">
+{% endblock %}
+
+{% block structuredWebSite %}
+    {{ schema_site() }}
+    {{ schema_calculator(post, calcFaqs) }}
+{% endblock %}
+
+{% block site_header %}
+    {% include 'layout/site_header.html.twig' with { header_overlay: false } %}
+{% endblock %}
+
+{% block page_scripts %}
+    <script defer src="{{ asset('assets/js/front/calculator.js') }}"></script>
+{% endblock %}
 
 {% block body %}
-    {# Hero Section #}
-    <section class="calculator-hero">
-        <div class="container">
-            <div class="calculator-hero-content">
-                {{ include('news/components/breadcrumbs.html.twig') }}
-                <h1 class="calculator-hero-title">
-                    <i class="fas fa-calculator"></i>
-                    Dự Toán Chi Phí Xây Dựng
-                </h1>
-                <p class="calculator-hero-desc">Công cụ tính toán chi phí xây dựng nhà chính xác, miễn phí. Giúp bạn lập kế hoạch tài chính cho ngôi nhà mơ ước.</p>
-            </div>
+    {# ================================================================
+       1. QUIET LUXURY ARCHITECTURAL PHOTO BREADCRUMB & HERO BANNER
+       ================================================================ #}
+    <section class="relative overflow-hidden bg-[#071120] py-12 lg:py-16 text-white">
+        <div class="pointer-events-none absolute inset-0" aria-hidden="true">
+            <img
+                src="{{ calcHeroSrc }}"
+                alt=""
+                width="1600"
+                height="900"
+                fetchpriority="high"
+                decoding="async"
+                class="h-full w-full object-cover object-[68%_22%]"
+            >
+            <div class="absolute inset-0 bg-gradient-to-r from-[#071120]/96 via-[#0E2038]/88 to-[#163052]/62"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#071120]/92 via-transparent to-[#071120]/45"></div>
+            <div
+                class="absolute inset-0 opacity-[0.04]"
+                style="background-image: linear-gradient(to right, #FFFFFF 1px, transparent 1px), linear-gradient(to bottom, #FFFFFF 1px, transparent 1px); background-size: 64px 64px;"
+            ></div>
         </div>
-    </section>
 
-    {# Main Content #}
-    <section class="calculator-section costs">
-        <div class="container">
-            <div class="row">
-                {# Calculator Form #}
-                <div class="col-lg-8">
-                    <div class="calculator-card">
-                        <div class="calculator-card-header">
-                            <div class="header-icon">
-                                <i class="fas fa-home"></i>
-                            </div>
-                            <div class="header-text">
-                                <h2>Nhập Thông Tin Công Trình</h2>
-                                <p>Điền đầy đủ thông tin để nhận báo giá chính xác nhất</p>
-                            </div>
-                        </div>
+        <div class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <nav aria-label="Breadcrumb" class="mb-5">
+                <ol class="inline-flex flex-wrap items-center gap-2 rounded-[2px] border border-white/15 bg-[#071120]/65 px-3.5 py-1.5 text-xs text-[#D2DFEE] backdrop-blur-xs">
+                    <li>
+                        <a href="{{ path('homepage') }}" class="inline-flex items-center gap-1.5 transition-colors hover:text-white">
+                            <svg class="h-3.5 w-3.5 text-[#C9A96E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+                            <span>Trang chủ</span>
+                        </a>
+                    </li>
+                    <li class="text-white/35" aria-hidden="true">/</li>
+                    <li aria-current="page" class="font-semibold text-[#EADBC0]">Dự toán chi phí xây dựng</li>
+                </ol>
+            </nav>
 
-                        {% for message in app.flashes('error') %}
-                            <div class="alert alert-danger" role="alert">
-                                <i class="fas fa-exclamation-circle"></i> {{ message }}
-                            </div>
-                        {% endfor %}
-
-                        {{ form_start(form, {'attr': {'class': 'calculator-form'}}) }}
-                        
-                        {# Step 1: Loại nhà và hình thức #}
-                        <div class="form-step">
-                            <div class="step-header">
-                                <span class="step-number">1</span>
-                                <span class="step-title">Loại nhà & Hình thức</span>
-                            </div>
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <div class="form-group-modern">
-                                        <label class="form-label-modern">
-                                            <i class="fas fa-building"></i>
-                                            {{ form_label(form.type) }}
-                                        </label>
-                                        {{ form_errors(form.type) }}
-                                        {{ form_widget(form.type, {'attr': {'class': 'form-control-modern'}}) }}
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="form-group-modern">
-                                        <label class="form-label-modern">
-                                            <i class="fas fa-tools"></i>
-                                            {{ form_label(form.method) }}
-                                        </label>
-                                        {{ form_errors(form.method) }}
-                                        {{ form_widget(form.method, {'attr': {'class': 'form-control-modern'}}) }}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        {# Step 2: Kích thước #}
-                        <div class="form-step">
-                            <div class="step-header">
-                                <span class="step-number">2</span>
-                                <span class="step-title">Kích thước công trình</span>
-                            </div>
-                            <div class="row">
-                                <div class="col-md-4">
-                                    <div class="form-group-modern">
-                                        <label class="form-label-modern">
-                                            <i class="fas fa-arrows-alt-h"></i>
-                                            {{ form_label(form.wide) }}
-                                        </label>
-                                        {{ form_errors(form.wide) }}
-                                        {{ form_widget(form.wide, {'attr': {'class': 'form-control-modern', 'placeholder': 'VD: 4 hoặc 4.5'}}) }}
-                                    </div>
-                                </div>
-                                <div class="col-md-4">
-                                    <div class="form-group-modern">
-                                        <label class="form-label-modern">
-                                            <i class="fas fa-arrows-alt-v"></i>
-                                            {{ form_label(form.long) }}
-                                        </label>
-                                        {{ form_errors(form.long) }}
-                                        {{ form_widget(form.long, {'attr': {'class': 'form-control-modern', 'placeholder': 'VD: 12 hoặc 12.3'}}) }}
-                                    </div>
-                                </div>
-                                <div class="col-md-4">
-                                    <div class="form-group-modern">
-                                        <label class="form-label-modern">
-                                            <i class="fas fa-layer-group"></i>
-                                            {{ form_label(form.floor) }}
-                                        </label>
-                                        {{ form_errors(form.floor) }}
-                                        {{ form_widget(form.floor, {'attr': {'class': 'form-control-modern'}}) }}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        {# Step 3: Kết cấu #}
-                        <div class="form-step">
-                            <div class="step-header">
-                                <span class="step-number">3</span>
-                                <span class="step-title">Kết cấu móng & mái</span>
-                            </div>
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <div class="form-group-modern">
-                                        <label class="form-label-modern">
-                                            <i class="fas fa-cube"></i>
-                                            {{ form_label(form.mong) }}
-                                        </label>
-                                        {{ form_errors(form.mong) }}
-                                        {{ form_widget(form.mong, {'attr': {'class': 'form-control-modern'}}) }}
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="form-group-modern">
-                                        <label class="form-label-modern">
-                                            <i class="fas fa-warehouse"></i>
-                                            {{ form_label(form.mai) }}
-                                        </label>
-                                        {{ form_errors(form.mai) }}
-                                        {{ form_widget(form.mai, {'attr': {'class': 'form-control-modern'}}) }}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        {# Buttons #}
-                        <div class="form-actions">
-                            {{ form_widget(form.reset, {'attr': {'class': 'btn-reset'}}) }}
-                            {{ form_widget(form.caculator, {'attr': {'class': 'btn-calculate'}}) }}
-                        </div>
-                        {{ form_end(form) }}
+            <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+                <div class="max-w-3xl">
+                    <div class="mb-3.5 inline-flex items-center gap-3">
+                        <span class="h-px w-8 bg-[#C9A96E]" aria-hidden="true"></span>
+                        <span class="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#C9A96E]">
+                            Công Cụ Dự Toán Trực Tuyến · Xây Dựng Minh Duy
+                        </span>
                     </div>
-
-                    {# Results Section #}
-                    {% if costs is not null %}
-                    <div class="calculator-result" id="result">
-                        <div class="result-header">
-                            <div class="result-icon">
-                                <i class="fas fa-chart-pie"></i>
-                            </div>
-                            <h2>Kết Quả Dự Toán Chi Phí</h2>
-                        </div>
-
-                        <div class="result-body">
-                            {# Area Breakdown #}
-                            <div class="result-section">
-                                <h3 class="result-section-title">
-                                    <i class="fas fa-ruler-combined"></i>
-                                    Chi Tiết Diện Tích
-                                </h3>
-                                <div class="result-grid">
-                                    <div class="result-item">
-                                        <span class="result-label">Diện tích tầng trệt</span>
-                                        <span class="result-value">{{ costs.area }} m²</span>
-                                    </div>
-                                    {% if costs.floor > 1 %}
-                                        {% for i in range(1, costs.floor - 1) %}
-                                        <div class="result-item">
-                                            <span class="result-label">Diện tích tầng {{ i }}</span>
-                                            <span class="result-value">{{ costs.area }} m²</span>
-                                        </div>
-                                        {% endfor %}
-                                    {% endif %}
-                                    <div class="result-item">
-                                        <span class="result-label">{{ costs.titleMong }}</span>
-                                        <span class="result-value">{{ costs.areaMong }} m²</span>
-                                    </div>
-                                    <div class="result-item">
-                                        <span class="result-label">{{ costs.titleMai }}</span>
-                                        <span class="result-value">{{ costs.areaMai }} m²</span>
-                                    </div>
-                                    <div class="result-item result-item-highlight">
-                                        <span class="result-label">Tổng diện tích xây dựng</span>
-                                        <span class="result-value">{{ costs.areaTotal }} m²</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {# Cost Breakdown #}
-                            <div class="result-section">
-                                <h3 class="result-section-title">
-                                    <i class="fas fa-money-bill-wave"></i>
-                                    Chi Phí Xây Dựng
-                                </h3>
-                                <div class="result-grid">
-                                    <div class="result-item">
-                                        <span class="result-label">{{ costs.title }}</span>
-                                        <span class="result-value">{{ costs.cost|number_format(0, '.', ',') }} đ/m²</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {# Total Cost #}
-                            <div class="result-total">
-                                <div class="total-label">
-                                    <i class="fas fa-coins"></i>
-                                    Chi Phí Dự Kiến
-                                </div>
-                                <div class="total-value">
-                                    {{ costs.costTotal|number_format(0, '.', ',') }} <sup>đ</sup>
-                                </div>
-                            </div>
-
-                            {# Note #}
-                            <div class="result-note">
-                                <i class="fas fa-info-circle"></i>
-                                <p><strong>Lưu ý:</strong> {{ costs.note|raw }}</p>
-                            </div>
-                        </div>
-
-                        {# CTA #}
-                        <div class="result-cta">
-                            <div class="cta-content">
-                                <h3>Nhận Báo Giá Chi Tiết Miễn Phí</h3>
-                                <p>Liên hệ ngay để được tư vấn và nhận báo giá xây nhà chính xác nhất!</p>
-                            </div>
-                            <div class="cta-actions">
-                                <a href="tel:{{ get_setting('hotLine2') }}" class="btn-cta btn-cta-phone">
-                                    <i class="fas fa-phone-alt"></i>
-                                    {{ get_setting('hotLine1') }}
-                                </a>
-                                <a href="{{ path('list_category', {'level1': 'xay-dung', 'level2': 'xay-nha-tron-goi' }) }}" class="btn-cta btn-cta-quote">
-                                    <i class="fas fa-file-invoice-dollar"></i>
-                                    Xem Báo Giá
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                    {% endif %}
-
-                    {# Post Content #}
-                    {% if post.getContents() is not empty %}
-                    <div class="calculator-content">
-                        <div class="content-header">
-                            <h2>Thông Tin Chi Tiết</h2>
-                        </div>
-                        <div class="content-body">
-                            {{ post.getContents()|raw }}
-                        </div>
-                    </div>
-                    {% endif %}
+                    <h1 class="calc-hero-title font-display text-3xl sm:text-4xl lg:text-[44px] font-medium leading-[1.15] tracking-[-0.015em] text-white">
+                        Dự Toán Diện Tích &amp; Chi Phí Xây Dựng
+                    </h1>
+                    <p class="mt-4 max-w-2xl text-[15px] sm:text-[16px] leading-[1.75] text-[#D2DFEE]">
+                        Tính nhanh diện tích sàn xây dựng theo từng hạng mục (móng, tầng hầm, trệt, lầu, lửng, tum, sân thượng, mái, sân vườn) và ước tính ngân sách theo đơn giá tham khảo của Xây Dựng Minh Duy.
+                    </p>
                 </div>
 
-                {# Sidebar #}
-                <div class="col-lg-4">
-                    <div class="calculator-sidebar">
-                        {# Quick Info Card #}
-                        <div class="sidebar-card">
-                            <div class="sidebar-card-header">
-                                <i class="fas fa-question-circle"></i>
-                                <h3>Hướng Dẫn Sử Dụng</h3>
-                            </div>
-                            <div class="sidebar-card-body">
-                                <ul class="guide-list">
-                                    <li>
-                                        <span class="guide-step">1</span>
-                                        <span>Chọn loại nhà và hình thức xây dựng phù hợp</span>
-                                    </li>
-                                    <li>
-                                        <span class="guide-step">2</span>
-                                        <span>Nhập kích thước chiều rộng, chiều dài</span>
-                                    </li>
-                                    <li>
-                                        <span class="guide-step">3</span>
-                                        <span>Chọn số tầng, loại móng và mái nhà</span>
-                                    </li>
-                                    <li>
-                                        <span class="guide-step">4</span>
-                                        <span>Nhấn "Dự toán chi phí" để xem kết quả</span>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-
-                        {# Contact Card #}
-                        <div class="sidebar-card sidebar-card-contact">
-                            <div class="sidebar-card-header">
-                                <i class="fas fa-headset"></i>
-                                <h3>Tư Vấn Miễn Phí</h3>
-                            </div>
-                            <div class="sidebar-card-body">
-                                <p>Liên hệ ngay để được tư vấn chi tiết về chi phí xây dựng</p>
-                                <a href="tel:{{ get_setting('hotLine2') }}" class="contact-phone">
-                                    <i class="fas fa-phone-alt"></i>
-                                    {{ get_setting('hotLine1') }}
-                                </a>
-                                <a href="mailto:{{ get_setting('emailContact') }}" class="contact-email">
-                                    <i class="fas fa-envelope"></i>
-                                    {{ get_setting('emailContact') }}
-                                </a>
-                            </div>
-                        </div>
-
-                        {# Benefits Card #}
-                        <div class="sidebar-card">
-                            <div class="sidebar-card-header">
-                                <i class="fas fa-shield-alt"></i>
-                                <h3>Cam Kết Của Chúng Tôi</h3>
-                            </div>
-                            <div class="sidebar-card-body">
-                                <ul class="benefits-list">
-                                    <li>
-                                        <i class="fas fa-check-circle"></i>
-                                        <span>Báo giá minh bạch, không phát sinh</span>
-                                    </li>
-                                    <li>
-                                        <i class="fas fa-check-circle"></i>
-                                        <span>Thi công đúng tiến độ cam kết</span>
-                                    </li>
-                                    <li>
-                                        <i class="fas fa-check-circle"></i>
-                                        <span>Bảo hành công trình 10 năm</span>
-                                    </li>
-                                    <li>
-                                        <i class="fas fa-check-circle"></i>
-                                        <span>Đội ngũ kỹ sư giàu kinh nghiệm</span>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
+                <div class="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-white/15 pt-4 text-xs font-medium text-[#D2DFEE] lg:shrink-0 lg:border-t-0 lg:pt-0">
+                    <span class="inline-flex items-center gap-2">
+                        <span class="h-1.5 w-1.5 rounded-full bg-[#C9A96E]"></span>
+                        <span>Khảo sát hiện trạng miễn phí</span>
+                    </span>
+                    <span class="inline-flex items-center gap-2">
+                        <span class="h-1.5 w-1.5 rounded-full bg-[#C9A96E]"></span>
+                        <span>Trực tiếp thi công · Không bán thầu</span>
+                    </span>
                 </div>
             </div>
         </div>
     </section>
+
+    {# ================================================================
+       2. INTERACTIVE 16-PARAMETER CALCULATOR WORKSPACE
+       ================================================================ #}
+    <section
+        id="md-calculator-app"
+        data-config="{{ calcConfig|json_encode|e('html_attr') }}"
+        data-has-explicit-input="{{ hasExplicitInput ? 'true' : 'false' }}"
+        data-quote-endpoint="{{ path('contact_quick_quote') }}"
+        data-quote-token="{{ csrf_token('quick_quote') }}"
+        class="bg-[#F7F9FB] py-8 lg:py-10"
+    >
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            {% for message in app.flashes('error') %}
+                <div role="alert" class="mb-5 rounded-[2px] border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
+                    {{ message }}
+                </div>
+            {% endfor %}
+
+            <div class="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start lg:gap-6">
+                {# LEFT COLUMN: 4-Step Comprehensive Construction Calculator Form #}
+                <div class="lg:col-span-8">
+                    <form
+                        id="md-calculator-form"
+                        action="{{ path('caculator_cost_construction') }}"
+                        method="get"
+                        class="overflow-hidden rounded-[2px] border border-[#DCE4EE] bg-white"
+                    >
+                        {# Form Top Bar #}
+                        <div class="flex flex-col justify-between gap-2 border-b border-[#E3E8EF] bg-white px-4 py-4 sm:flex-row sm:items-center sm:px-6">
+                            <div>
+                                <span class="block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#7D5E26]">Cấu hình công trình</span>
+                                <h2 class="mt-0.5 font-display text-2xl font-medium tracking-[-0.015em] text-[#0E1724]">Thông Số Công Trình</h2>
+                                <p class="mt-0.5 text-xs text-[#526071]">Chọn thông số và nhấn “Tính chi phí xây dựng” để xem bảng bóc tách diện tích &amp; chi phí.</p>
+                            </div>
+                            <span id="calc-floor-area-hint" class="inline-flex shrink-0 items-center rounded-[2px] border border-[#DCE4EE] bg-[#F7F9FB] px-3 py-1.5 text-xs font-semibold tabular-nums text-[#0B1829]">
+                                Diện tích 1 sàn: {{ calcResult.floorArea }} m²
+                            </span>
+                        </div>
+
+                        {# GROUP 01: Loại công trình & Tiêu chuẩn đầu tư #}
+                        <div class="border-b border-[#E3E8EF] px-4 py-5 sm:px-6">
+                            <div class="mb-5 flex items-center gap-3">
+                                <span class="inline-flex h-6 min-w-6 items-center justify-center rounded-[2px] bg-[#0B1829] px-1.5 text-[11px] font-semibold tabular-nums tracking-[0.1em] text-[#EADBC0]">01</span>
+                                <h3 class="font-display text-lg font-medium text-[#0E1724]">Loại nhà &amp; Mức đầu tư</h3>
+                            </div>
+
+                            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
+                                <div>
+                                    <label for="calc-nha" class="mb-1.5 block text-xs font-semibold text-[#334155]">Chọn loại nhà</label>
+                                    <select id="calc-nha" name="nha" class="h-11 w-full rounded-[2px] border border-[#CBD5E1] bg-white px-3.5 text-sm font-medium text-[#0E1724] transition-colors focus:border-[#1E3A5F] focus:outline-none">
+                                        <option value="1" {{ calcInput.nha == 1 ? 'selected' : '' }}>Nhà phố</option>
+                                        <option value="2" {{ calcInput.nha == 2 ? 'selected' : '' }}>Biệt thự</option>
+                                        <option value="3" {{ calcInput.nha == 3 ? 'selected' : '' }}>Nhà cấp 4</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label for="calc-goi" class="mb-1.5 block text-xs font-semibold text-[#334155]">Dịch vụ xây nhà</label>
+                                    <select id="calc-goi" name="goi" class="h-11 w-full rounded-[2px] border border-[#CBD5E1] bg-white px-3.5 text-sm font-medium text-[#0E1724] transition-colors focus:border-[#1E3A5F] focus:outline-none">
+                                        <option value="1" {{ calcInput.goi == 1 ? 'selected' : '' }}>Xây nhà phần thô &amp; nhân công hoàn thiện</option>
+                                        <option value="2" {{ calcInput.goi == 2 ? 'selected' : '' }}>Xây nhà trọn gói (chìa khóa trao tay)</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label for="calc-muc" class="mb-1.5 block text-xs font-semibold text-[#334155]">Mức đầu tư vật tư</label>
+                                    <select id="calc-muc" name="muc" class="h-11 w-full rounded-[2px] border border-[#CBD5E1] bg-white px-3.5 text-sm font-medium text-[#0E1724] transition-colors focus:border-[#1E3A5F] focus:outline-none">
+                                        <option value="1" {{ calcInput.muc == 1 ? 'selected' : '' }}>Phổ thông (Trung bình)</option>
+                                        <option value="2" {{ calcInput.muc == 2 ? 'selected' : '' }}>Khá (TB – Khá)</option>
+                                        <option value="3" {{ calcInput.muc == 3 ? 'selected' : '' }}>Cao cấp (Khá+)</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label for="calc-mt" class="mb-1.5 block text-xs font-semibold text-[#334155]">Số mặt tiền</label>
+                                    <select id="calc-mt" name="mt" class="h-11 w-full rounded-[2px] border border-[#CBD5E1] bg-white px-3.5 text-sm font-medium text-[#0E1724] transition-colors focus:border-[#1E3A5F] focus:outline-none">
+                                        <option value="1" {{ calcInput.mt == 1 ? 'selected' : '' }}>1 mặt tiền</option>
+                                        <option value="2" {{ calcInput.mt == 2 ? 'selected' : '' }}>2 mặt tiền (+150.000 đ/m²)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        {# GROUP 02: Kích thước đất, Số tầng & Điều kiện hẻm #}
+                        <div class="border-b border-[#E3E8EF] px-4 py-5 sm:px-6">
+                            <div class="mb-5 flex items-center gap-3">
+                                <span class="inline-flex h-6 min-w-6 items-center justify-center rounded-[2px] bg-[#0B1829] px-1.5 text-[11px] font-semibold tabular-nums tracking-[0.1em] text-[#EADBC0]">02</span>
+                                <h3 class="font-display text-lg font-medium text-[#0E1724]">Kích thước khu đất &amp; Quy mô tầng</h3>
+                            </div>
+
+                            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 sm:gap-5">
+                                <div>
+                                    <label for="calc-r" class="mb-1.5 block text-xs font-semibold text-[#334155]">Chiều rộng (m)</label>
+                                    <input
+                                        id="calc-r"
+                                        name="r"
+                                        type="number"
+                                        min="0"
+                                        max="100"
+                                        step="0.01"
+                                        value="{{ calcInput.r }}"
+                                        placeholder="VD: 4 hoặc 5"
+                                        class="h-11 w-full rounded-[2px] border border-[#CBD5E1] bg-white px-3.5 text-sm font-semibold tabular-nums text-[#0E1724] transition-colors focus:border-[#1E3A5F] focus:outline-none"
+                                    >
+                                </div>
+
+                                <div>
+                                    <label for="calc-d" class="mb-1.5 block text-xs font-semibold text-[#334155]">Chiều dài (m)</label>
+                                    <input
+                                        id="calc-d"
+                                        name="d"
+                                        type="number"
+                                        min="0"
+                                        max="200"
+                                        step="0.01"
+                                        value="{{ calcInput.d }}"
+                                        placeholder="VD: 15 hoặc 20"
+                                        class="h-11 w-full rounded-[2px] border border-[#CBD5E1] bg-white px-3.5 text-sm font-semibold tabular-nums text-[#0E1724] transition-colors focus:border-[#1E3A5F] focus:outline-none"
+                                    >
+                                </div>
+
+                                <div>
+                                    <label for="calc-tang" class="mb-1.5 block text-xs font-semibold text-[#334155]">Số tầng <span class="font-normal text-[#5A6B7F]">(trừ lửng, tum)</span></label>
+                                    <input
+                                        id="calc-tang"
+                                        name="tang"
+                                        type="number"
+                                        min="1"
+                                        max="10"
+                                        step="1"
+                                        value="{{ calcInput.tang }}"
+                                        placeholder="VD: 3"
+                                        class="h-11 w-full rounded-[2px] border border-[#CBD5E1] bg-white px-3.5 text-sm font-semibold tabular-nums text-[#0E1724] transition-colors focus:border-[#1E3A5F] focus:outline-none"
+                                    >
+                                </div>
+
+                                <div>
+                                    <label for="calc-hem" class="mb-1.5 block text-xs font-semibold text-[#334155]">Đường / Hẻm thi công</label>
+                                    <select id="calc-hem" name="hem" class="h-11 w-full rounded-[2px] border border-[#CBD5E1] bg-white px-3.5 text-sm font-medium text-[#0E1724] transition-colors focus:border-[#1E3A5F] focus:outline-none">
+                                        <option value="1" {{ calcInput.hem == 1 ? 'selected' : '' }}>Rộng hơn 5m</option>
+                                        <option value="2" {{ calcInput.hem == 2 ? 'selected' : '' }}>Rộng 3m – 5m</option>
+                                        <option value="3" {{ calcInput.hem == 3 ? 'selected' : '' }}>Nhỏ hơn 3m</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        {# GROUP 03: Lửng, Tum, Sân thượng & Ban công #}
+                        <div class="border-b border-[#E3E8EF] px-4 py-5 sm:px-6">
+                            <div class="mb-5 flex items-center gap-3">
+                                <span class="inline-flex h-6 min-w-6 items-center justify-center rounded-[2px] bg-[#0B1829] px-1.5 text-[11px] font-semibold tabular-nums tracking-[0.1em] text-[#EADBC0]">03</span>
+                                <h3 class="font-display text-lg font-medium text-[#0E1724]">Tầng lửng, Tum, Sân thượng &amp; Ban công</h3>
+                            </div>
+
+                            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
+                                <div>
+                                    <label for="calc-lung" class="mb-1.5 block text-xs font-semibold text-[#334155]">Diện tích tầng lửng <span class="font-normal text-[#5A6B7F]">(m², nhập 0 nếu không có)</span></label>
+                                    <input
+                                        id="calc-lung"
+                                        name="lung"
+                                        type="number"
+                                        min="0"
+                                        step="0.5"
+                                        value="{{ calcInput.lung }}"
+                                        placeholder="VD: 25"
+                                        class="h-11 w-full rounded-[2px] border border-[#CBD5E1] bg-white px-3.5 text-sm font-semibold tabular-nums text-[#0E1724] transition-colors focus:border-[#1E3A5F] focus:outline-none"
+                                    >
+                                </div>
+
+                                <div>
+                                    <label for="calc-tum" class="mb-1.5 block text-xs font-semibold text-[#334155]">Diện tích tum / tầng thượng <span class="font-normal text-[#5A6B7F]">(m², nhập 0 nếu không có)</span></label>
+                                    <input
+                                        id="calc-tum"
+                                        name="tum"
+                                        type="number"
+                                        min="0"
+                                        step="0.5"
+                                        value="{{ calcInput.tum }}"
+                                        placeholder="VD: 30"
+                                        class="h-11 w-full rounded-[2px] border border-[#CBD5E1] bg-white px-3.5 text-sm font-semibold tabular-nums text-[#0E1724] transition-colors focus:border-[#1E3A5F] focus:outline-none"
+                                    >
+                                </div>
+
+                                <div>
+                                    <label for="calc-st" class="mb-1.5 block text-xs font-semibold text-[#334155]">Loại sân thượng</label>
+                                    <select id="calc-st" name="st" class="h-11 w-full rounded-[2px] border border-[#CBD5E1] bg-white px-3.5 text-sm font-medium text-[#0E1724] transition-colors focus:border-[#1E3A5F] focus:outline-none">
+                                        <option value="1" {{ calcInput.st == 1 ? 'selected' : '' }}>Sân thượng không mái (45%)</option>
+                                        <option value="2" {{ calcInput.st == 2 ? 'selected' : '' }}>Sân thượng có mái / giàn lam (65%)</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label for="calc-bc" class="mb-1.5 block text-xs font-semibold text-[#334155]">Ban công tầng lầu</label>
+                                    <select id="calc-bc" name="bc" class="h-11 w-full rounded-[2px] border border-[#CBD5E1] bg-white px-3.5 text-sm font-medium text-[#0E1724] transition-colors focus:border-[#1E3A5F] focus:outline-none">
+                                        <option value="0" {{ calcInput.bc == 0 ? 'selected' : '' }}>Không có</option>
+                                        <option value="1" {{ calcInput.bc == 1 ? 'selected' : '' }}>Có ban công (vươn 1.0m)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        {# GROUP 04: Kết cấu Móng, Tầng hầm, Mái & Sân vườn #}
+                        <div class="border-b border-[#E3E8EF] px-4 py-5 sm:px-6">
+                            <div class="mb-5 flex items-center gap-3">
+                                <span class="inline-flex h-6 min-w-6 items-center justify-center rounded-[2px] bg-[#0B1829] px-1.5 text-[11px] font-semibold tabular-nums tracking-[0.1em] text-[#EADBC0]">04</span>
+                                <h3 class="font-display text-lg font-medium text-[#0E1724]">Móng, Tầng hầm, Mái &amp; Sân vườn</h3>
+                            </div>
+
+                            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
+                                <div>
+                                    <label for="calc-mong" class="mb-1.5 block text-xs font-semibold text-[#334155]">Loại móng</label>
+                                    <select id="calc-mong" name="mong" class="h-11 w-full rounded-[2px] border border-[#CBD5E1] bg-white px-3.5 text-sm font-medium text-[#0E1724] transition-colors focus:border-[#1E3A5F] focus:outline-none">
+                                        <option value="1" {{ calcInput.mong == 1 ? 'selected' : '' }}>Móng băng (55%)</option>
+                                        <option value="2" {{ calcInput.mong == 2 ? 'selected' : '' }}>Móng cọc / Móng đài (45%)</option>
+                                        <option value="3" {{ calcInput.mong == 3 ? 'selected' : '' }}>Móng đơn (30%)</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label for="calc-ham" class="mb-1.5 block text-xs font-semibold text-[#334155]">Tầng hầm</label>
+                                    <select id="calc-ham" name="ham" class="h-11 w-full rounded-[2px] border border-[#CBD5E1] bg-white px-3.5 text-sm font-medium text-[#0E1724] transition-colors focus:border-[#1E3A5F] focus:outline-none">
+                                        <option value="1" {{ calcInput.ham == 1 ? 'selected' : '' }}>Không hầm</option>
+                                        <option value="2" {{ calcInput.ham == 2 ? 'selected' : '' }}>Độ sâu 1.0 – 1.2m (150%)</option>
+                                        <option value="3" {{ calcInput.ham == 3 ? 'selected' : '' }}>Độ sâu 1.2 – 1.5m (170%)</option>
+                                        <option value="4" {{ calcInput.ham == 4 ? 'selected' : '' }}>Độ sâu 1.5 – 1.7m (180%)</option>
+                                        <option value="5" {{ calcInput.ham == 5 ? 'selected' : '' }}>Độ sâu 1.7 – 2.0m (200%)</option>
+                                        <option value="6" {{ calcInput.ham == 6 ? 'selected' : '' }}>Độ sâu 2.0 – 2.5m (220%)</option>
+                                        <option value="7" {{ calcInput.ham == 7 ? 'selected' : '' }}>Độ sâu 2.5 – 3.0m (250%)</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label for="calc-mai" class="mb-1.5 block text-xs font-semibold text-[#334155]">Loại mái</label>
+                                    <select id="calc-mai" name="mai" class="h-11 w-full rounded-[2px] border border-[#CBD5E1] bg-white px-3.5 text-sm font-medium text-[#0E1724] transition-colors focus:border-[#1E3A5F] focus:outline-none">
+                                        <option value="1" {{ calcInput.mai == 1 ? 'selected' : '' }}>Mái tôn (30%)</option>
+                                        <option value="2" {{ calcInput.mai == 2 ? 'selected' : '' }}>Mái BTCT (45%)</option>
+                                        <option value="3" {{ calcInput.mai == 3 ? 'selected' : '' }}>Xà gồ + ngói (70%)</option>
+                                        <option value="4" {{ calcInput.mai == 4 ? 'selected' : '' }}>BTCT + ngói (100%)</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label for="calc-sv" class="mb-1.5 block text-xs font-semibold text-[#334155]">Sân vườn <span class="font-normal text-[#5A6B7F]">(m²)</span></label>
+                                    <input
+                                        id="calc-sv"
+                                        name="sv"
+                                        type="number"
+                                        min="0"
+                                        step="0.5"
+                                        value="{{ calcInput.sv }}"
+                                        placeholder="VD: 10"
+                                        class="h-11 w-full rounded-[2px] border border-[#CBD5E1] bg-white px-3.5 text-sm font-semibold tabular-nums text-[#0E1724] transition-colors focus:border-[#1E3A5F] focus:outline-none"
+                                    >
+                                </div>
+                            </div>
+                        </div>
+
+                        {# Action Bar #}
+                        <div class="md-no-print flex flex-col gap-3 bg-[#F7F9FB] px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <button
+                                    id="calc-btn-reset"
+                                    type="button"
+                                    class="inline-flex h-11 items-center justify-center rounded-[2px] border border-[#CBD5E1] bg-white px-4 text-sm font-medium text-[#526071] transition-colors hover:border-[#0B1829] hover:text-[#0B1829] cursor-pointer"
+                                >
+                                    Nhập lại
+                                </button>
+                                <button
+                                    id="calc-btn-copy"
+                                    type="button"
+                                    class="inline-flex h-11 items-center justify-center gap-2 rounded-[2px] border border-[#CBD5E1] bg-white px-4 text-sm font-medium text-[#0E1724] transition-colors hover:border-[#C9A96E] hover:text-[#0B1829] cursor-pointer"
+                                >
+                                    <svg class="h-4 w-4 text-[#7D5E26]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                                    <span data-copy-label>Sao chép link dự toán</span>
+                                </button>
+                            </div>
+
+                            <button
+                                type="submit"
+                                class="calc-primary-cta inline-flex h-11 items-center justify-center gap-2 rounded-[2px] bg-[#0B1829] px-6 text-sm font-semibold text-white transition-all duration-200 hover:bg-[#1E3A5F] cursor-pointer"
+                            >
+                                <span>Tính chi phí xây dựng</span>
+                                <svg class="h-4 w-4 text-[#EADBC0]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+                            </button>
+                        </div>
+                    </form>
+
+                    {# ============================================================
+                       ITEMIZED BREAKDOWN TABLE
+                       ============================================================ #}
+                    <div id="ket-qua-du-toan" class="mt-6 overflow-hidden rounded-[2px] border border-[#DCE4EE] bg-white scroll-mt-24">
+                        <div class="flex flex-col justify-between gap-4 border-b-2 border-[#C9A96E] bg-[#0B1829] px-4 py-4 text-white sm:flex-row sm:items-center sm:px-6">
+                            <div>
+                                <span class="block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#C9A96E]">Kết quả quy đổi tham khảo</span>
+                                <h2 class="mt-0.5 font-display text-xl font-medium text-white">Bảng Bóc Tách Diện Tích &amp; Chi Phí Dự Kiến</h2>
+                                <p id="calc-table-service-title" class="mt-0.5 text-xs text-[#C2D2E4]">
+                                    {{ calcResult.serviceLabel }} ({{ calcResult.houseLabel }} · {{ calcResult.tierLabel }})
+                                </p>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="text-left sm:text-right">
+                                    <span class="block text-[10px] font-semibold uppercase tracking-[0.14em] text-[#C9A96E]">Đơn giá tham khảo</span>
+                                    <strong id="calc-table-unit-price" class="text-base font-semibold tabular-nums text-white">
+                                        {{ calcResult.unitPrice|number_format(0, ',', '.') }} VNĐ/m²
+                                    </strong>
+                                </div>
+                                <button
+                                    id="calc-btn-print"
+                                    type="button"
+                                    title="In hoặc lưu PDF bảng dự toán"
+                                    class="md-no-print inline-flex h-9 items-center gap-1.5 rounded-[2px] border border-white/25 bg-white/5 px-3 text-xs font-medium text-white transition-colors hover:border-[#C9A96E] hover:bg-white/10 hover:text-[#EADBC0] cursor-pointer"
+                                >
+                                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+                                    <span>In PDF</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full border-collapse text-left">
+                                <thead>
+                                    <tr class="border-b border-[#E3E8EF] bg-[#F7F9FB] text-xs font-semibold uppercase tracking-wider text-[#526071]">
+                                        <th class="w-14 px-4 py-3.5 text-center">STT</th>
+                                        <th class="px-4 py-3.5">Hạng mục</th>
+                                        <th class="hidden sm:table-cell px-4 py-3.5">Hệ số / Cách tính</th>
+                                        <th class="px-4 py-3.5 text-right">Diện tích XD</th>
+                                        <th class="px-4 py-3.5 text-right">Thành tiền</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="calc-table-body">
+                                    {% for item in calcResult.items %}
+                                        <tr class="border-b border-[#E3E8EF] last:border-b-0 hover:bg-[#F7F9FB]/70 transition-colors">
+                                            <td class="px-4 py-3.5 text-center text-xs font-semibold tabular-nums text-[#526071]">{{ item.stt }}</td>
+                                            <td class="px-4 py-3.5 text-sm font-medium text-[#0E1724]">{{ item.name }}</td>
+                                            <td class="hidden sm:table-cell px-4 py-3.5 text-xs text-[#526071]">{{ item.note }}</td>
+                                            <td class="px-4 py-3.5 text-right text-sm font-semibold tabular-nums text-[#0E1724]">{{ item.area|number_format(2, ',', '.')|replace({',00': ''}) }} m²</td>
+                                            <td class="px-4 py-3.5 text-right text-sm font-semibold tabular-nums text-[#0B1829]">{{ item.amount|number_format(0, ',', '.') }} đ</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                                <tfoot>
+                                    <tr class="border-t-2 border-[#0B1829]/20 bg-[#EEF2F7]">
+                                        <td colspan="2" class="px-4 py-4 text-sm font-semibold text-[#0E1724] sm:hidden">Tổng cộng (tham khảo)</td>
+                                        <td colspan="3" class="hidden sm:table-cell px-4 py-4 text-sm font-semibold text-[#0E1724]">Tổng diện tích xây dựng &amp; Chi phí dự kiến (tham khảo)</td>
+                                        <td id="calc-table-total-area" class="px-4 py-4 text-right text-base font-bold tabular-nums text-[#0E1724]">
+                                            {{ calcResult.totalArea|number_format(2, ',', '.')|replace({',00': ''}) }} m²
+                                        </td>
+                                        <td id="calc-table-total-cost" class="px-4 py-4 text-right text-lg font-bold tabular-nums text-[#0B1829]">
+                                            {{ calcResult.totalCost|number_format(0, ',', '.') }} VNĐ
+                                        </td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+
+                        <div class="border-t border-[#E3E8EF] bg-[#F7F9FB] px-4 py-4 text-xs leading-relaxed text-[#526071] sm:px-6">
+                            <strong class="font-semibold text-[#0E1724]">Lưu ý về dự toán tham khảo:</strong> Kết quả trên mang tính tham khảo dựa trên đơn giá phổ biến tại TP.HCM và chưa bao gồm chi phí ép cọc bê tông, phá dỡ nhà cũ, xin phép xây dựng đặc thù hoặc nội thất rời. Kỹ sư Xây Dựng Minh Duy sẽ khảo sát hiện trạng thực tế và lập bảng dự toán bóc tách khối lượng chính xác hoàn toàn miễn phí.
+                        </div>
+                    </div>
+                </div>
+
+                {# RIGHT COLUMN: Quiet Luxury Sticky Summary & Commitments #}
+                <aside class="space-y-5 lg:col-span-4 lg:sticky lg:top-24">
+                    <div class="overflow-hidden rounded-[2px] border border-[#1E3A5F] bg-gradient-to-b from-[#071120] via-[#0E2038] to-[#163052] p-5 sm:p-6 text-white shadow-lg">
+                        <div class="flex items-center justify-between gap-2 border-b border-white/12 pb-4">
+                            <div>
+                                <span class="block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#C9A96E]">Ước tính trực tuyến</span>
+                                <span class="mt-0.5 block font-display text-lg font-medium text-white">Tổng Hợp Dự Toán</span>
+                            </div>
+                            <span class="rounded-[2px] border border-[#C9A96E]/35 bg-white/[0.06] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#EADBC0]">Tham khảo</span>
+                        </div>
+
+                        <div class="mt-5">
+                            <span class="block text-[11px] uppercase tracking-[0.14em] text-[#96AAC2]">Tổng chi phí dự kiến</span>
+                            <strong id="calc-summary-total" class="mt-1 block text-3xl sm:text-[34px] font-bold leading-tight tabular-nums tracking-tight text-white">
+                                {{ calcResult.totalCost|number_format(0, ',', '.') }} đ
+                            </strong>
+                            <p id="calc-summary-meta" class="mt-2 text-xs leading-relaxed text-[#C2D2E4]">
+                                {{ calcResult.houseLabel }} · {{ calcResult.serviceLabel }} · Gói {{ calcResult.tierLabel }}
+                            </p>
+                        </div>
+
+                        <dl class="mt-6 grid grid-cols-2 gap-4 border-y border-white/12 py-4">
+                            <div>
+                                <dt class="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#C9A96E]">Tổng diện tích XD</dt>
+                                <dd id="calc-summary-area" class="mt-1 text-lg font-semibold tabular-nums text-white">
+                                    {{ calcResult.totalArea|number_format(2, ',', '.')|replace({',00': ''}) }} m²
+                                </dd>
+                            </div>
+                            <div>
+                                <dt class="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#C9A96E]">Đơn giá áp dụng</dt>
+                                <dd id="calc-summary-unit" class="mt-1 text-lg font-semibold tabular-nums text-white">
+                                    {{ calcResult.unitPrice|number_format(0, ',', '.') }} đ/m²
+                                </dd>
+                            </div>
+                        </dl>
+
+                        <div id="calc-summary-adjustments" class="mt-4 space-y-1.5 {{ calcResult.adjustments is empty ? 'hidden' : '' }}">
+                            {% for adj in calcResult.adjustments %}
+                                <div class="flex items-center justify-between gap-2 text-xs text-[#C2D2E4]">
+                                    <span>{{ adj.label }}</span>
+                                    <span class="font-semibold tabular-nums text-[#EADBC0]">+{{ adj.amount|number_format(0, ',', '.') }} đ/m²</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="md-no-print mt-6 space-y-2.5">
+                            <button
+                                id="calc-btn-open-popup"
+                                type="button"
+                                class="flex h-12 w-full items-center justify-center gap-2 rounded-[2px] bg-white px-5 text-sm font-semibold text-[#0B1829] transition-colors hover:bg-[#F5EFE4] cursor-pointer"
+                            >
+                                <span>Nhận bảng giá bóc tách chi tiết</span>
+                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+                            </button>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <a href="tel:{{ get_setting('hotLine2') }}" class="flex h-11 items-center justify-center gap-1.5 rounded-[2px] border border-white/25 bg-white/5 text-xs font-semibold tabular-nums text-white transition-colors hover:border-[#C9A96E] hover:bg-white/10 hover:text-[#EADBC0]">
+                                    <span>{{ get_setting('hotLine1') }}</span>
+                                </a>
+                                <a href="https://zalo.me/{{ get_setting('hotLine1')|replace({'.': ''}) }}" target="_blank" rel="nofollow noreferrer" class="flex h-11 items-center justify-center gap-1.5 rounded-[2px] border border-white/25 bg-white/5 text-xs font-semibold text-white transition-colors hover:border-[#C9A96E] hover:bg-white/10 hover:text-[#EADBC0]">
+                                    <span>Nhắn Zalo kỹ sư</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    {# Verified Minh Duy Commitments Card #}
+                    <div class="md-no-print rounded-[2px] border border-[#DCE4EE] bg-white p-5">
+                        <div class="border-b border-[#E3E8EF] pb-3.5">
+                            <span class="block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#7D5E26]">Nguyên tắc thi công</span>
+                            <h3 class="mt-0.5 font-display text-lg font-medium text-[#0E1724]">Cam Kết Từ Xây Dựng Minh Duy</h3>
+                        </div>
+                        <ul class="mt-4 space-y-3 text-sm text-[#334155]">
+                            <li class="flex items-start gap-2.5">
+                                <svg class="mt-0.5 h-4 w-4 shrink-0 text-[#7D5E26]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                                <span>Trực tiếp thiết kế &amp; thi công — <strong class="font-semibold text-[#0E1724]">không bán thầu</strong>.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <svg class="mt-0.5 h-4 w-4 shrink-0 text-[#7D5E26]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                                <span>Giám sát trực tiếp bởi Founder Lê Xuân Minh &amp; đội ngũ kỹ sư cơ hữu.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <svg class="mt-0.5 h-4 w-4 shrink-0 text-[#7D5E26]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                                <span>Bóc tách khối lượng, chủng loại vật tư rõ ràng trước khi ký hợp đồng.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <svg class="mt-0.5 h-4 w-4 shrink-0 text-[#7D5E26]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                                <span>Bảo hành kết cấu &amp; hoàn thiện minh bạch đúng cam kết hợp đồng.</span>
+                            </li>
+                        </ul>
+
+                        <div class="mt-5 flex flex-col gap-2 border-t border-[#E3E8EF] pt-4 text-xs font-semibold text-[#1E3A5F]">
+                            <a href="{{ path('list_category', {'level1': 'xay-dung', 'level2': 'xay-nha-tron-goi', '_fragment': 'bang-bao-gia-xay-nha-tron-goi-chi-tiet-theo-tung-loai-hinh-cong-trinh'}) }}" class="inline-flex items-center justify-between py-1 transition-colors hover:text-[#0B1829]">
+                                <span>Xem bảng giá xây nhà trọn gói</span>
+                                <span class="text-[#7D5E26]" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <a href="{{ path('news_show', {'slug': 'bang-gia-xay-dung-nha-phan-tho'}) }}" class="inline-flex items-center justify-between py-1 transition-colors hover:text-[#0B1829]">
+                                <span>Xem bảng giá xây dựng phần thô</span>
+                                <span class="text-[#7D5E26]" aria-hidden="true">&rarr;</span>
+                            </a>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+
+            {# ============================================================
+               3. GEO STRUCTURED FAQ & AREA COEFFICIENT REFERENCE
+               ============================================================ #}
+            <section aria-labelledby="calc-faq-heading" class="md-no-print mt-6 rounded-[2px] border border-[#DCE4EE] bg-white p-4 sm:p-6">
+                <div class="border-b border-[#E3E8EF] pb-4">
+                    <span class="block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#7D5E26]">Giải đáp chuyên môn</span>
+                    <h2 id="calc-faq-heading" class="mt-1 font-display text-2xl font-medium tracking-[-0.015em] text-[#0E1724]">
+                        Câu Hỏi Thường Gặp &amp; Quy Ước Tính Diện Tích Xây Dựng
+                    </h2>
+                    <p class="mt-1.5 text-sm text-[#526071]">
+                        Giải đáp ngắn gọn cách Xây Dựng Minh Duy quy đổi diện tích xây dựng và xác định đơn giá tham khảo tại TP.HCM và các tỉnh phía Nam.
+                    </p>
+                </div>
+
+                <div class="mt-5 divide-y divide-[#E3E8EF]">
+                    {% for faq in calcFaqs %}
+                        <details class="group py-4 first:pt-0 last:pb-0" {{ loop.first ? 'open' : '' }}>
+                            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-[15px] font-semibold text-[#0E1724] transition-colors hover:text-[#1E3A5F]">
+                                <span>{{ faq.q }}</span>
+                                <svg class="h-4 w-4 shrink-0 text-[#7D5E26] transition-transform duration-200 group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                            </summary>
+                            <p class="mt-3 pr-8 text-sm leading-relaxed text-[#526071]">
+                                {{ faq.a }}
+                            </p>
+                        </details>
+                    {% endfor %}
+                </div>
+            </section>
+
+            {# ============================================================
+               4. PRESERVED SEO EDITORIAL CONTENT (from CMS post)
+               ============================================================ #}
+            {% if post is not null and post.getContents() is not empty %}
+                <article class="md-no-print mt-6 rounded-[2px] border border-[#DCE4EE] bg-white p-4 sm:p-6">
+                    <div class="border-b border-[#E3E8EF] pb-4">
+                        <span class="block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#7D5E26]">Tài liệu hướng dẫn</span>
+                        <h2 class="mt-1 font-display text-2xl font-medium tracking-[-0.015em] text-[#0E1724]">
+                            Hướng Dẫn Sử Dụng &amp; Lưu Ý Tính Diện Tích Xây Dựng
+                        </h2>
+                    </div>
+                    <div class="md-prose mt-6 text-[16.5px]">
+                        {{ post.getContents()|raw }}
+                    </div>
+                </article>
+            {% endif %}
+        </div>
+    </section>
+
+    {# ================================================================
+       5. SMART 10-SECOND QUOTE POPUP MODAL (Auto-captures Calculator Form)
+       ================================================================ #}
+    <div
+        id="md-quote-popup"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="md-quote-popup-title"
+        aria-hidden="true"
+        inert
+        class="md-no-print fixed inset-0 z-[70] hidden items-center justify-center p-4"
+    >
+        <div data-popup-backdrop class="absolute inset-0 bg-[#071120]/75 backdrop-blur-xs"></div>
+
+        <div class="relative z-10 flex max-h-[92vh] w-full max-w-[540px] flex-col overflow-hidden rounded-[2px] border border-[#C9A96E]/40 bg-white shadow-[0_32px_80px_rgba(7,17,32,0.55)]">
+            {# Deep Architectural Navy Header #}
+            <div class="relative shrink-0 border-b border-[#C9A96E]/40 bg-gradient-to-br from-[#071120] via-[#0E2038] to-[#163052] px-6 py-5 text-white">
+                <button
+                    type="button"
+                    data-popup-close
+                    aria-label="Đóng hộp thoại"
+                    class="absolute right-4 top-4 inline-flex h-8 w-8 items-center justify-center rounded-[2px] border border-white/15 bg-white/5 text-white/80 transition-colors hover:border-[#C9A96E] hover:text-[#EADBC0] cursor-pointer"
+                >
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+                <span class="block text-[10px] font-semibold uppercase tracking-[0.22em] text-[#C9A96E]">Miễn phí · Bóc tách chuẩn kỹ thuật</span>
+                <h2 id="md-quote-popup-title" class="mt-1.5 pr-8 font-display text-2xl font-medium leading-snug text-white">
+                    Bạn Muốn Nhận Bảng Giá Chi Tiết Công Trình Này?
+                </h2>
+                <p class="mt-1.5 text-xs leading-relaxed text-[#C8D6E7]">
+                    Thông số công trình bạn vừa tính đã được điền sẵn bên dưới — bạn có thể chỉnh sửa hoặc bổ sung thêm ghi chú trước khi gửi kỹ sư Xây Dựng Minh Duy.
+                </p>
+            </div>
+
+            {# Modal Body #}
+            <div class="overflow-y-auto p-5 sm:p-6">
+                {# Success Confirmation State #}
+                <div id="md-popup-success" class="hidden rounded-[2px] border border-[#C5DFCE] bg-[#EFF7F2] p-4 text-sm text-[#144937]">
+                    <div class="flex items-start gap-2.5">
+                        <svg class="mt-0.5 h-5 w-5 shrink-0 text-[#1B5E48]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                        <div>
+                            <p class="font-semibold text-[#144937]">Đã tiếp nhận yêu cầu thành công!</p>
+                            <p id="md-popup-success-text" class="mt-1 text-xs leading-relaxed text-[#144937]"></p>
+                        </div>
+                    </div>
+                    <button type="button" data-popup-close class="mt-4 inline-flex h-10 w-full items-center justify-center rounded-[2px] bg-[#0B1829] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#1E3A5F] cursor-pointer">
+                        Đóng và tiếp tục xem dự toán
+                    </button>
+                </div>
+
+                {# Lead Capture Form (Name + Phone + Editable Auto-populated Summary Textarea) #}
+                <form id="md-quote-popup-form" class="space-y-3.5" novalidate>
+                    {# Silent anti-spam honeypot #}
+                    <div class="hidden" aria-hidden="true">
+                        <label for="md-popup-website">Website</label>
+                        <input id="md-popup-website" name="website" type="text" tabindex="-1" autocomplete="off">
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <div>
+                            <label for="md-popup-name" class="mb-1.5 block text-xs font-semibold text-[#334155]">
+                                Họ và tên <span class="text-[#B91C1C]" aria-hidden="true">*</span>
+                            </label>
+                            <input
+                                id="md-popup-name"
+                                name="name"
+                                type="text"
+                                required
+                                maxlength="120"
+                                autocomplete="name"
+                                placeholder="Nhập họ và tên của bạn"
+                                class="h-11 w-full rounded-[2px] border border-[#CBD5E1] bg-white px-3.5 text-sm text-[#0E1724] placeholder:text-[#64748B] focus:border-[#1E3A5F] focus:outline-none"
+                            >
+                        </div>
+
+                        <div>
+                            <label for="md-popup-phone" class="mb-1.5 block text-xs font-semibold text-[#334155]">
+                                Số điện thoại (Zalo) <span class="text-[#B91C1C]" aria-hidden="true">*</span>
+                            </label>
+                            <input
+                                id="md-popup-phone"
+                                name="phone"
+                                type="tel"
+                                required
+                                maxlength="20"
+                                autocomplete="tel"
+                                placeholder="VD: 0982 969 379"
+                                class="h-11 w-full rounded-[2px] border border-[#CBD5E1] bg-white px-3.5 text-sm tabular-nums text-[#0E1724] placeholder:text-[#64748B] focus:border-[#1E3A5F] focus:outline-none"
+                            >
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="mb-1.5 flex items-baseline justify-between gap-2">
+                            <label for="md-popup-contents" class="text-xs font-semibold text-[#334155]">
+                                Tóm tắt thông số công trình &amp; ghi chú thêm
+                            </label>
+                            <span class="text-[11px] font-medium text-[#7D5E26]">Tự động điền · Có thể sửa</span>
+                        </div>
+                        <textarea
+                            id="md-popup-contents"
+                            name="contents"
+                            rows="6"
+                            placeholder="Thông số công trình và ghi chú thêm (khu vực xây dựng, thời gian dự kiến khởi công...)"
+                            class="w-full rounded-[2px] border border-[#CBD5E1] bg-[#F7F9FB] px-3.5 py-2.5 text-xs leading-[1.6] text-[#0E1724] placeholder:text-[#64748B] transition-colors focus:border-[#1E3A5F] focus:bg-white focus:outline-none"
+                        ></textarea>
+                        <p class="mt-1 text-[11px] text-[#526071]">
+                            Bạn có thể bổ sung quận/huyện, thời điểm dự kiến khởi công hoặc yêu cầu vật tư riêng ngay trong ô trên.
+                        </p>
+                    </div>
+
+                    <p id="md-popup-error" role="alert" class="hidden rounded-[2px] border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs font-medium text-[#7F1D1D]"></p>
+
+                    <div class="flex flex-col gap-2 pt-1 sm:flex-row sm:items-center">
+                        <button
+                            id="md-popup-submit"
+                            type="submit"
+                            class="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-[2px] bg-[#0B1829] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#1E3A5F] cursor-pointer disabled:opacity-60"
+                        >
+                            <span>Nhận bảng giá chi tiết</span>
+                            <svg class="h-4 w-4 text-[#EADBC0]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+                        </button>
+                        <button
+                            type="button"
+                            data-popup-close
+                            class="inline-flex h-11 items-center justify-center rounded-[2px] border border-[#DCE4EE] bg-white px-4 text-xs font-semibold text-[#526071] transition-colors hover:border-[#0B1829] hover:text-[#0B1829] cursor-pointer"
+                        >
+                            Để sau
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 {% endblock %}

@@ -1,0 +1,94 @@
+{% extends 'knp_menu_base.html.twig' %}
+
+{% block compressed_root %}{{ block('root') }}{% endblock %}
+
+{% block root %}
+    {% if item.hasChildren and item.displayChildren %}
+        <ul class="m-0 flex list-none flex-col gap-1 p-0">
+            {% for child in item.children %}
+                {% if child.displayed %}
+                    {% set isHome = child.linkAttribute('class') == 'home' or (child.label starts with '<i') %}
+                    {% set hasSub = child.hasChildren and child.displayChildren %}
+                    {% set isActive = matcher.isCurrent(child) or matcher.isAncestor(child) %}
+                    {% set isNoop = child.uri is empty or child.uri == '#' %}
+
+                    <li class="list-none border-b border-white/8 last:border-b-0">
+                        {% if hasSub %}
+                            <div class="flex items-center justify-between gap-2">
+                                {% if isNoop %}
+                                    <button
+                                        type="button"
+                                        data-mobile-accordion-toggle
+                                        aria-expanded="{{ isActive ? 'true' : 'false' }}"
+                                        class="flex flex-1 items-center justify-between rounded-[5px] px-2.5 py-3 text-left text-[15px] font-medium transition-colors {{ isActive ? 'text-white' : 'text-white/90 hover:text-white' }}"
+                                    >
+                                        <span>{{ child.label }}</span>
+                                        <svg data-accordion-icon class="h-4 w-4 shrink-0 text-[#96AAC2] transition-transform duration-200 {{ isActive ? 'rotate-180' : '' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="m6 9 6 6 6-6"/>
+                                        </svg>
+                                    </button>
+                                {% else %}
+                                    <a
+                                        href="{{ child.uri }}"
+                                        data-drawer-link
+                                        class="flex-1 rounded-[5px] px-2.5 py-3 text-[15px] font-medium transition-colors {{ isActive ? 'text-white font-semibold' : 'text-white/90 hover:text-white' }}"
+                                    >
+                                        {{ child.label }}
+                                    </a>
+                                    <button
+                                        type="button"
+                                        data-mobile-accordion-toggle
+                                        aria-label="Mở danh mục con {{ child.label }}"
+                                        aria-expanded="{{ isActive ? 'true' : 'false' }}"
+                                        class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[5px] text-[#96AAC2] transition-colors hover:bg-white/10 hover:text-white"
+                                    >
+                                        <svg data-accordion-icon class="h-4 w-4 transition-transform duration-200 {{ isActive ? 'rotate-180' : '' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="m6 9 6 6 6-6"/>
+                                        </svg>
+                                    </button>
+                                {% endif %}
+                            </div>
+
+                            <ul
+                                data-mobile-accordion-panel
+                                data-open="{{ isActive ? 'true' : 'false' }}"
+                                class="m-0 mb-2 ml-3 list-none space-y-0.5 border-l border-white/15 pl-3 pt-1 pb-1"
+                            >
+                                {% for sub in child.children %}
+                                    {% if sub.displayed %}
+                                        {% set subActive = matcher.isCurrent(sub) or matcher.isAncestor(sub) %}
+                                        <li class="list-none">
+                                            <a
+                                                href="{{ sub.uri|default('#') }}"
+                                                data-drawer-link
+                                                class="block rounded-[4px] px-2.5 py-2 text-[14px] transition-colors {{ subActive ? 'bg-white/12 font-semibold text-white' : 'text-[#C8D6E7] hover:bg-white/8 hover:text-white' }}"
+                                            >
+                                                {{ sub.label }}
+                                            </a>
+                                        </li>
+                                    {% endif %}
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            <a
+                                href="{{ child.uri|default('#') }}"
+                                data-drawer-link
+                                class="flex items-center gap-2.5 rounded-[5px] px-2.5 py-3 text-[15px] font-medium transition-colors {{ isActive ? 'bg-white/10 font-semibold text-white' : 'text-white/90 hover:bg-white/8 hover:text-white' }}"
+                            >
+                                {% if isHome %}
+                                    <svg class="h-4 w-4 shrink-0 text-[#96AAC2]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M3 10.5 12 3l9 7.5"/>
+                                        <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/>
+                                    </svg>
+                                    <span>Trang chủ</span>
+                                {% else %}
+                                    <span>{{ child.label }}</span>
+                                {% endif %}
+                            </a>
+                        {% endif %}
+                    </li>
+                {% endif %}
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endblock %}

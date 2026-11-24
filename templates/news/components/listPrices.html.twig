@@ -1,100 +1,72 @@
-<section class="price-section">
+<section class="price-section md-services-section">
     <div class="{% if hasContainer is defined %}{% else %}container{% endif %}">
-        <div class="price-header">
-            <h2 class="price-title"><i class="fas fa-tags"></i> Bảng Giá Dịch Vụ</h2>
-            <p class="price-subtitle">Cam kết giá tốt nhất thị trường - Báo giá miễn phí trong 24h</p>
+        <div class="md-section-head">
+            <div class="md-section-head-main">
+                <h2 class="md-section-title">Lĩnh Vực Kiến Trúc &amp; Thi Công</h2>
+                <p class="md-section-desc">
+                    Mỗi công trình được khảo sát tận nơi, bóc tách dự toán minh bạch và thi công trực tiếp bởi đội ngũ kỹ sư, tổ thợ cơ hữu của Xây Dựng Minh Duy.
+                </p>
+            </div>
+            <div class="md-section-head-action">
+                <a href="{{ path('caculator_cost_construction') }}" class="md-link-arrow">
+                    <span>Mở công cụ dự toán chi phí</span>
+                    <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                </a>
+            </div>
         </div>
-        <div class="price-cards">
-            <div class="price-card">
-                <a href="{{ path('list_category', {'level1': 'xay-dung', 'level2': 'xay-nha-tron-goi', '_fragment': 'bang-bao-gia-xay-nha-tron-goi-chi-tiet-theo-tung-loai-hinh-cong-trinh' }) }}" title="Đơn giá xây nhà trọn gói">
-                    <div class="card-ribbon">Hot</div>
-                    <div class="card-icon">
-                        <i class="fas fa-building"></i>
+
+        <div class="md-services-grid">
+            <article class="md-service-card">
+                <a href="{{ path('list_category', {'level1': 'xay-dung', 'level2': 'xay-nha-tron-goi', '_fragment': 'bang-bao-gia-xay-nha-tron-goi-chi-tiet-theo-tung-loai-hinh-cong-trinh' }) }}" class="md-service-link" title="Xây nhà trọn gói">
+                    <div class="md-service-media">
+                        <img src="{{ asset('/assets/images/xay-nha-tron-goi-nha-pho-3-tang.jpg') }}" alt="Dịch vụ xây nhà trọn gói nhà phố biệt thự" decoding="async">
                     </div>
-                    <div class="card-content">
-                        <h3 class="card-title">Xây nhà trọn gói</h3>
-                        <div class="card-price">
-                            <span class="price-from">Từ</span>
-                            <span class="price-value">5</span>
-                            <span class="price-unit">triệu/m²</span>
-                        </div>
-                        <ul class="card-features">
-                            <li><i class="fas fa-check"></i> Thiết kế miễn phí</li>
-                            <li><i class="fas fa-check"></i> Bảo hành 5 năm</li>
-                        </ul>
-                    </div>
-                    <div class="card-footer">
-                        <span class="btn-view">Xem chi tiết <i class="fas fa-arrow-right"></i></span>
+                    <div class="md-service-body">
+                        <h3 class="md-service-title">Xây nhà trọn gói</h3>
+                        <p class="md-service-text">Giải pháp chìa khóa trao tay từ thiết kế, xin phép xây dựng đến hoàn thiện nhà phố và biệt thự.</p>
+                        <span class="md-service-cta">Xem bảng giá &amp; quy trình <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
                     </div>
                 </a>
-            </div>
-            <div class="price-card">
-                <a href="{{ path('news_show', {'slug': 'bao-gia-sua-nha-tron-goi' }) }}" title="Đơn giá sửa nhà trọn gói">
-                    <div class="card-icon">
-                        <i class="fas fa-tools"></i>
+            </article>
+
+            <article class="md-service-card">
+                <a href="{{ path('news_show', {'slug': 'bang-gia-xay-dung-nha-phan-tho' }) }}" class="md-service-link" title="Xây dựng phần thô">
+                    <div class="md-service-media">
+                        <img src="{{ asset('/uploads/media/2026/05/hinh-thi-cong-san-lau-1-xay-nha-2-tang-long-thanh-dong-nai-2-4ff415e81b.jpg') }}" alt="Thi công xây dựng phần thô chuẩn kỹ thuật" decoding="async">
                     </div>
-                    <div class="card-content">
-                        <h3 class="card-title">Sửa nhà trọn gói</h3>
-                        <div class="card-price">
-                            <span class="price-from">Từ</span>
-                            <span class="price-value">2.8</span>
-                            <span class="price-unit">triệu/m²</span>
-                        </div>
-                        <ul class="card-features">
-                            <li><i class="fas fa-check"></i> Tư vấn miễn phí</li>
-                            <li><i class="fas fa-check"></i> Thi công nhanh</li>
-                        </ul>
-                    </div>
-                    <div class="card-footer">
-                        <span class="btn-view">Xem chi tiết <i class="fas fa-arrow-right"></i></span>
+                    <div class="md-service-body">
+                        <h3 class="md-service-title">Xây dựng phần thô</h3>
+                        <p class="md-service-text">Tập trung độ bền kết cấu móng, khung bê tông cốt thép và hệ thống kỹ thuật âm tường chuẩn xác.</p>
+                        <span class="md-service-cta">Xem chi tiết phần thô <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
                     </div>
                 </a>
-            </div>
-            <div class="price-card">
-                <a href="{{ path('news_show', {'slug': 'bang-gia-xay-dung-nha-phan-tho' }) }}" title="Đơn giá xây dựng phần thô">
-                    <div class="card-icon">
-                        <i class="fas fa-hard-hat"></i>
+            </article>
+
+            <article class="md-service-card">
+                <a href="{{ path('news_show', {'slug': 'bao-gia-sua-nha-tron-goi' }) }}" class="md-service-link" title="Sửa chữa &amp; cải tạo nhà">
+                    <div class="md-service-media">
+                        <img src="{{ asset('/uploads/media/2026/05/xay-nha-quan-11-hinh-thiet-ke-3d-1-8d5f4e9bb3.png') }}" alt="Sửa chữa cải tạo nâng cấp nhà phố và biệt thự" decoding="async">
                     </div>
-                    <div class="card-content">
-                        <h3 class="card-title">Xây dựng phần thô</h3>
-                        <div class="card-price">
-                            <span class="price-from">Từ</span>
-                            <span class="price-value">3.3</span>
-                            <span class="price-unit">triệu/m²</span>
-                        </div>
-                        <ul class="card-features">
-                            <li><i class="fas fa-check"></i> Vật liệu chính hãng</li>
-                            <li><i class="fas fa-check"></i> Đúng tiến độ</li>
-                        </ul>
-                    </div>
-                    <div class="card-footer">
-                        <span class="btn-view">Xem chi tiết <i class="fas fa-arrow-right"></i></span>
+                    <div class="md-service-body">
+                        <h3 class="md-service-title">Sửa chữa &amp; Cải tạo</h3>
+                        <p class="md-service-text">Cải tạo mặt tiền, nâng tầng, mở rộng công năng và làm mới toàn diện nhà phố, biệt thự hiện hữu.</p>
+                        <span class="md-service-cta">Xem báo giá cải tạo <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
                     </div>
                 </a>
-            </div>
-            <div class="price-card featured">
-                <a href="{{ path('news_show', {'slug': 'bao-gia-thiet-ke-nha-pho' }) }}" title="Đơn giá thiết kế kiến trúc">
-                    <div class="card-ribbon">Ưu đãi</div>
-                    <div class="card-icon">
-                        <i class="fas fa-drafting-compass"></i>
+            </article>
+
+            <article class="md-service-card">
+                <a href="{{ path('news_show', {'slug': 'bao-gia-thiet-ke-nha-pho' }) }}" class="md-service-link" title="Thiết kế kiến trúc">
+                    <div class="md-service-media">
+                        <img src="{{ asset('/uploads/media/2026/05/1-e8f864e3a3.png') }}" alt="Thiết kế kiến trúc và nội thất nhà phố biệt thự" decoding="async">
                     </div>
-                    <div class="card-content">
-                        <h3 class="card-title">Thiết kế kiến trúc</h3>
-                        <div class="card-price">
-                            <span class="price-from">Từ</span>
-                            <span class="price-value">80K</span>
-                            <span class="price-unit">đ/m²</span>
-                        </div>
-                        <ul class="card-features">
-                            <li><i class="fas fa-check"></i> Miễn phí nếu thi công</li>
-                            <li><i class="fas fa-check"></i> 3D phối cảnh</li>
-                        </ul>
-                    </div>
-                    <div class="card-footer">
-                        <span class="btn-view">Xem chi tiết <i class="fas fa-arrow-right"></i></span>
+                    <div class="md-service-body">
+                        <h3 class="md-service-title">Thiết kế kiến trúc</h3>
+                        <p class="md-service-text">Hồ sơ kiến trúc, kết cấu, điện nước và phối cảnh 3D tối ưu ánh sáng, thông gió và tính thẩm mỹ.</p>
+                        <span class="md-service-cta">Xem chi tiết thiết kế <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
                     </div>
                 </a>
-            </div>
+            </article>
         </div>
     </div>
 </section>

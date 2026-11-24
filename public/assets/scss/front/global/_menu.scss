@@ -1,152 +1,156 @@
 // ============================================
-// MODERN NAVIGATION MENU
+// NAVIGATION — DEEP ARCHITECTURAL NAVY (#1E3A5F)
 // ============================================
 
 #nav {
-    background: $gradientPrimary;
-    z-index: 10000;
+    background: var(--md-navy);
+    z-index: 1000;
     position: relative;
+    border-bottom: 1px solid rgba(248, 250, 252, 0.1);
 
     .nav-container {
         position: relative;
 
-        &::before {
-            content: "";
-            background: linear-gradient(180deg, rgba(0,0,0,0.1) 0%, transparent 100%);
-            width: 100%;
-            height: 6px;
-            position: absolute;
-            left: 0;
-            bottom: -6px;
-            z-index: 1;
-        }
-
         .navbar {
             background: transparent;
-            margin-bottom: 0px;
-            border-radius: 0px;
-            padding-bottom: 0px;
-            padding-top: 0px;
-            justify-content: left;
-            min-height: auto;
-    
-            .navbar-header {
-                .navbar-brand {
-                    padding: 5px 0;
-                    height: auto;
+            margin-bottom: 0;
+            border: none;
+            border-radius: 0;
+            min-height: 52px;
 
-                    @media only screen and (max-width : 768px) {
-                        padding-top: 5px;
-                        width: 85%;
-                        float: right;
-                        text-align: center;
-                    }
-    
+            .navbar-header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+
+                &::before,
+                &::after {
+                    display: none;
+                }
+
+                @media (min-width: 992px) {
+                    display: none;
+                }
+
+                .navbar-brand {
+                    padding: 8px 0;
+                    height: auto;
+                    display: inline-flex;
+                    align-items: center;
+                    float: none;
+
                     img {
-                        width: 100px;
-    
-                        @media only screen and (max-width : 768px) {
-                            width: 55px;
-                            margin: 0 auto;
-                            vertical-align: middle;
-                        }
+                        height: 34px;
+                        width: auto;
+                        display: block;
                     }
                 }
-    
+
                 .navbar-toggle {
-                    border-color: rgba($white, 0.5);
-                    float: left;
-                    margin-right: 0px;
-                    padding: 8px 10px;
-                    transition: all $transitionFast;
-    
+                    border: 1px solid rgba(248, 250, 252, 0.28);
+                    border-radius: 5px;
+                    float: none;
+                    margin: 6px 0;
+                    padding: 10px 11px;
+                    min-width: 44px;
+                    min-height: 44px;
+                    background: transparent;
+                    transition: border-color $transitionFast, background-color $transitionFast;
+
                     .icon-bar {
-                        background-color: $white;
-                        transition: all $transitionFast;
+                        background-color: #f8fafc;
+                        width: 20px;
                     }
 
-                    &:hover {
-                        border-color: $secondaryColor;
-                        
-                        .icon-bar {
-                            background-color: $secondaryColor;
-                        }
+                    &:hover,
+                    &:focus {
+                        background: rgba(248, 250, 252, 0.08);
+                        border-color: #ffffff;
                     }
                 }
             }
-    
+
             .navbar-collapse {
-                border-width: 0px;
+                border-width: 0;
                 box-shadow: none;
                 padding: 0;
                 position: relative;
-    
-                @media only screen and (max-width: 767.98px) {
-                    width: 100%;
-                    float: left !important;
-                    background: $primaryDark;
-                }
-    
-                .navbar-nav {
-                    @media only screen and (max-width: 767.98px) {
-                        margin: 0;
-                    }
-                }
-    
-                ul li {
-                    margin-bottom: 0px;
-                    position: relative;
-    
-                    @media only screen and (min-width: 979.98px) {
-                        &.current::before,
-                        &:hover::before {
-                            content: "";
-                            width: 100%;
-                            position: absolute;
-                            bottom: 0px;
-                            left: 0;
-                            height: 3px;
-                            background: $secondaryColor;
-                            z-index: 10001;
-                        }
-                    }
-    
-                    a {
-                        padding: 14px 16px;
-                        font-weight: 600;
-                        font-size: 14px;
-                        text-transform: uppercase;
-                        font-family: $robotoCondesed;
-                        color: $white;
-                        letter-spacing: 0.5px;
-                        transition: all $transitionFast;
 
-                        &:focus, &:hover {
-                            background: rgba($white, 0.1);
-                            color: $secondaryColor;
+                @media (min-width: 992px) {
+                    display: flex !important;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 16px;
+                }
+
+                @media only screen and (max-width: 991.98px) {
+                    width: 100%;
+                    background: var(--md-navy-deep);
+                    border-top: 1px solid rgba(248, 250, 252, 0.1);
+                }
+
+                .navbar-nav {
+                    display: flex;
+                    align-items: center;
+                    margin: 0;
+                    padding: 0;
+                    float: none;
+
+                    @media only screen and (max-width: 991.98px) {
+                        display: block;
+                        padding: 8px 0;
+                    }
+                }
+
+                ul li {
+                    margin-bottom: 0;
+                    position: relative;
+
+                    @media only screen and (min-width: 992px) {
+                        &.current::after,
+                        &:hover::after {
+                            content: "";
+                            position: absolute;
+                            left: 14px;
+                            right: 14px;
+                            bottom: 0;
+                            height: 2px;
+                            background: #ffffff;
                         }
-    
-                        @media only screen and (max-width: 768px) {
-                            padding: 12px 15px;
-                            font-size: 14px;
-                            border-bottom: 1px solid rgba($white, 0.1);
-                            color: $white;
+                    }
+
+                    a {
+                        padding: 15px 14px;
+                        font-weight: 500;
+                        font-size: 13.5px;
+                        font-family: $fontBody;
+                        color: #e6eef7;
+                        letter-spacing: 0.01em;
+                        transition: color $transitionFast, background-color $transitionFast;
+
+                        &:focus,
+                        &:hover {
+                            background: rgba(248, 250, 252, 0.06);
+                            color: #ffffff;
+                        }
+
+                        @media only screen and (max-width: 991.98px) {
+                            padding: 13px 16px;
+                            font-size: 15px;
+                            border-bottom: 1px solid rgba(248, 250, 252, 0.08);
+                            color: #f8fafc;
                         }
 
                         i {
                             margin-right: 0;
+                            margin-left: 5px;
+                            font-size: 11px;
                             transition: transform $transitionFast;
                         }
                     }
 
-                    &.open a {
-                        &:focus, &:hover {
-                            background: rgba($white, 0.1);
-                        }
-                    }
-
                     &.dropdown {
-                        @media only screen and (min-width: 979.98px) {
+                        @media only screen and (min-width: 992px) {
                             &:hover {
                                 .dropdown-menu {
                                     display: block;
@@ -159,55 +163,48 @@
                         }
 
                         ul.dropdown-menu {
-                            border: none;
-                            padding: 10px 0;
-                            min-width: 240px;
-                            background: $white;
-                            border-radius: 0 0 8px 8px;
+                            border: 1px solid var(--md-border);
+                            padding: 6px 0;
+                            min-width: 244px;
+                            background: var(--md-surface);
+                            border-radius: 0 0 6px 6px;
                             box-shadow: $shadowLg;
                             margin-top: 0;
 
-                            @media only screen and (max-width: 767.98px) {
+                            @media only screen and (max-width: 991.98px) {
                                 padding: 0;
                                 min-width: 100%;
-                                background: rgba($black, 0.2);
+                                background: rgba(0, 0, 0, 0.2);
+                                border: none;
                                 box-shadow: none;
+                                position: static;
+                                float: none;
                             }
-    
+
                             li {
-                                &::before {
+                                &::after {
                                     content: none;
                                 }
 
-                                @media only screen and (min-width: 979.98px) {
-                                    border-bottom: 1px solid $gray200;
-                                    margin: 0 15px;
-                                }
-
-                                &:last-child, &.last {
-                                    border-bottom: none;
-                                }
-    
                                 a {
-                                    padding: 12px 15px;
-                                    color: $primaryColor;
+                                    padding: 11px 18px;
+                                    color: var(--md-obsidian);
                                     font-weight: 500;
-                                    text-transform: none;
-                                    font-size: 16px;
+                                    font-size: 14px;
 
-                                    @media only screen and (max-width: 767.98px) {
-                                        color: rgba($white, 0.9);
+                                    @media only screen and (max-width: 991.98px) {
+                                        color: #d3dfec;
                                         padding-left: 30px;
                                     }
-    
-                                    &:focus, &:hover {
-                                        background: $gray100;
-                                        color: $primaryColor2;
-                                        padding-left: 20px;
 
-                                        @media only screen and (max-width: 767.98px) {
-                                            background: rgba($white, 0.1);
-                                            padding-left: 35px;
+                                    &:focus,
+                                    &:hover {
+                                        background: var(--md-surface-alt);
+                                        color: var(--md-navy);
+
+                                        @media only screen and (max-width: 991.98px) {
+                                            background: rgba(248, 250, 252, 0.08);
+                                            color: #ffffff;
                                         }
                                     }
                                 }
@@ -219,6 +216,13 @@
                 .navbar-form {
                     margin: 0;
                     padding: 0;
+                    border: none;
+                    box-shadow: none;
+                    float: none !important;
+
+                    @media only screen and (max-width: 991.98px) {
+                        padding: 12px 16px 16px;
+                    }
 
                     .search-group {
                         position: relative;
@@ -227,32 +231,36 @@
                     }
 
                     .form-control {
-                        height: 38px;
-                        border: 2px solid rgba($white, 0.3);
-                        background: rgba($white, 0.1);
-                        margin: 4px 0;
-                        border-radius: 20px;
-                        width: 200px;
-                        font-size: 14px;
-                        color: $white;
-                        padding: 0 45px 0 15px;
-                        transition: all $transitionFast;
+                        height: 34px;
+                        border: 1px solid rgba(248, 250, 252, 0.22);
+                        background: rgba(17, 35, 59, 0.45);
+                        margin: 0;
+                        border-radius: 5px;
+                        width: 192px;
+                        font-size: 13px;
+                        color: #ffffff;
+                        padding: 0 36px 0 12px;
+                        box-shadow: none;
+                        transition: border-color $transitionFast, background-color $transitionFast, width $transitionFast;
 
                         &::placeholder {
-                            color: rgba($white, 0.7);
+                            color: #b4c5d9;
                         }
 
                         &:focus {
-                            border-color: $secondaryColor;
-                            background: rgba($white, 0.15);
-                            box-shadow: 0 0 0 3px rgba($secondaryColor, 0.2);
+                            border-color: rgba(248, 250, 252, 0.7);
+                            background: rgba(17, 35, 59, 0.78);
                             width: 220px;
+                            outline: none;
                         }
 
-                        @media only screen and (max-width: 768px) {
+                        @media only screen and (max-width: 991.98px) {
                             width: 100%;
-                            margin: 10px 15px;
-                            padding-right: 50px;
+                            height: 42px;
+
+                            &:focus {
+                                width: 100%;
+                            }
                         }
                     }
 
@@ -261,104 +269,43 @@
                         right: 4px;
                         top: 50%;
                         transform: translateY(-50%);
-                        width: 30px;
-                        height: 30px;
+                        width: 26px;
+                        height: 26px;
                         border: none;
-                        background: $secondaryColor;
-                        color: $white;
-                        border-radius: 50%;
+                        background: transparent;
+                        color: #d2dfee;
+                        border-radius: 4px;
                         cursor: pointer;
                         display: flex;
                         align-items: center;
                         justify-content: center;
-                        transition: all $transitionFast;
                         padding: 0;
 
                         i {
-                            font-size: 12px;
+                            font-size: 12.5px;
+                            margin-right: 0;
                         }
 
                         &:hover {
-                            background: darken($secondaryColor, 10%);
-                            transform: translateY(-50%) scale(1.1);
-                        }
-
-                        @media only screen and (max-width: 768px) {
-                            right: 20px;
+                            background: rgba(248, 250, 252, 0.14);
+                            color: #ffffff;
                         }
                     }
                 }
             }
 
-            @media only screen and (max-width: 990px) {
-                .navbar-header {
-                    float: none;
-                }
-
+            @media only screen and (max-width: 991.98px) {
                 .navbar-toggle {
                     display: block;
                 }
 
                 .navbar-collapse {
-                    width: 100%;
-                    overflow: hidden;
-
-                    // Smooth mobile menu animation - avoid height transition
-                    &.collapsing {
-                        display: block !important;
-                        height: auto !important;
-                        max-height: 0;
-                        opacity: 0;
-                        transform: translateY(-10px);
-                        transition: max-height 0.3s ease-out, 
-                                    opacity 0.25s ease-out, 
-                                    transform 0.25s ease-out;
-                        will-change: max-height, opacity, transform;
-                    }
-
                     &.collapse {
                         display: none !important;
-                        opacity: 0;
-                        transform: translateY(-10px);
 
                         &.in {
                             display: block !important;
-                            max-height: 1000px; // Large enough for menu content
-                            opacity: 1;
-                            transform: translateY(0);
-                            transition: max-height 0.35s ease-out, 
-                                        opacity 0.3s ease-out, 
-                                        transform 0.3s ease-out;
                         }
-                    }
-
-                    .navbar-nav {
-                        float: none!important;
-    
-                        &>li {
-                            float: none;
-                            opacity: 0;
-                            transform: translateX(-10px);
-                            animation: menuItemSlideIn 0.3s ease-out forwards;
-
-                            @for $i from 1 through 10 {
-                                &:nth-child(#{$i}) {
-                                    animation-delay: #{$i * 0.05}s;
-                                }
-                            }
-
-                            a {
-                                padding: 12px 15px;
-                            }
-                        }
-                    }
-                }
-
-                // Menu item slide-in animation
-                @keyframes menuItemSlideIn {
-                    to {
-                        opacity: 1;
-                        transform: translateX(0);
                     }
                 }
             }
@@ -371,26 +318,7 @@
     top: 0;
     left: 0;
     right: 0;
-    background: $gradientPrimary;
-    box-shadow: $shadowLg;
-
-    .nav-container .navbar {
-        min-height: auto;
-
-        .navbar-header .navbar-brand {
-            padding: 5px 0;
-
-            img {
-                width: 56px;
-            }
-        }
-
-        .navbar-collapse ul li a {
-            padding: 12px 15px;
-
-            @media only screen and (max-width: 767.98px) {
-                padding: 10px;
-            }
-        }
-    }
+    background: rgba(30, 58, 95, 0.97);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 24px rgba(14, 23, 36, 0.2);
 }

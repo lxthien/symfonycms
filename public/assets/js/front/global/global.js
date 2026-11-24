@@ -37,6 +37,11 @@ function initGoToTop() {
 }
 
 function initProjectHotSlider() {
+    var $sliders = $('.bxslider');
+    if ($sliders.length === 0) {
+        return;
+    }
+
     var slideWidth = 280;
 
     // Responsive: 1 slide on mobile
@@ -46,7 +51,7 @@ function initProjectHotSlider() {
         slideWidth = ($(window).width() - 60);
     }
 
-    $('.bxslider').show().bxSlider({
+    $sliders.show().bxSlider({
         auto: true,
         autoControls: false,
         stopAutoOnClick: true,
@@ -62,6 +67,38 @@ function initProjectHotSlider() {
         adaptiveHeight: false,
         shrinkItems: true
     });
+}
+
+function initHomepageQuickEstimator() {
+    var $form = $('#md-quick-estimator');
+    if ($form.length === 0) {
+        return;
+    }
+
+    var $width = $('#md-est-width');
+    var $length = $('#md-est-length');
+    var $floors = $('#md-est-floors');
+    var $output = $('#md-est-area-output');
+
+    function updateArea() {
+        var w = parseFloat($width.val());
+        var l = parseFloat($length.val());
+        var f = parseInt($floors.val(), 10);
+
+        if (isNaN(w) || w <= 0 || isNaN(l) || l <= 0 || isNaN(f) || f <= 0) {
+            $output.text('— m²');
+            return;
+        }
+
+        var totalArea = Math.round(w * l * f * 10) / 10;
+        var formatted = totalArea % 1 === 0 ? totalArea.toLocaleString('vi-VN') : totalArea.toLocaleString('vi-VN', { maximumFractionDigits: 1 });
+        $output.text(formatted + ' m²');
+    }
+
+    $width.on('input change', updateArea);
+    $length.on('input change', updateArea);
+    $floors.on('change', updateArea);
+    updateArea();
 }
 
 function initNewsSlider() {
@@ -86,14 +123,17 @@ function initFixedMenu() {
     $(window).scroll(function () {
         var $nav = $("#nav");
         var $scrollUp = $('.td-scroll-up');
+        var $hotline = $('.hotline');
         var scroll = $(window).scrollTop();
 
         if (scroll >= 160) {
             $nav.addClass("navbar-fixed-top");
             $scrollUp.removeClass("hidden");
+            $hotline.addClass("is-visible");
         } else {
             $nav.removeClass("navbar-fixed-top");
             $scrollUp.addClass("hidden");
+            $hotline.removeClass("is-visible");
         }
     });
 }
@@ -457,6 +497,7 @@ function initTableOfContents() {
 exports.init = function () {
     initSearchBox();
     initProjectHotSlider();
+    initHomepageQuickEstimator();
     //initNewsSlider();
     initProtectedContent();
     initGoToTop();

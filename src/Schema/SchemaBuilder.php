@@ -218,6 +218,134 @@ class SchemaBuilder
         return $this->renderGraph($graph) . $this->renderRawJsonLd($post->getQa());
     }
 
+    public function renderCalculator(?News $post = null, array $faqs = array())
+    {
+        $siteUrl = $this->siteUrl();
+        $url = $this->routeUrl('caculator_cost_construction');
+        $title = $post
+            ? $this->first($post->getPageTitle(), $post->getTitle(), 'Dự toán diện tích & chi phí xây dựng')
+            : 'Dự toán diện tích & chi phí xây dựng';
+        $description = $post
+            ? $this->clean($this->first($post->getPageDescription(), $post->getDescription(), 'Công cụ tính diện tích sàn và dự toán chi phí xây dựng nhà phố, biệt thự, nhà cấp 4 miễn phí từ Xây Dựng Minh Duy.'))
+            : 'Công cụ tính diện tích sàn và dự toán chi phí xây dựng nhà phố, biệt thự, nhà cấp 4 miễn phí từ Xây Dựng Minh Duy.';
+
+        $webPage = array(
+            '@type' => 'WebPage',
+            '@id' => $url . '#webpage',
+            'url' => $url,
+            'name' => $title,
+            'description' => $description,
+            'isPartOf' => array('@id' => $siteUrl . '/#website'),
+            'about' => array('@id' => $url . '#webapp'),
+            'inLanguage' => 'vi-VN',
+        );
+
+        if ($post) {
+            $webPage['datePublished'] = $this->date($this->firstDate($post->getPublishedAt(), $post->getCreatedAt()));
+            $webPage['dateModified'] = $this->date($post->getUpdatedAt());
+        }
+
+        $webApp = array(
+            '@type' => 'WebApplication',
+            '@id' => $url . '#webapp',
+            'name' => 'Công cụ Dự Toán Chi Phí Xây Dựng — Xây Dựng Minh Duy',
+            'url' => $url,
+            'description' => $description,
+            'applicationCategory' => 'BusinessApplication',
+            'operatingSystem' => 'All',
+            'inLanguage' => 'vi-VN',
+            'isAccessibleForFree' => true,
+            'offers' => array(
+                '@type' => 'Offer',
+                'price' => '0',
+                'priceCurrency' => 'VND',
+            ),
+            'provider' => array('@id' => $siteUrl . '/#organization'),
+        );
+
+        $breadcrumb = array(
+            '@type' => 'BreadcrumbList',
+            '@id' => $url . '#breadcrumb',
+            'itemListElement' => array(
+                array(
+                    '@type' => 'ListItem',
+                    'position' => 1,
+                    'name' => 'Trang chủ',
+                    'item' => $siteUrl . '/',
+                ),
+                array(
+                    '@type' => 'ListItem',
+                    'position' => 2,
+                    'name' => 'Dự toán chi phí xây dựng',
+                    'item' => $url,
+                ),
+            ),
+        );
+
+        $graph = array($webPage, $webApp, $breadcrumb);
+
+        if (!empty($faqs)) {
+            $entities = array();
+            foreach ($faqs as $faq) {
+                if (empty($faq['q']) || empty($faq['a'])) {
+                    continue;
+                }
+                $entities[] = array(
+                    '@type' => 'Question',
+                    'name' => $this->clean($faq['q']),
+                    'acceptedAnswer' => array(
+                        '@type' => 'Answer',
+                        'text' => $this->clean($faq['a']),
+                    ),
+                );
+            }
+            if (!empty($entities)) {
+                $graph[] = array(
+                    '@type' => 'FAQPage',
+                    '@id' => $url . '#faq',
+                    'mainEntity' => $entities,
+                );
+            }
+        }
+
+        return $this->renderGraph($graph);
+    }
+
+    public function renderBreadcrumb(array $items)
+    {
+        if (empty($items)) {
+            return '';
+        }
+
+        $elements = array();
+        $position = 1;
+        foreach ($items as $entry) {
+            if (empty($entry['name'])) {
+                continue;
+            }
+            $listItem = array(
+                '@type' => 'ListItem',
+                'position' => $position++,
+                'name' => $this->clean($entry['name']),
+            );
+            if (!empty($entry['url'])) {
+                $listItem['item'] = $this->canonicalUrl($entry['url']);
+            }
+            $elements[] = $listItem;
+        }
+
+        if (empty($elements)) {
+            return '';
+        }
+
+        return $this->renderGraph(array(
+            array(
+                '@type' => 'BreadcrumbList',
+                'itemListElement' => $elements,
+            ),
+        ));
+    }
+
     public function renderCategory(NewsCategory $category, array $context = array())
     {
         if ($category->getSchemaMarkup()) {

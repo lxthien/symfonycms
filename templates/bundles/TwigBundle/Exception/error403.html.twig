@@ -1,12 +1,6 @@
-{% extends 'layout.html.twig' %}
-
-{% block body %}
-    <h1 class="text-danger"><i class="fa fa-unlock-alt" aria-hidden="true"></i> {{ 'http_error.name'|trans({ '%status_code%': 403 }) }}</h1>
-
-    <p class="lead">
-        {{ 'http_error_403.description'|trans }}
-    </p>
-    <p>
-        {{ 'http_error_403.suggestion'|trans }}
-    </p>
-{% endblock %}
+{% set error_code = 403 %}
+{% set error_badge = 'Hạn Chế Truy Cập · HTTP 403' %}
+{% set error_title = 'Bạn Không Có Quyền Truy Cập Trang Này' %}
+{% set error_description = 'Tài nguyên bạn yêu cầu thuộc khu vực quản trị hoặc bị giới hạn quyền truy cập. Vui lòng quay về trang chủ hoặc liên hệ đội ngũ Xây Dựng Minh Duy nếu bạn cần hỗ trợ.' %}
+{% set error_show_search = false %}
+{% extends '@Twig/Exception/_error_layout.html.twig' %}

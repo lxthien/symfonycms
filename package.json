@@ -1,6 +1,7 @@
 {
     "devDependencies": {
         "@symfony/webpack-encore": "^0.30.2",
+        "@tailwindcss/cli": "^4.3.5",
         "bloodhound-js": "^1.2.1",
         "bootstrap-sass": "^3.3.7",
         "bootstrap-tagsinput": "^0.7.1",
@@ -9,19 +10,19 @@
         "resolve-url-loader": "^3.1.2",
         "sass": "^1.100.0",
         "sass-loader": "^8.0.2",
+        "tailwindcss": "^4.3.5",
         "typeahead.js": "^0.11.1"
     },
     "scripts": {
         "dev-server": "encore dev-server",
-        "dev": "encore dev",
+        "tw:dev": "tailwindcss -i ./public/assets/css/tailwind.home.css -o ./public/build/css/home.css && node scripts/version-front-assets.js --dev",
+        "tw:watch": "node scripts/version-front-assets.js --dev && tailwindcss -i ./public/assets/css/tailwind.home.css -o ./public/build/css/home.css --watch",
+        "tw:build": "tailwindcss -i ./public/assets/css/tailwind.home.css -o ./public/build/css/home.css --minify && node scripts/version-front-assets.js --prod",
+        "dev": "encore dev && npm run tw:dev",
         "watch": "encore dev --watch",
-        "build": "encore production"
+        "build": "encore production && npm run tw:build"
     },
     "dependencies": {
-        "@fancyapps/fancybox": "^3.5.6",
-        "@fortawesome/fontawesome-free": "^7.1.0",
-        "bxslider": "^4.2.14",
-        "chart.js": "^2.9.4",
-        "jquery-validation": "^1.19.0"
+        "chart.js": "^2.9.4"
     }
 }

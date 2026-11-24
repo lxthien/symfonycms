@@ -1,87 +1,94 @@
 {% if showSlide is defined %}
-    <div id="myCarousel" class="carousel slide" data-ride="carousel">
-        <!-- Indicators -->
-        <ol class="carousel-indicators">
-            <li data-target="#myCarousel" data-slide-to="0" class="active"></li>
-            <li data-target="#myCarousel" data-slide-to="1" class=""></li>
-        </ol>
-        <div class="carousel-inner" role="listbox">
-            <div class="item active">
-                {% set imagePath = asset('/assets/images/banner/minhduy-banner-2.jpg') %}
-                {% set imagePathFilter = asset('/assets/images/banner/minhduy-banner-2.jpg') | imagine_filter('banner_1360_550') %}
-                {% set imagePathFilterMobile = asset('/assets/images/banner/minhduy-banner-2.jpg') | imagine_filter('banner_768_400') %}
-                        
-                {% if convert_images.fileExists(imagePath) == false %}
-                    {% set imagePath = imagePath | imagine_filter('banner_1360_550') %}
-                    {% set imagePathMobile = imagePath | imagine_filter('banner_768_400') %}
-                {% else %}
-                    {% set imagePath = convert_images.webpConvert(imagePathFilter, '', true) %}
-                    {% set imagePathMobile = convert_images.webpConvert(imagePathFilterMobile, '', true) %}
-                {% endif %}
-                <picture>
-                    <source srcset="{{ imagePathMobile != false ? absolute_url(imagePathMobile) : absolute_url(imagePathFilterMobile) }}" media="(max-width: 799px)">
-                    <source srcset="{{ imagePath != false ? absolute_url(imagePath) : absolute_url(imagePath) }}" media="(min-width: 800px)">
-                    <img src="{{ imagePath != false ? absolute_url(imagePath) : absolute_url(imagePath) }}" alt="Chuyên thi công xây nhà trọn gói tại TP HCM" width="1360" height="550" fetchpriority="high" decoding="async">
-                </picture>
-                <div class="carousel-overlay"></div>
-                <div class="container">
-                    <div class="carousel-caption">
-                        <span class="caption-badge">Uy tín - Chất lượng - Giá tốt</span>
-                        <h2 class="caption-title">Xây Dựng Nhà Trọn Gói</h2>
-                        <p class="caption-desc">Công ty chuyên thi công xây nhà trọn gói với hơn 10+ năm kinh nghiệm</p>
-                        <div class="caption-actions">
-                            <a href="{{ path('list_category', {'level1': 'xay-dung', 'level2': 'xay-nha-tron-goi' }) }}" class="btn-slide-cta">
-                                <i class="fas fa-calculator"></i> Xem bảng giá
+    <section class="md-hero" aria-label="Giới thiệu Xây Dựng Minh Duy">
+        <div class="md-hero-main">
+            <div class="container">
+                <div class="md-hero-grid">
+                    <div class="md-hero-copy">
+                        <h1 class="md-hero-title">Thiết Kế &amp; Thi Công Nhà Phố, Biệt Thự Hiện Đại</h1>
+                        <p class="md-hero-lead">
+                            Xây Dựng Minh Duy trực tiếp thiết kế kiến trúc và thi công trọn gói — <strong>không bán thầu</strong>, dưới sự giám sát trực tiếp của Founder Lê Xuân Minh tại TP.HCM và các tỉnh phía Nam.
+                        </p>
+
+                        <div class="md-hero-actions">
+                            <a href="{{ path('contact') }}" class="md-btn md-btn-light">
+                                <span>Đặt lịch khảo sát miễn phí</span>
+                                <i class="fas fa-arrow-right" aria-hidden="true"></i>
                             </a>
-                            <a href="{{ path('contact') }}" class="btn-slide-outline">
-                                <i class="fas fa-phone-alt"></i> Liên hệ tư vấn
+                            <a href="{{ path('caculator_cost_construction') }}" class="md-btn md-btn-outline-light">
+                                <span>Dự toán chi phí xây dựng</span>
+                            </a>
+                        </div>
+
+                        <div class="md-hero-direct">
+                            <a href="tel:{{ get_setting('hotLine2') }}" class="md-hero-direct-link tabular-nums">
+                                <i class="fas fa-phone-alt" aria-hidden="true"></i>
+                                <span>Hotline {{ get_setting('hotLine1') }}</span>
+                            </a>
+                            <span class="md-hero-divider" aria-hidden="true"></span>
+                            <a href="https://zalo.me/{{ get_setting('hotLine1')|replace({'.': ''}) }}" target="_blank" rel="nofollow noreferrer" class="md-hero-direct-link">
+                                <i class="fas fa-comments" aria-hidden="true"></i>
+                                <span>Nhắn Zalo tư vấn trực tiếp</span>
                             </a>
                         </div>
                     </div>
-                </div>
-            </div>
-            <div class="item">
-                {% set imagePath = asset('/assets/images/banner/minhduy-banner-3.jpg') %}
-                {% set imagePathFilter = asset('/assets/images/banner/minhduy-banner-3.jpg') | imagine_filter('banner_1360_550') %}
-                {% set imagePathFilterMobile = asset('/assets/images/banner/minhduy-banner-3.jpg') | imagine_filter('banner_768_400') %}
-                        
-                {% if convert_images.fileExists(imagePath) == false %}
-                    {% set imagePath = imagePath | imagine_filter('banner_1360_550') %}
-                    {% set imagePathMobile = imagePath | imagine_filter('banner_768_400') %}
-                {% else %}
-                    {% set imagePath = convert_images.webpConvert(imagePathFilter, '', true) %}
-                    {% set imagePathMobile = convert_images.webpConvert(imagePathFilterMobile, '', true) %}
-                {% endif %}
-                <picture>
-                    <source srcset="{{ imagePathMobile != false ? absolute_url(imagePathMobile) : absolute_url(imagePathFilterMobile) }}" media="(max-width: 799px)">
-                    <source srcset="{{ imagePath != false ? absolute_url(imagePath) : absolute_url(imagePath) }}" media="(min-width: 800px)">
-                    <img src="{{ imagePath != false ? absolute_url(imagePath) : absolute_url(imagePath) }}" alt="Thi công nhà phố, biệt thự" width="1360" height="550" loading="lazy">
-                </picture>
-                <div class="carousel-overlay"></div>
-                <div class="container">
-                    <div class="carousel-caption">
-                        <span class="caption-badge">Thiết kế - Thi công - Hoàn thiện</span>
-                        <h2 class="caption-title">Nhà Phố & Biệt Thự</h2>
-                        <p class="caption-desc">Thiết kế và thi công nhà phố, biệt thự cao cấp theo phong cách hiện đại</p>
-                        <div class="caption-actions">
-                            <a href="{{ path('list_category', {'level1': 'du-an', 'level2': 'xay-moi' }) }}" class="btn-slide-cta">
-                                <i class="fas fa-images"></i> Xem dự án
-                            </a>
-                            <a href="tel:0982969379" class="btn-slide-outline">
-                                <i class="fas fa-phone-alt"></i> 0982.969.379
-                            </a>
-                        </div>
+
+                    <div class="md-hero-visual">
+                        <figure class="md-hero-figure">
+                            <img
+                                src="{{ asset('/assets/images/xay-nha-tron-goi-nha-pho-3-tang.jpg') }}"
+                                alt="Công trình nhà phố hiện đại hoàn thiện bởi Xây Dựng Minh Duy"
+                                width="760"
+                                height="640"
+                                fetchpriority="high"
+                                decoding="async"
+                            >
+                            <figcaption class="md-hero-caption">
+                                <span>Công trình hoàn thiện thực tế</span>
+                                <a href="{{ path('list_category', {'level1': 'du-an', 'level2': 'xay-moi' }) }}">Thư viện dự án <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                            </figcaption>
+                        </figure>
                     </div>
                 </div>
             </div>
         </div>
-        <a class="left carousel-control" href="#myCarousel" role="button" data-slide="prev">
-            <span class="control-icon" aria-hidden="true"><i class="fas fa-chevron-left"></i></span>
-            <span class="sr-only">Previous</span>
-        </a>
-        <a class="right carousel-control" href="#myCarousel" role="button" data-slide="next">
-            <span class="control-icon" aria-hidden="true"><i class="fas fa-chevron-right"></i></span>
-            <span class="sr-only">Next</span>
-        </a>
-    </div>
+
+        <div class="md-hero-estimator">
+            <div class="container">
+                <form class="md-estimator-bar" action="{{ path('caculator_cost_construction') }}" method="get" id="md-quick-estimator" aria-label="Ước tính nhanh quy mô xây dựng">
+                    <div class="md-estimator-intro">
+                        <span class="md-estimator-title">Ước tính nhanh quy mô sàn</span>
+                        <span class="md-estimator-sub">Nhập kích thước đất để mở bảng dự toán chi tiết</span>
+                    </div>
+                    <div class="md-estimator-fields">
+                        <label class="md-est-field">
+                            <span>Chiều rộng (m)</span>
+                            <input type="number" id="md-est-width" min="2" max="50" step="0.5" value="5" inputmode="decimal">
+                        </label>
+                        <label class="md-est-field">
+                            <span>Chiều dài (m)</span>
+                            <input type="number" id="md-est-length" min="4" max="100" step="0.5" value="20" inputmode="decimal">
+                        </label>
+                        <label class="md-est-field">
+                            <span>Số tầng</span>
+                            <select id="md-est-floors">
+                                <option value="1">1 tầng (Trệt)</option>
+                                <option value="2">2 tầng</option>
+                                <option value="3" selected>3 tầng</option>
+                                <option value="4">4 tầng</option>
+                                <option value="5">5 tầng</option>
+                            </select>
+                        </label>
+                        <div class="md-est-preview" aria-live="polite">
+                            <span class="md-est-preview-label">Tổng diện tích sàn</span>
+                            <strong class="md-est-preview-value tabular-nums" id="md-est-area-output">300 m²</strong>
+                        </div>
+                        <button type="submit" class="md-btn md-btn-light md-btn-sm">
+                            <span>Tính chi phí chi tiết</span>
+                            <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
 {% endif %}

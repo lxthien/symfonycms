@@ -23,8 +23,12 @@
                                 <td>{{ object.getPhone() }}</td>
                             </tr>
                             <tr>
+                                <th scope="row">Nguồn trang</th>
+                                <td>{{ object.getSourcePage() ?: '/lien-he' }}</td>
+                            </tr>
+                            <tr>
                                 <th scope="row">Content</th>
-                                <td>{{ object.getContents() }}</td>
+                                <td style="white-space: pre-line;">{{ object.getContents() }}</td>
                             </tr>
                         </tbody>
                     </table>

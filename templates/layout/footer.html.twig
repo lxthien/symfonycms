@@ -1,66 +1,64 @@
 <footer class="site-footer">
     <div class="footer-main">
         <div class="container">
-            <div class="row">
-                <div class="col-12 col-md-6 col-lg-3">
-                    <div class="footer-widget">
-                        <div class="footer-logo">
-                            <a href="{{ path('homepage') }}" title="{{ get_setting('siteName') }}">
-                                <img alt="{{ get_setting('siteName') }}" src="{{ asset(convert_images.webpConvert2(asset('/assets/images/logo-footer.png'), '')) }}" width="200" height="140" class="lazyload">
-                            </a>
-                        </div>
-                        <p class="footer-desc">{{ get_setting('siteNameDescription')|raw }}</p>
-                        <div class="footer-social">
-                            <a target="_blank" href="{{ get_setting('linkToFacebook') }}" title="Facebook" rel="nofollow noreferrer" class="social-icon facebook"><i class="fab fa-facebook-f"></i></a>
-                            <a target="_blank" href="{{ get_setting('linkToYoutube') }}" title="Youtube" rel="nofollow noreferrer" class="social-icon youtube"><i class="fab fa-youtube"></i></a>
-                            <a target="_blank" href="{{ get_setting('linkToLinkedin') }}" title="LinkedIn" rel="nofollow noreferrer" class="social-icon linkedin"><i class="fab fa-linkedin-in"></i></a>
-                            <a target="_blank" href="{{ get_setting('linkToTwitter') }}" title="Twitter" rel="nofollow noreferrer" class="social-icon twitter"><i class="fab fa-twitter"></i></a>
-                            <a target="_blank" href="{{ get_setting('linkToGooglePlus') }}" title="Pinterest" rel="nofollow noreferrer" class="social-icon pinterest"><i class="fab fa-pinterest-p"></i></a>
-                        </div>
+            <div class="footer-grid">
+                <div class="footer-widget footer-widget-brand">
+                    <div class="footer-logo">
+                        <a href="{{ path('homepage') }}" title="{{ get_setting('siteName') }}">
+                            <img alt="{{ get_setting('siteName') }}" src="{{ asset(convert_images.webpConvert2(asset('/assets/images/logo-footer.png'), '')) }}" width="180" height="126" class="lazyload">
+                        </a>
+                    </div>
+                    <p class="footer-desc">{{ get_setting('siteNameDescription')|raw }}</p>
+                    <div class="footer-social" aria-label="Kết nối mạng xã hội">
+                        <a target="_blank" href="{{ get_setting('linkToFacebook') }}" title="Facebook" aria-label="Facebook" rel="nofollow noreferrer" class="social-icon"><i class="fab fa-facebook-f" aria-hidden="true"></i></a>
+                        <a target="_blank" href="{{ get_setting('linkToYoutube') }}" title="Youtube" aria-label="Youtube" rel="nofollow noreferrer" class="social-icon"><i class="fab fa-youtube" aria-hidden="true"></i></a>
+                        <a target="_blank" href="{{ get_setting('linkToLinkedin') }}" title="LinkedIn" aria-label="LinkedIn" rel="nofollow noreferrer" class="social-icon"><i class="fab fa-linkedin-in" aria-hidden="true"></i></a>
+                        <a target="_blank" href="{{ get_setting('linkToTwitter') }}" title="Twitter" aria-label="Twitter" rel="nofollow noreferrer" class="social-icon"><i class="fab fa-twitter" aria-hidden="true"></i></a>
+                        <a target="_blank" href="{{ get_setting('linkToGooglePlus') }}" title="Pinterest" aria-label="Pinterest" rel="nofollow noreferrer" class="social-icon"><i class="fab fa-pinterest-p" aria-hidden="true"></i></a>
                     </div>
                 </div>
-                <div class="col-12 col-md-6 col-lg-3">
-                    <nav class="footer-widget" aria-label="Về chúng tôi">
-                        <p class="widget-title">Về Chúng Tôi</p>
-                        <ul class="footer-links">
-                            <li><a href="{{ path('news_show', {'slug': 'gioi-thieu' }) }}"><i class="fas fa-chevron-right"></i> Giới thiệu</a></li>
-                            <li><a href="{{ path('news_show', {'slug': 'tuyen-dung' }) }}"><i class="fas fa-chevron-right"></i> Tuyển dụng</a></li>
-                            <li><a href="{{ path('news_show', {'slug': 'chinh-sach-bao-hanh' }) }}"><i class="fas fa-chevron-right"></i> Chính sách bảo hành</a></li>
-                            <li><a href="{{ path('news_show', {'slug': 'chinh-sach-bao-mat-thong-tin' }) }}"><i class="fas fa-chevron-right"></i> Chính sách bảo mật</a></li>
-                            <li><a href="{{ path('news_show', {'slug': 'tien-do-thanh-toan' }) }}"><i class="fas fa-chevron-right"></i> Tiến độ thanh toán</a></li>
-                            <li><a href="{{ path('contact') }}"><i class="fas fa-chevron-right"></i> Liên hệ</a></li>
-                        </ul>
-                    </nav>
-                </div>
-                <div class="col-12 col-md-6 col-lg-3">
-                    <nav class="footer-widget" aria-label="Dịch vụ">
-                        <p class="widget-title">Dịch Vụ</p>
-                        <div class="footer-services">
-                            {{ get_setting('topKeyword')|raw }}
-                        </div>
-                    </nav>
-                </div>
-                <div class="col-12 col-md-6 col-lg-3">
-                    <div class="footer-widget">
-                        <p class="widget-title">Liên Hệ</p>
-                        <ul class="footer-contact">
-                            <li>
-                                <div class="contact-icon"><i class="fas fa-map-marker-alt"></i></div>
-                                <div class="contact-info">{{ get_setting('companyAddress') }}</div>
-                            </li>
-                            <li>
-                                <div class="contact-icon"><i class="fas fa-phone-alt"></i></div>
-                                <div class="contact-info"><a href="tel:{{ get_setting('hotLine2') }}">{{ get_setting('hotLine1') }}</a></div>
-                            </li>
-                            <li>
-                                <div class="contact-icon"><i class="fas fa-envelope"></i></div>
-                                <div class="contact-info"><a href="mailto:{{ get_setting('emailContact') }}">{{ get_setting('emailContact') }}</a></div>
-                            </li>
-                            <li>
-                                <div class="contact-icon"><i class="fas fa-globe"></i></div>
-                                <div class="contact-info">{{ get_setting('companyWebsite') }}</div>
-                            </li>
-                        </ul>
+
+                <nav class="footer-widget" aria-label="Về chúng tôi">
+                    <p class="widget-title">Về Minh Duy</p>
+                    <ul class="footer-links">
+                        <li><a href="{{ path('news_show', {'slug': 'gioi-thieu' }) }}">Giới thiệu</a></li>
+                        <li><a href="{{ path('caculator_cost_construction') }}">Dự toán chi phí xây dựng</a></li>
+                        <li><a href="{{ path('news_show', {'slug': 'chinh-sach-bao-hanh' }) }}">Chính sách bảo hành</a></li>
+                        <li><a href="{{ path('news_show', {'slug': 'tien-do-thanh-toan' }) }}">Tiến độ thanh toán</a></li>
+                        <li><a href="{{ path('news_show', {'slug': 'tuyen-dung' }) }}">Tuyển dụng</a></li>
+                        <li><a href="{{ path('news_show', {'slug': 'chinh-sach-bao-mat-thong-tin' }) }}">Chính sách bảo mật</a></li>
+                        <li><a href="{{ path('contact') }}">Liên hệ khảo sát</a></li>
+                    </ul>
+                </nav>
+
+                <nav class="footer-widget" aria-label="Dịch vụ">
+                    <p class="widget-title">Dịch Vụ Tiêu Biểu</p>
+                    <div class="footer-services">
+                        {{ get_setting('topKeyword')|raw }}
+                    </div>
+                </nav>
+
+                <div class="footer-widget">
+                    <p class="widget-title">Liên Hệ Trực Tiếp</p>
+                    <ul class="footer-contact">
+                        <li>
+                            <div class="contact-icon" aria-hidden="true"><i class="fas fa-map-marker-alt"></i></div>
+                            <div class="contact-info">{{ get_setting('companyAddress') }}</div>
+                        </li>
+                        <li>
+                            <div class="contact-icon" aria-hidden="true"><i class="fas fa-phone-alt"></i></div>
+                            <div class="contact-info"><a href="tel:{{ get_setting('hotLine2') }}" class="tabular-nums">{{ get_setting('hotLine1') }}</a></div>
+                        </li>
+                        <li>
+                            <div class="contact-icon" aria-hidden="true"><i class="fas fa-envelope"></i></div>
+                            <div class="contact-info"><a href="mailto:{{ get_setting('emailContact') }}">{{ get_setting('emailContact') }}</a></div>
+                        </li>
+                        <li>
+                            <div class="contact-icon" aria-hidden="true"><i class="fas fa-globe"></i></div>
+                            <div class="contact-info">{{ get_setting('companyWebsite') }}</div>
+                        </li>
+                    </ul>
+                    <div class="footer-dmca">
                         {{ get_setting('dmcaScript')|raw }}
                     </div>
                 </div>
@@ -69,12 +67,7 @@
     </div>
     <div class="footer-bottom">
         <div class="container">
-            <div class="row align-items-center">
-                <div class="col-md-12 text-center">
-                    <p class="copyright-text">© {{ "now"|date('Y') }} <a href="{{ path('homepage') }}" title="Xây Dựng Minh Duy">Xây Dựng Minh Duy</a>. Tất cả quyền được bảo lưu.</p>
-                </div>
-            </div>
+            <p class="copyright-text">© {{ "now"|date('Y') }} <a href="{{ path('homepage') }}" title="Xây Dựng Minh Duy">Xây Dựng Minh Duy</a>. Bảo lưu mọi quyền.</p>
         </div>
     </div>
-    {{ include('layout/hotline.html.twig') }}
 </footer>

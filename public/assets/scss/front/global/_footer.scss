@@ -1,146 +1,118 @@
 // ============================================
-// MODERN FOOTER STYLES
+// FOOTER — MINIMALIST DEEP NAVY ARCHITECTURAL CLOSE
 // ============================================
 
 .site-footer {
-    background: $gradientPrimary;
-    color: $white;
+    background: var(--md-navy-darker);
+    color: var(--md-ink-on-dark);
     position: relative;
+    border-top: 1px solid rgba(248, 250, 252, 0.08);
 
-    // Main Footer
     .footer-main {
-        padding: 60px 0 40px;
+        padding: 80px 0 56px;
 
         @media (max-width: 767.98px) {
-            padding: 40px 0 30px;
+            padding: 52px 0 36px;
         }
     }
 
-    // Footer Widget
-    .footer-widget {
-        margin-bottom: 30px;
+    .footer-grid {
+        display: grid;
+        grid-template-columns: 1.25fr 0.85fr 1fr 1.15fr;
+        gap: 48px;
 
+        @media (max-width: 1024px) {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 36px;
+        }
+
+        @media (max-width: 639.98px) {
+            grid-template-columns: 1fr;
+            gap: 32px;
+        }
+    }
+
+    .footer-widget {
         .footer-logo {
             margin-bottom: 20px;
 
             img {
-                max-width: 180px;
+                max-width: 158px;
                 height: auto;
+                display: block;
             }
         }
 
         .footer-desc {
-            color: rgba($white, 0.8);
+            color: #b8c7db;
             font-size: 14px;
-            line-height: 1.7;
-            margin-bottom: 20px;
+            line-height: 1.75;
+            margin-bottom: 24px;
+            max-width: 34ch;
         }
 
-        // Widget Title
         .widget-title {
-            color: $white;
-            font-size: 18px;
-            font-weight: 700;
-            margin-bottom: 25px;
+            color: #ffffff;
+            font-size: 14.5px;
+            font-weight: 600;
+            margin: 0 0 22px;
             padding-bottom: 12px;
-            position: relative;
-            font-family: $robotoCondesed;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-
-            &::after {
-                content: "";
-                position: absolute;
-                left: 0;
-                bottom: 0;
-                width: 50px;
-                height: 3px;
-                background: $secondaryColor;
-                border-radius: 2px;
-            }
+            border-bottom: 1px solid rgba(248, 250, 252, 0.12);
+            font-family: $fontDisplay;
+            letter-spacing: 0.01em;
         }
 
-        // Social Icons
         .footer-social {
             display: flex;
             gap: 10px;
+            flex-wrap: wrap;
 
             .social-icon {
-                width: 40px;
-                height: 40px;
-                border-radius: 50%;
-                display: flex;
+                width: 36px;
+                height: 36px;
+                border-radius: 5px;
+                display: inline-flex;
                 align-items: center;
                 justify-content: center;
-                background: rgba($white, 0.1);
-                color: $white;
-                font-size: 16px;
-                transition: all $transitionFast;
-                border: 1px solid rgba($white, 0.2);
+                background: transparent;
+                color: #c8d6e7;
+                font-size: 13.5px;
+                border: 1px solid rgba(248, 250, 252, 0.16);
+
+                i {
+                    margin-right: 0;
+                }
 
                 &:hover {
-                    transform: translateY(-3px);
-                    color: $white;
-                }
-
-                &.facebook:hover {
-                    background: #1877f2;
-                    border-color: #1877f2;
-                }
-
-                &.youtube:hover {
-                    background: #ff0000;
-                    border-color: #ff0000;
-                }
-
-                &.twitter:hover {
-                    background: #000000;
-                    border-color: #000000;
-                }
-
-                &.pinterest:hover {
-                    background: #e60023;
-                    border-color: #e60023;
+                    background: #ffffff;
+                    border-color: #ffffff;
+                    color: var(--md-navy-deep);
                 }
             }
         }
 
-        // Footer Links
         .footer-links {
             list-style: none;
             padding: 0;
             margin: 0;
 
             li {
-                margin-bottom: 12px;
+                margin-bottom: 11px;
 
                 a {
-                    color: rgba($white, 0.8);
-                    font-size: 15px;
-                    transition: all $transitionFast;
+                    color: #c0cfe1;
+                    font-size: 14px;
                     display: inline-block;
-
-                    i {
-                        font-size: 10px;
-                        margin-right: 8px;
-                        color: $secondaryColor;
-                        transition: all $transitionFast;
-                    }
+                    padding: 1px 0;
 
                     &:hover {
-                        color: $secondaryColor;
-                        text-decoration: none;
-                        padding-left: 5px;
-
-                        i {
-                            margin-right: 12px;
-                        }
+                        color: #ffffff;
+                        text-decoration: underline;
                     }
                 }
             }
         }
 
-        // Footer Services (keywords)
         .footer-services {
             .keyword {
                 list-style: none;
@@ -158,26 +130,23 @@
 
                     a {
                         display: inline-block;
-                        padding: 6px 14px;
-                        background: rgba($white, 0.1);
-                        color: rgba($white, 0.9);
-                        border-radius: 20px;
+                        padding: 6px 12px;
+                        background: transparent;
+                        color: #cbd8e8;
+                        border-radius: 4px;
                         font-size: 13px;
-                        transition: all $transitionFast;
-                        border: 1px solid rgba($white, 0.2);
+                        border: 1px solid rgba(248, 250, 252, 0.15);
 
                         &:hover {
-                            background: $secondaryColor;
-                            border-color: $secondaryColor;
-                            color: $white;
-                            text-decoration: none;
+                            background: rgba(248, 250, 252, 0.1);
+                            border-color: rgba(248, 250, 252, 0.45);
+                            color: #ffffff;
                         }
                     }
                 }
             }
         }
 
-        // Footer Contact
         .footer-contact {
             list-style: none;
             padding: 0;
@@ -190,182 +159,60 @@
                 gap: 12px;
 
                 .contact-icon {
-                    width: 36px;
-                    height: 36px;
-                    min-width: 36px;
-                    background: rgba($white, 0.1);
-                    border-radius: 50%;
+                    width: 20px;
+                    min-width: 20px;
+                    padding-top: 4px;
                     display: flex;
                     align-items: center;
                     justify-content: center;
 
                     i {
-                        color: $secondaryColor;
-                        font-size: 14px;
+                        color: #8fb2db;
+                        font-size: 13px;
+                        margin-right: 0;
                     }
                 }
 
                 .contact-info {
-                    color: rgba($white, 0.8);
+                    color: #c0cfe1;
                     font-size: 14px;
                     line-height: 1.6;
-                    padding-top: 6px;
 
                     a {
-                        color: rgba($white, 0.8);
-                        transition: all $transitionFast;
+                        color: #f1f5f9;
+                        font-weight: 500;
 
                         &:hover {
-                            color: $secondaryColor;
-                            text-decoration: none;
+                            color: #ffffff;
+                            text-decoration: underline;
                         }
                     }
                 }
             }
         }
+
+        .footer-dmca {
+            margin-top: 18px;
+        }
     }
 
-    // Footer Bottom
     .footer-bottom {
-        background: rgba($black, 0.2);
-        padding: 20px 0;
-        border-top: 1px solid rgba($white, 0.1);
+        background: #08121f;
+        padding: 18px 0;
+        border-top: 1px solid rgba(248, 250, 252, 0.08);
+        text-align: center;
 
         .copyright-text {
             margin: 0;
-            font-size: 14px;
-            color: rgba($white, 0.7);
+            font-size: 13px;
+            color: #96aac2;
 
             a {
-                color: $secondaryColor;
+                color: #e2eaf4;
                 font-weight: 600;
 
                 &:hover {
-                    color: $white;
-                    text-decoration: none;
-                }
-            }
-        }
-    }
-}
-
-// Legacy footer styles for backward compatibility
-footer {
-    padding-top: 30px;
-    position: relative;
-    background-image: url("/assets/images/background-footer.jpg");
-    background-position: 50% 119.476px;
-    color: $white;
-
-    h3.text-uppercase {
-        @media (max-width: 767.98px) {
-            margin-top: 20px;
-        }
-    }
-
-    .footer-top {
-        .about-us {
-            li a {
-                color: $white;
-            }
-        }
-
-        .footer-company {
-            padding-left: 0px;
-
-            li {
-                list-style: none;
-
-                i {
-                    color: $white;
-                }
-            }
-        }
-    }
-
-    .footer-middle {
-        padding-top: 20px;
-        margin-top: 20px;
-        border-top: 1px solid $gray94;
-
-        .footer-text-wrap {
-            p {
-                text-align: justify;
-                margin-bottom: 5px;
-            }
-        }
-
-        .td-social-icon-wrap {
-            display: inline-block;
-            margin: 5px 5px 5px 0;
-
-            a {
-                color: $white;
-
-                i {
-                    font-size: 14px;
-                    width: 40px;
-                    height: 40px;
-                    line-height: 40px;
-                    text-align: center;
-                    border: 1px solid $white;
-                    position: relative;
-                    color: $white;
-                }
-            }
-        }
-    }
-
-    .keyword {
-        padding-left: 0;
-
-        li {
-            list-style-type: none;
-            display: inline-block;
-            border: 1px solid $white;
-            margin: 0 0 10px 0;
-            padding: 0 10px;
-
-            a {
-                color: $white;
-            }
-        }
-    }
-
-    .copyright {
-        height: 45px;
-        line-height: 30px;
-        color: $white;
-        border-top: 1px solid $gray94;
-        margin-top: 8px;
-        padding-top: 8px;
-
-        p,
-        a {
-            color: $white;
-            font-size: 15px;
-            margin-bottom: 0;
-
-            @media (max-width: 767.98px) {
-                font-size: 13px;
-            }
-        }
-    }
-
-    .event-footer {
-        margin-top: 20px;
-
-        .event-footer-item {
-            h6 {
-                margin-bottom: 10px;
-                font-size: 14px;
-
-                a {
-                    color: $white;
-
-                    &:hover {
-                        color: $white;
-                    }
+                    color: #ffffff;
                 }
             }
         }

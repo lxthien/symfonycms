@@ -1,0 +1,267 @@
+{# ============================================================================
+   Shared Architectural 6-Step Infographic Workflow (2 Phases × 3 Steps)
+   Used identically on Homepage (/) and Contact page (/lien-he)
+   Optional params:
+     - section_classes: string (default 'bg-white py-14 lg:py-20')
+     - cta_href: string (default path('contact'))
+     - cta_label: string (default 'Đặt lịch khảo sát tận nơi')
+   ============================================================================ #}
+{% set wfSectionClasses = section_classes|default('bg-white py-14 lg:py-20') %}
+{% set wfCtaHref = cta_href|default(path('contact')) %}
+{% set wfCtaLabel = cta_label|default('Đặt lịch khảo sát tận nơi') %}
+
+<section id="quy-trinh" class="{{ wfSectionClasses }}">
+    <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+        {# Editorial Header #}
+        <div class="flex flex-col justify-between gap-5 border-b border-[#E3E8EF] pb-6 lg:flex-row lg:items-end" data-reveal>
+            <div class="max-w-2xl">
+                <div class="mb-3 inline-flex items-center gap-3">
+                    <span class="h-px w-8 bg-[#C9A96E]" aria-hidden="true"></span>
+                    <span class="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#7D5E26]">
+                        Quy Trình Chuẩn Hóa · 06 Bước Khép Kín
+                    </span>
+                </div>
+                <h2 class="font-display text-3xl sm:text-4xl lg:text-[40px] font-medium leading-[1.14] tracking-[-0.015em] text-[#0E1724]">
+                    Quy Trình Thiết Kế &amp; <em class="font-normal italic text-[#1E3A5F]">Thi Công Minh Bạch</em>
+                </h2>
+                <p class="mt-2.5 max-w-2xl text-[15px] leading-[1.7] text-[#526071]">
+                    Sáu bước chuẩn hóa từ khảo sát thực tế, pháp lý xin phép xây dựng đến bàn giao &amp; hoàn công — kiểm soát chặt chất lượng và chi phí theo cam kết không bán thầu.
+                </p>
+            </div>
+
+            {% if wfCtaHref %}
+                <a
+                    href="{{ wfCtaHref }}"
+                    class="group inline-flex h-11 shrink-0 items-center gap-2.5 self-start rounded-[2px] border border-[#1E3A5F]/25 px-5 text-[13.5px] font-semibold text-[#1E3A5F] transition-all duration-200 hover:border-[#1E3A5F] hover:bg-[#1E3A5F] hover:text-white lg:self-end"
+                >
+                    <span>{{ wfCtaLabel }}</span>
+                    <svg class="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+                </a>
+            {% endif %}
+        </div>
+
+        {# PHASE I: Steps 01 -> 03 (Chuẩn bị, Thiết kế & Pháp lý) #}
+        <div class="mt-9">
+            <div class="mb-5 flex items-center gap-3">
+                <span class="inline-flex items-center gap-2 rounded-[2px] bg-[#0B1829] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#EADBC0]">
+                    Giai đoạn I
+                </span>
+                <span class="text-xs font-semibold uppercase tracking-[0.12em] text-[#526071]">
+                    Khảo Sát, Thiết Kế &amp; Pháp Lý (Bước 01 – 03)
+                </span>
+                <span class="hidden h-px flex-1 bg-[#E3E8EF] sm:block" aria-hidden="true"></span>
+            </div>
+
+            <div class="relative">
+                {# Animated Desktop Flow Track (01 -> 02 -> 03) #}
+                <svg class="pointer-events-none absolute left-0 right-0 top-[46px] hidden h-4 w-full lg:block" viewBox="0 0 1200 16" preserveAspectRatio="none" aria-hidden="true">
+                    <line x1="120" y1="8" x2="1080" y2="8" stroke="#E3E8EF" stroke-width="1.5" />
+                    <line x1="120" y1="8" x2="1080" y2="8" stroke="#C9A96E" stroke-width="2" class="md-flow-line" />
+                </svg>
+
+                <ol class="relative z-10 grid grid-cols-1 gap-5 md:grid-cols-3 lg:gap-6">
+                    {# STEP 01: Khảo sát hiện trạng #}
+                    <li class="group flex flex-col justify-between rounded-[2px] border border-[#E3E8EF] bg-white p-5 sm:p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#C9A96E] hover:shadow-[0_14px_34px_rgba(14,23,36,0.07)]">
+                        <div>
+                            <div class="flex items-center justify-between gap-4">
+                                <div class="flex h-13 w-13 shrink-0 items-center justify-center rounded-[2px] bg-[#0B1829] text-[#EADBC0] shadow-sm transition-colors duration-200 group-hover:bg-[#1E3A5F]">
+                                    <svg class="h-7 w-7" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                                        <circle cx="16" cy="14" r="9" stroke="#C9A96E" stroke-width="1.3" stroke-opacity="0.55" class="md-anim-pulse-ring" />
+                                        <path d="M16 6.5C11.86 6.5 8.5 9.86 8.5 14c0 5.25 7.5 11.5 7.5 11.5s7.5-6.25 7.5-11.5c0-4.14-3.36-7.5-7.5-7.5Z" stroke="#FFFFFF" stroke-width="1.7" stroke-linejoin="round" />
+                                        <circle cx="16" cy="14" r="2.5" fill="#C9A96E" />
+                                    </svg>
+                                </div>
+                                <span class="font-display text-4xl font-medium leading-none tabular-nums text-[#76879B] transition-colors duration-200 group-hover:text-[#7D5E26]">01</span>
+                            </div>
+
+                            <h3 class="mt-5 font-display text-[20px] font-medium leading-snug text-[#0E1724]">
+                                Tiếp Nhận &amp; Khảo Sát Hiện Trạng
+                            </h3>
+                            <p class="mt-2.5 text-[13.5px] leading-[1.7] text-[#526071]">
+                                Kỹ sư trực tiếp đo đạc khu đất, kiểm tra hẻm tiếp cận, nền địa chất và nhà liền kề tại TP.HCM; nắm rõ nhu cầu công năng và ngân sách dự kiến.
+                            </p>
+                        </div>
+
+                        <div class="mt-5 flex items-center gap-2 border-t border-[#F1F5F9] pt-3.5 text-xs font-semibold text-[#1E3A5F]">
+                            <svg class="h-3.5 w-3.5 shrink-0 text-[#7D5E26]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                            <span>Đầu ra: Biên bản khảo sát &amp; tư vấn sơ bộ</span>
+                        </div>
+                    </li>
+
+                    {# STEP 02: Thiết kế kiến trúc 2D/3D & Kết cấu #}
+                    <li class="group flex flex-col justify-between rounded-[2px] border border-[#E3E8EF] bg-white p-5 sm:p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#C9A96E] hover:shadow-[0_14px_34px_rgba(14,23,36,0.07)]">
+                        <div>
+                            <div class="flex items-center justify-between gap-4">
+                                <div class="flex h-13 w-13 shrink-0 items-center justify-center rounded-[2px] bg-[#0B1829] text-[#EADBC0] shadow-sm transition-colors duration-200 group-hover:bg-[#1E3A5F]">
+                                    <svg class="h-7 w-7" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                                        <rect x="6" y="7" width="16" height="18" rx="1.5" stroke="#FFFFFF" stroke-width="1.6" />
+                                        <line x1="9.5" y1="12" x2="18.5" y2="12" stroke="#C9A96E" stroke-width="1.5" stroke-linecap="round" class="md-anim-draw-line" />
+                                        <line x1="9.5" y1="16.5" x2="16.5" y2="16.5" stroke="#FFFFFF" stroke-width="1.4" stroke-opacity="0.7" stroke-linecap="round" />
+                                        <line x1="9.5" y1="21" x2="15" y2="21" stroke="#FFFFFF" stroke-width="1.4" stroke-opacity="0.7" stroke-linecap="round" />
+                                        <g class="md-anim-float-pen">
+                                            <path d="M20.2 18.8 25.6 13.4a1.6 1.6 0 0 1 2.26 2.26l-5.4 5.4-3.1.84.84-3.1Z" fill="#0B1829" stroke="#C9A96E" stroke-width="1.5" stroke-linejoin="round" />
+                                        </g>
+                                    </svg>
+                                </div>
+                                <span class="font-display text-4xl font-medium leading-none tabular-nums text-[#76879B] transition-colors duration-200 group-hover:text-[#7D5E26]">02</span>
+                            </div>
+
+                            <h3 class="mt-5 font-display text-[20px] font-medium leading-snug text-[#0E1724]">
+                                Thiết Kế Kiến Trúc, 3D &amp; Kết Cấu
+                            </h3>
+                            <p class="mt-2.5 text-[13.5px] leading-[1.7] text-[#526071]">
+                                Triển khai mặt bằng công năng 2D tối ưu thông gió – ánh sáng, phối cảnh 3D mặt tiền và bộ hồ sơ kỹ thuật thi công (kiến trúc, kết cấu thép, MEP).
+                            </p>
+                        </div>
+
+                        <div class="mt-5 flex items-center gap-2 border-t border-[#F1F5F9] pt-3.5 text-xs font-semibold text-[#1E3A5F]">
+                            <svg class="h-3.5 w-3.5 shrink-0 text-[#7D5E26]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                            <span>Đầu ra: Hồ sơ thiết kế 2D/3D &amp; bản vẽ thi công</span>
+                        </div>
+                    </li>
+
+                    {# STEP 03: Bóc tách dự toán, Hợp đồng & Xin GPXD #}
+                    <li class="group flex flex-col justify-between rounded-[2px] border border-[#E3E8EF] bg-white p-5 sm:p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#C9A96E] hover:shadow-[0_14px_34px_rgba(14,23,36,0.07)]">
+                        <div>
+                            <div class="flex items-center justify-between gap-4">
+                                <div class="flex h-13 w-13 shrink-0 items-center justify-center rounded-[2px] bg-[#0B1829] text-[#EADBC0] shadow-sm transition-colors duration-200 group-hover:bg-[#1E3A5F]">
+                                    <svg class="h-7 w-7" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                                        <path d="M8 6.5h11l4.5 4.5v14.5H8V6.5Z" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round" />
+                                        <line x1="11" y1="12.5" x2="19.5" y2="12.5" stroke="#FFFFFF" stroke-width="1.4" stroke-opacity="0.7" stroke-linecap="round" />
+                                        <line x1="11" y1="16.5" x2="16.5" y2="16.5" stroke="#FFFFFF" stroke-width="1.4" stroke-opacity="0.7" stroke-linecap="round" />
+                                        <circle cx="21.5" cy="21" r="4.5" fill="#0B1829" stroke="#C9A96E" stroke-width="1.4" stroke-dasharray="2.5 2" class="md-anim-spin-slow" />
+                                        <path d="M19.8 21l1.2 1.2 2.4-2.4" stroke="#EADBC0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                                    </svg>
+                                </div>
+                                <span class="font-display text-4xl font-medium leading-none tabular-nums text-[#76879B] transition-colors duration-200 group-hover:text-[#7D5E26]">03</span>
+                            </div>
+
+                            <h3 class="mt-5 font-display text-[20px] font-medium leading-snug text-[#0E1724]">
+                                Dự Toán Minh Bạch, Hợp Đồng &amp; GPXD
+                            </h3>
+                            <p class="mt-2.5 text-[13.5px] leading-[1.7] text-[#526071]">
+                                Bóc tách khối lượng &amp; chủng loại vật tư rõ từng thương hiệu, ký hợp đồng cam kết không bán thầu và đại diện hoàn tất thủ tục xin Giấy phép xây dựng.
+                            </p>
+                        </div>
+
+                        <div class="mt-5 flex items-center gap-2 border-t border-[#F1F5F9] pt-3.5 text-xs font-semibold text-[#1E3A5F]">
+                            <svg class="h-3.5 w-3.5 shrink-0 text-[#7D5E26]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                            <span>Đầu ra: Bảng dự toán, Hợp đồng &amp; Giấy phép XD</span>
+                        </div>
+                    </li>
+                </ol>
+            </div>
+        </div>
+
+        {# PHASE II: Steps 04 -> 06 (Thi công trực tiếp, Hoàn thiện & Bàn giao) #}
+        <div class="mt-8">
+            <div class="mb-5 flex items-center gap-3">
+                <span class="inline-flex items-center gap-2 rounded-[2px] bg-[#1E3A5F] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-white">
+                    Giai đoạn II
+                </span>
+                <span class="text-xs font-semibold uppercase tracking-[0.12em] text-[#526071]">
+                    Thi Công Trực Tiếp, Nghiệm Thu &amp; Bảo Hành (Bước 04 – 06)
+                </span>
+                <span class="hidden h-px flex-1 bg-[#E3E8EF] sm:block" aria-hidden="true"></span>
+            </div>
+
+            <div class="relative">
+                {# Animated Desktop Flow Track (04 -> 05 -> 06) #}
+                <svg class="pointer-events-none absolute left-0 right-0 top-[46px] hidden h-4 w-full lg:block" viewBox="0 0 1200 16" preserveAspectRatio="none" aria-hidden="true">
+                    <line x1="120" y1="8" x2="1080" y2="8" stroke="#E3E8EF" stroke-width="1.5" />
+                    <line x1="120" y1="8" x2="1080" y2="8" stroke="#1E3A5F" stroke-width="2" class="md-flow-line" />
+                </svg>
+
+                <ol start="4" class="relative z-10 grid grid-cols-1 gap-5 md:grid-cols-3 lg:gap-6">
+                    {# STEP 04: Thi công phần thô & Chống thấm #}
+                    <li class="group flex flex-col justify-between rounded-[2px] border border-[#E3E8EF] bg-white p-5 sm:p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#C9A96E] hover:shadow-[0_14px_34px_rgba(14,23,36,0.07)]">
+                        <div>
+                            <div class="flex items-center justify-between gap-4">
+                                <div class="flex h-13 w-13 shrink-0 items-center justify-center rounded-[2px] bg-[#0B1829] text-[#EADBC0] shadow-sm transition-colors duration-200 group-hover:bg-[#1E3A5F]">
+                                    <svg class="h-7 w-7" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                                        <path d="M7 25h18M10.5 25V9l13 2.2" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                                        <path d="M10.5 14l4.5-4.3" stroke="#FFFFFF" stroke-width="1.3" stroke-opacity="0.65" />
+                                        <g class="md-anim-hoist">
+                                            <line x1="21.5" y1="11.2" x2="21.5" y2="17.5" stroke="#C9A96E" stroke-width="1.5" />
+                                            <rect x="18.2" y="17.5" width="6.6" height="4" rx="0.8" stroke="#C9A96E" stroke-width="1.5" fill="#0B1829" />
+                                        </g>
+                                    </svg>
+                                </div>
+                                <span class="font-display text-4xl font-medium leading-none tabular-nums text-[#76879B] transition-colors duration-200 group-hover:text-[#7D5E26]">04</span>
+                            </div>
+
+                            <h3 class="mt-5 font-display text-[20px] font-medium leading-snug text-[#0E1724]">
+                                Thi Công Phần Thô &amp; Chống Thấm
+                            </h3>
+                            <p class="mt-2.5 text-[13.5px] leading-[1.7] text-[#526071]">
+                                Đội ngũ cơ hữu triển khai móng, khung bê tông cốt thép, tường bao, đi âm MEP và chống thấm; Founder Lê Xuân Minh cùng kỹ sư nghiệm thu từng sàn.
+                            </p>
+                        </div>
+
+                        <div class="mt-5 flex items-center gap-2 border-t border-[#F1F5F9] pt-3.5 text-xs font-semibold text-[#1E3A5F]">
+                            <svg class="h-3.5 w-3.5 shrink-0 text-[#7D5E26]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                            <span>Đầu ra: Nghiệm thu thép, bê tông &amp; test thấm</span>
+                        </div>
+                    </li>
+
+                    {# STEP 05: Thi công hoàn thiện thẩm mỹ #}
+                    <li class="group flex flex-col justify-between rounded-[2px] border border-[#E3E8EF] bg-white p-5 sm:p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#C9A96E] hover:shadow-[0_14px_34px_rgba(14,23,36,0.07)]">
+                        <div>
+                            <div class="flex items-center justify-between gap-4">
+                                <div class="flex h-13 w-13 shrink-0 items-center justify-center rounded-[2px] bg-[#0B1829] text-[#EADBC0] shadow-sm transition-colors duration-200 group-hover:bg-[#1E3A5F]">
+                                    <svg class="h-7 w-7" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                                        <g class="md-anim-sweep">
+                                            <rect x="7" y="8" width="14" height="6" rx="1.2" stroke="#C9A96E" stroke-width="1.6" />
+                                            <path d="M21 11h3v4.5l-7 2V24" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                                        </g>
+                                        <line x1="7" y1="24.5" x2="12" y2="24.5" stroke="#FFFFFF" stroke-width="1.4" stroke-opacity="0.55" stroke-linecap="round" />
+                                    </svg>
+                                </div>
+                                <span class="font-display text-4xl font-medium leading-none tabular-nums text-[#76879B] transition-colors duration-200 group-hover:text-[#7D5E26]">05</span>
+                            </div>
+
+                            <h3 class="mt-5 font-display text-[20px] font-medium leading-snug text-[#0E1724]">
+                                Thi Công Hoàn Thiện Thẩm Mỹ
+                            </h3>
+                            <p class="mt-2.5 text-[13.5px] leading-[1.7] text-[#526071]">
+                                Ốp lát gạch đá, bả matit – sơn nước nội ngoại thất, đóng trần, lắp hệ cửa, lan can và thiết bị điện nước sắc nét đúng vật tư đã duyệt.
+                            </p>
+                        </div>
+
+                        <div class="mt-5 flex items-center gap-2 border-t border-[#F1F5F9] pt-3.5 text-xs font-semibold text-[#1E3A5F]">
+                            <svg class="h-3.5 w-3.5 shrink-0 text-[#7D5E26]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                            <span>Đầu ra: Hoàn thiện chuẩn thiết kế 3D &amp; tiến độ</span>
+                        </div>
+                    </li>
+
+                    {# STEP 06: Vệ sinh, Bàn giao, Hoàn công & Bảo hành #}
+                    <li class="group flex flex-col justify-between rounded-[2px] border border-[#E3E8EF] bg-white p-5 sm:p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#C9A96E] hover:shadow-[0_14px_34px_rgba(14,23,36,0.07)]">
+                        <div>
+                            <div class="flex items-center justify-between gap-4">
+                                <div class="flex h-13 w-13 shrink-0 items-center justify-center rounded-[2px] bg-[#0B1829] text-[#EADBC0] shadow-sm transition-colors duration-200 group-hover:bg-[#1E3A5F]">
+                                    <svg class="h-7 w-7" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                                        <path d="M16 5.5 24.5 9v6.8c0 5.1-3.5 9.4-8.5 10.7-5-1.3-8.5-5.6-8.5-10.7V9L16 5.5Z" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round" />
+                                        <path d="M12.2 16.2 14.9 19l5.2-5.5" stroke="#C9A96E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="md-anim-check" />
+                                    </svg>
+                                </div>
+                                <span class="font-display text-4xl font-medium leading-none tabular-nums text-[#76879B] transition-colors duration-200 group-hover:text-[#7D5E26]">06</span>
+                            </div>
+
+                            <h3 class="mt-5 font-display text-[20px] font-medium leading-snug text-[#0E1724]">
+                                Bàn Giao, Hoàn Công &amp; Bảo Hành
+                            </h3>
+                            <p class="mt-2.5 text-[13.5px] leading-[1.7] text-[#526071]">
+                                Vệ sinh công nghiệp, chủ nhà nghiệm thu tổng thể kỹ thuật – vận hành, bàn giao chìa khóa, hỗ trợ hoàn công và kích hoạt bảo hành theo hợp đồng.
+                            </p>
+                        </div>
+
+                        <div class="mt-5 flex items-center gap-2 border-t border-[#F1F5F9] pt-3.5 text-xs font-semibold text-[#1E3A5F]">
+                            <svg class="h-3.5 w-3.5 shrink-0 text-[#7D5E26]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                            <span>Đầu ra: Biên bản bàn giao, hoàn công &amp; bảo hành</span>
+                        </div>
+                    </li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</section>

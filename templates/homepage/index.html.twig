@@ -1,16 +1,17 @@
-{% extends 'layout.html.twig' %}
+{% extends 'layout_home.html.twig' %}
 
-{# Preload LCP image - Homepage Banner #}
+{% set heroRawImg = asset('/assets/images/xay-nha-tron-goi-nha-pho-3-tang.jpg') %}
+{% set heroWebpImg = convert_images.webpConvert2(heroRawImg, '') %}
+{% set heroDisplaySrc = heroWebpImg ? asset(heroWebpImg) : heroRawImg %}
+
 {% block lcpPreload %}
-    {% set bannerDesktop = asset('/assets/images/banner/minhduy-banner-2.jpg') | imagine_filter('banner_1360_550') %}
-    {% set bannerMobile = asset('/assets/images/banner/minhduy-banner-2.jpg') | imagine_filter('banner_768_400') %}
-    <link rel="preload" as="image" href="{{ bannerDesktop }}" media="(min-width: 800px)" fetchpriority="high">
-    <link rel="preload" as="image" href="{{ bannerMobile }}" media="(max-width: 799px)" fetchpriority="high">
-    {# Preload Local Roboto Condensed Bold for LCP text #}
-    <link rel="preload" href="{{ asset('build/fonts/RobotoCondensed-Bold.ttf') }}" as="font" type="font/ttf" crossorigin>
+    <link rel="preload" as="image" href="{{ heroDisplaySrc }}" fetchpriority="high">
 {% endblock %}
 
 {% block structuredOpenGraph %}
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="{{ block('title') }}">
+    <meta property="og:description" content="{{ block('description') }}">
     <meta property="og:image" content="{{ absolute_url(convert_images.webpConvert2(asset('/assets/images/xaydungminhduy-2.jpg'), '')) }}" />
     <meta property="og:image:alt" content="{{ get_setting('siteName') }}" />
     <meta property="og:image:width" content="800" />
@@ -18,216 +19,763 @@
 {% endblock %}
 
 {% block body %}
-    <main class="wrapper-container">
-        {{ include('news/components/listPrices.html.twig') }}
+    {# Separate CMS dynamic blocks cleanly: Featured Projects (10,11,12) vs Compact Editorial Insights #}
+    {% set projectBlocks = [] %}
+    {% set journalBlocks = [] %}
+    {% for blk in blocksOnHomepage %}
+        {% if blk.category.getId() in [10, 11, 12] %}
+            {% set projectBlocks = projectBlocks|merge([blk]) %}
+        {% else %}
+            {% set journalBlocks = journalBlocks|merge([blk]) %}
+        {% endif %}
+    {% endfor %}
 
-        <section class="why-choose-us-section">
-            <div class="container">
-                <div class="section-header">
-                    <h1 class="section-title">Xây Dựng Minh Duy</h1>
-                    <p class="section-subtitle">Công ty Xây Dựng Minh Duy xin kính chào Quý khách hàng. Cảm ơn Quý khách hàng đã quan tâm tới dịch vụ xây dựng của công ty chúng tôi.</p>
-                </div>
-                
-                <div class="commitment-header">
-                    <h2 class="commitment-title">Cam Kết Của Chúng Tôi</h2>
-                    <div class="title-decoration">
-                        <span class="line"></span>
-                        <i class="fas fa-home"></i>
-                        <span class="line"></span>
-                    </div>
-                </div>
+    {# ================================================================
+       1. QUIET LUXURY ARCHITECTURAL EDITORIAL HERO
+       ================================================================ #}
+    <section class="relative flex min-h-[88vh] lg:min-h-[92vh] items-center overflow-hidden bg-[#071120] pt-28 pb-12 lg:pt-32 lg:pb-12">
+        {# Subtle Ambient Architectural Blueprint Grid & Studio Depth #}
+        <div class="pointer-events-none absolute inset-0" aria-hidden="true">
+            <div class="absolute inset-0 bg-gradient-to-br from-[#071120] via-[#0B1829] to-[#152D4B]"></div>
+            <div
+                class="absolute inset-0 opacity-[0.04]"
+                style="background-image: linear-gradient(to right, #FFFFFF 1px, transparent 1px), linear-gradient(to bottom, #FFFFFF 1px, transparent 1px); background-size: 64px 64px;"
+            ></div>
+            <div class="absolute right-[6%] top-[10%] h-[520px] w-[520px] rounded-full" style="background: radial-gradient(circle, rgba(201,169,110,0.12) 0%, rgba(201,169,110,0) 70%);"></div>
+        </div>
 
-                <div class="row commitment-grid">
-                    <div class="col-lg-4 col-md-6">
-                        <div class="commitment-card">
-                            <div class="card-icon">
-                                <i class="fas fa-handshake"></i>
-                            </div>
-                            <div class="card-content">
-                                <h3>Không Bán Thầu</h3>
-                                <p>Chúng tôi cam kết không bán thầu, công ty tự thiết kế và thi công trực tiếp mọi công trình.</p>
-                            </div>
-                        </div>
+        <div class="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10">
+            <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+                {# Left Editorial Statement (7 cols) #}
+                <div class="lg:col-span-7">
+                    <div class="mb-6 inline-flex items-center gap-3.5">
+                        <span class="h-px w-9 bg-[#C9A96E]" aria-hidden="true"></span>
+                        <span class="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#C9A96E]">
+                            Thiết Kế &amp; Thi Công Trực Tiếp · TP.HCM
+                        </span>
                     </div>
-                    <div class="col-lg-4 col-md-6">
-                        <div class="commitment-card">
-                            <div class="card-icon">
-                                <i class="fas fa-shield-alt"></i>
-                            </div>
-                            <div class="card-content">
-                                <h3>Không Dùng Hàng Giả</h3>
-                                <p>Chúng tôi cam kết không dùng hàng giả, hàng kém chất lượng trong quá trình thi công.</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-lg-4 col-md-6">
-                        <div class="commitment-card">
-                            <div class="card-icon">
-                                <i class="fas fa-calendar-check"></i>
-                            </div>
-                            <div class="card-content">
-                                <h3>Thi Công Đúng Tiến Độ</h3>
-                                <p>Chúng tôi cam kết thi công đúng tiến độ đề ra, đảm bảo chất lượng công trình.</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-lg-4 col-md-6">
-                        <div class="commitment-card">
-                            <div class="card-icon">
-                                <i class="fas fa-file-invoice-dollar"></i>
-                            </div>
-                            <div class="card-content">
-                                <h3>Báo Giá Miễn Phí</h3>
-                                <p>Báo giá xây dựng nhà phố, biệt thự, sửa chữa nhà miễn phí, nhanh chóng, tận nơi 24/7.</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-lg-4 col-md-6">
-                        <div class="commitment-card">
-                            <div class="card-icon">
-                                <i class="fas fa-tags"></i>
-                            </div>
-                            <div class="card-content">
-                                <h3>Giá Cả Cạnh Tranh</h3>
-                                <p>Bảng báo giá xây dựng, sửa chữa nhà hợp lý, rõ ràng từng hạng mục, cạnh tranh.</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-lg-4 col-md-6">
-                        <div class="commitment-card">
-                            <div class="card-icon">
-                                <i class="fas fa-users-cog"></i>
-                            </div>
-                            <div class="card-content">
-                                <h3>Đội Ngũ Chuyên Nghiệp</h3>
-                                <p>Đội ngũ kiến trúc sư, kỹ sư, tổ thợ chuyên nghiệp với nhiều năm kinh nghiệm.</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-lg-4 col-md-6">
-                        <div class="commitment-card">
-                            <div class="card-icon">
-                                <i class="fas fa-award"></i>
-                            </div>
-                            <div class="card-content">
-                                <h3>Cam Kết Bảo Hành</h3>
-                                <p>Chúng tôi luôn cam kết bảo hành công trình thi công lâu dài, đồng hành cùng khách hàng.</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-lg-4 col-md-6">
-                        <div class="commitment-card">
-                            <div class="card-icon">
-                                <i class="fas fa-lightbulb"></i>
-                            </div>
-                            <div class="card-content">
-                                <h3>Sáng Tạo Thiết Kế</h3>
-                                <p>Những kỹ sư thiết kế kiến trúc và nội thất có kinh nghiệm sẽ đưa đến ý tưởng sáng tạo.</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-lg-4 col-md-6">
-                        <div class="commitment-card">
-                            <div class="card-icon">
-                                <i class="fas fa-check-double"></i>
-                            </div>
-                            <div class="card-content">
-                                <h3>Không Phát Sinh Phí</h3>
-                                <p>Chúng tôi cam kết không phát sinh phí trong suốt quá trình xây dựng công trình.</p>
-                            </div>
-                        </div>
+
+                    <h1 class="md-hero-title font-display text-4xl sm:text-5xl lg:text-[46px] xl:text-[52px] font-medium leading-[1.14] tracking-[-0.015em] text-white">
+                        Thiết Kế &amp; Thi Công<br class="hidden lg:inline"> <em class="font-normal italic text-[#EADBC0]">Nhà Phố, Biệt Thự</em> <span class="whitespace-nowrap">Hiện Đại</span>
+                    </h1>
+
+                    <p class="mt-6 max-w-xl text-[15.5px] sm:text-[16.5px] leading-[1.78] text-[#C5D3E3]">
+                        Xây Dựng Minh Duy trực tiếp thiết kế kiến trúc và thi công trọn gói — <strong class="font-semibold text-white">không bán thầu</strong>, dưới sự giám sát trực tiếp của Founder Lê Xuân Minh tại TP.HCM và các tỉnh phía Nam.
+                    </p>
+
+                    <div class="md-hero-actions mt-9 flex flex-col gap-3.5 sm:flex-row sm:items-center">
+                        <a href="{{ path('contact') }}" class="md-btn-light inline-flex h-13 items-center justify-center gap-3 rounded-[2px] bg-white px-8 text-[14.5px] font-semibold tracking-[0.015em] text-[#0B1829] shadow-[0_14px_34px_rgba(0,0,0,0.28)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#F5EFE4]">
+                            <span>Đặt lịch khảo sát miễn phí</span>
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+                        </a>
+                        <a href="{{ path('caculator_cost_construction') }}" class="inline-flex h-13 items-center justify-center gap-2.5 rounded-[2px] border border-white/25 bg-white/[0.03] px-7 text-[14.5px] font-medium tracking-[0.015em] text-white transition-all duration-200 hover:border-[#C9A96E] hover:bg-white/[0.07] hover:text-[#EADBC0]">
+                            <span>Dự toán chi phí xây dựng</span>
+                        </a>
                     </div>
                 </div>
 
-                <div class="row stats-row">
-                    <div class="col-md-3 col-6">
-                        <div class="stat-item">
-                            <div class="stat-number">10<span>+</span></div>
-                            <div class="stat-label">Năm kinh nghiệm</div>
+                {# Right Architectural Portrait Gallery Frame (5 cols — fits 3:4 real house photo natively!) #}
+                <div class="lg:col-span-5">
+                    <figure class="relative mx-auto w-full max-w-[400px] lg:ml-auto lg:mr-0">
+                        {# Offset champagne hairline architectural frame #}
+                        <div class="pointer-events-none absolute -bottom-3 -right-3 hidden h-full w-full rounded-[2px] border border-[#C9A96E]/35 sm:block" aria-hidden="true"></div>
+
+                        <div class="relative overflow-hidden rounded-[2px] border border-white/15 bg-[#0E1E33] shadow-[0_28px_70px_rgba(0,0,0,0.55)]">
+                            <div class="aspect-[10/11] max-h-[460px] w-full overflow-hidden">
+                                <img
+                                    src="{{ heroDisplaySrc }}"
+                                    alt="Công trình nhà phố 3 tầng hiện đại hoàn thiện bởi Xây Dựng Minh Duy"
+                                    class="md-hero-bg-img h-full w-full object-cover object-top"
+                                    width="800"
+                                    height="880"
+                                    fetchpriority="high"
+                                    decoding="async"
+                                >
+                            </div>
+                            <div class="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#071120]/95 via-[#071120]/55 to-transparent" aria-hidden="true"></div>
+                            <figcaption class="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 px-5 py-4">
+                                <div>
+                                    <span class="block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#C9A96E]">Công trình thực tế</span>
+                                    <span class="mt-0.5 block text-[13.5px] font-medium text-white">Nhà Phố 3 Tầng Hiện Đại</span>
+                                </div>
+                                <span class="text-[11px] font-medium text-[#C5D3E3]">Minh Duy</span>
+                            </figcaption>
+                        </div>
+                    </figure>
+                </div>
+            </div>
+
+            {# Architectural Spec Strip (4 Structured Editorial Credentials) #}
+            <div class="mt-10 grid grid-cols-1 gap-5 border-t border-white/12 pt-6 sm:grid-cols-2 lg:mt-12 lg:grid-cols-4 lg:gap-6">
+                <div>
+                    <span class="block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#C9A96E]">Phương thức</span>
+                    <span class="mt-1 block text-[13.5px] font-medium text-white">Trực tiếp thi công · Không bán thầu</span>
+                </div>
+                <div>
+                    <span class="block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#C9A96E]">Giám sát</span>
+                    <span class="mt-1 block text-[13.5px] font-medium text-white">Founder &amp; CEO Lê Xuân Minh</span>
+                </div>
+                <div>
+                    <span class="block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#C9A96E]">Khu vực</span>
+                    <span class="mt-1 block text-[13.5px] font-medium text-white">TP.HCM &amp; các tỉnh phía Nam</span>
+                </div>
+                <div class="lg:text-right">
+                    <span class="block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#C9A96E]">Liên hệ trực tiếp</span>
+                    <div class="mt-1 flex items-center gap-3.5 text-[13.5px] lg:justify-end">
+                        <a href="tel:{{ get_setting('hotLine2') }}" class="font-semibold tabular-nums text-white transition-colors hover:text-[#EADBC0]">{{ get_setting('hotLine1') }}</a>
+                        <span class="text-white/25" aria-hidden="true">|</span>
+                        <a href="https://zalo.me/{{ get_setting('hotLine1')|replace({'.': ''}) }}" target="_blank" rel="nofollow noreferrer" class="font-medium text-[#D2DFEE] transition-colors hover:text-[#EADBC0]">Zalo kỹ sư 24/7</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {# ================================================================
+       2. QUIET LUXURY ARCHITECTURAL CAPABILITIES SHOWCASE
+       ================================================================ #}
+    <section id="dich-vu" class="bg-white py-12 lg:py-16">
+        <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+            {# Editorial Section Header #}
+            <div class="flex flex-col justify-between gap-5 border-b border-[#E3E8EF] pb-6 lg:flex-row lg:items-end" data-reveal>
+                <div class="max-w-2xl">
+                    <div class="mb-3 inline-flex items-center gap-3">
+                        <span class="h-px w-8 bg-[#C9A96E]" aria-hidden="true"></span>
+                        <span class="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#7D5E26]">
+                            Lĩnh Vực Chuyên Sâu · 01 — 04
+                        </span>
+                    </div>
+                    <h2 class="font-display text-3xl sm:text-4xl lg:text-[40px] font-medium leading-[1.14] tracking-[-0.015em] text-[#0E1724]">
+                        Giải Pháp Kiến Trúc &amp; <em class="font-normal italic text-[#1E3A5F]">Xây Dựng Trọn Gói</em>
+                    </h2>
+                    <p class="mt-2.5 max-w-xl text-[15px] leading-[1.7] text-[#526071]">
+                        Chuyên sâu cho phân khúc nhà phố hiện đại, biệt thự và cải tạo cao cấp — đồng bộ từ hồ sơ thiết kế kỹ thuật đến hoàn thiện bàn giao.
+                    </p>
+                </div>
+
+                <a
+                    href="{{ path('caculator_cost_construction') }}"
+                    class="group inline-flex h-11 shrink-0 items-center gap-2.5 self-start rounded-[2px] border border-[#1E3A5F]/25 px-5 text-[13.5px] font-semibold text-[#1E3A5F] transition-all duration-200 hover:border-[#1E3A5F] hover:bg-[#1E3A5F] hover:text-white lg:self-end"
+                >
+                    <span>Mở công cụ dự toán chi phí</span>
+                    <svg class="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+                </a>
+            </div>
+
+            <div class="mt-8 grid grid-cols-1 gap-8 lg:mt-10 lg:grid-cols-12 lg:items-center lg:gap-12">
+                {# Left: Hairline Editorial Service Index (Zero Boxed Clutter, Valid HTML5 Disclosure) #}
+                <div aria-label="Lĩnh vực dịch vụ" class="divide-y divide-[#E3E8EF] border-y border-[#E3E8EF] lg:col-span-5" data-reveal>
+                    {# Item 0: Xây nhà trọn gói #}
+                    <div data-service-item="0" class="bg-[#F7F9FB] transition-colors duration-200">
+                        <button
+                            type="button"
+                            aria-expanded="true"
+                            aria-controls="service-panel-0"
+                            data-service-tab="0"
+                            class="group flex w-full items-center justify-between gap-4 px-5 py-4.5 text-left cursor-pointer"
+                        >
+                            <div class="flex items-baseline gap-4">
+                                <span data-service-num class="text-xs font-semibold tabular-nums tracking-[0.14em] text-[#7D5E26] transition-colors">01</span>
+                                <h3 class="font-display text-[21px] font-medium leading-snug text-[#0E1724] transition-colors group-hover:text-[#1E3A5F]">Xây nhà trọn gói</h3>
+                            </div>
+                            <svg data-service-arrow class="h-4 w-4 shrink-0 text-[#1E3A5F] transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+                        </button>
+                        <div data-service-detail class="px-5 pb-5 pl-[52px]">
+                            <p class="text-[14px] leading-[1.7] text-[#526071]">
+                                Giải pháp chìa khóa trao tay từ thiết kế kiến trúc, xin phép xây dựng, thi công kết cấu đến hoàn thiện nội – ngoại thất đồng bộ.
+                            </p>
+                            <p class="mt-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5A6B7F]">
+                                Thiết kế · Xin phép · Thi công · Bàn giao
+                            </p>
+                            <a href="{{ path('list_category', {'level1': 'xay-dung', 'level2': 'xay-nha-tron-goi'}) }}" class="group mt-3.5 inline-flex items-center gap-2 border-b border-[#C9A96E] pb-0.5 text-[13.5px] font-semibold text-[#1E3A5F] transition-colors hover:border-[#1E3A5F]">
+                                <span>Xem phạm vi &amp; bảng giá trọn gói</span>
+                                <svg class="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+                            </a>
                         </div>
                     </div>
-                    <div class="col-md-3 col-6">
-                        <div class="stat-item">
-                            <div class="stat-number">500<span>+</span></div>
-                            <div class="stat-label">Công trình</div>
+
+                    {# Item 1: Xây nhà phần thô #}
+                    <div data-service-item="1" class="bg-white transition-colors duration-200 hover:bg-[#F7F9FB]/60">
+                        <button
+                            type="button"
+                            aria-expanded="false"
+                            aria-controls="service-panel-1"
+                            data-service-tab="1"
+                            class="group flex w-full items-center justify-between gap-4 px-5 py-4.5 text-left cursor-pointer"
+                        >
+                            <div class="flex items-baseline gap-4">
+                                <span data-service-num class="text-xs font-semibold tabular-nums tracking-[0.14em] text-[#5A6B7F] transition-colors">02</span>
+                                <h3 class="font-display text-[21px] font-medium leading-snug text-[#0E1724] transition-colors group-hover:text-[#1E3A5F]">Xây nhà phần thô</h3>
+                            </div>
+                            <svg data-service-arrow class="h-4 w-4 shrink-0 text-[#94A3B8] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#1E3A5F]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+                        </button>
+                        <div data-service-detail class="hidden px-5 pb-5 pl-[52px]">
+                            <p class="text-[14px] leading-[1.7] text-[#526071]">
+                                Cung cấp trọn bộ vật tư và nhân công thi công phần thô chuẩn kết cấu, đồng thời cung cấp nhân công hoàn thiện — chủ nhà chủ động lựa chọn và cung cấp vật tư hoàn thiện.
+                            </p>
+                            <p class="mt-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5A6B7F]">
+                                Vật tư &amp; nhân công phần thô · Nhân công hoàn thiện
+                            </p>
+                            <a href="{{ path('list_category', {'level1': 'xay-dung', 'level2': 'xay-nha-phan-tho'}) }}" class="group mt-3.5 inline-flex items-center gap-2 border-b border-[#C9A96E] pb-0.5 text-[13.5px] font-semibold text-[#1E3A5F] transition-colors hover:border-[#1E3A5F]">
+                                <span>Xem chi tiết xây nhà phần thô</span>
+                                <svg class="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+                            </a>
                         </div>
                     </div>
-                    <div class="col-md-3 col-6">
-                        <div class="stat-item">
-                            <div class="stat-number">100<span>%</span></div>
-                            <div class="stat-label">Khách hài lòng</div>
+
+                    {# Item 2: Sửa chữa & Cải tạo cao cấp #}
+                    <div data-service-item="2" class="bg-white transition-colors duration-200 hover:bg-[#F7F9FB]/60">
+                        <button
+                            type="button"
+                            aria-expanded="false"
+                            aria-controls="service-panel-2"
+                            data-service-tab="2"
+                            class="group flex w-full items-center justify-between gap-4 px-5 py-4.5 text-left cursor-pointer"
+                        >
+                            <div class="flex items-baseline gap-4">
+                                <span data-service-num class="text-xs font-semibold tabular-nums tracking-[0.14em] text-[#5A6B7F] transition-colors">03</span>
+                                <h3 class="font-display text-[21px] font-medium leading-snug text-[#0E1724] transition-colors group-hover:text-[#1E3A5F]">Sửa chữa &amp; Cải tạo cao cấp</h3>
+                            </div>
+                            <svg data-service-arrow class="h-4 w-4 shrink-0 text-[#94A3B8] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#1E3A5F]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+                        </button>
+                        <div data-service-detail class="hidden px-5 pb-5 pl-[52px]">
+                            <p class="text-[14px] leading-[1.7] text-[#526071]">
+                                Cải tạo mặt tiền, gia cố nâng tầng, tái cấu trúc không gian sống cho nhà phố, biệt thự và căn hộ hiện hữu với tiến độ chuẩn xác.
+                            </p>
+                            <p class="mt-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5A6B7F]">
+                                Nâng tầng · Làm mới mặt tiền · Tối ưu công năng
+                            </p>
+                            <a href="{{ path('list_category', {'level1': 'sua-chua-nha', 'level2': 'sua-nha-tron-goi'}) }}" class="group mt-3.5 inline-flex items-center gap-2 border-b border-[#C9A96E] pb-0.5 text-[13.5px] font-semibold text-[#1E3A5F] transition-colors hover:border-[#1E3A5F]">
+                                <span>Xem chi tiết cải tạo &amp; sửa nhà</span>
+                                <svg class="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+                            </a>
                         </div>
                     </div>
-                    <div class="col-md-3 col-6">
-                        <div class="stat-item">
-                            <div class="stat-number">5<span>★</span></div>
-                            <div class="stat-label">Đánh giá</div>
+
+                    {# Item 3: Thiết kế kiến trúc & Nội thất #}
+                    <div data-service-item="3" class="bg-white transition-colors duration-200 hover:bg-[#F7F9FB]/60">
+                        <button
+                            type="button"
+                            aria-expanded="false"
+                            aria-controls="service-panel-3"
+                            data-service-tab="3"
+                            class="group flex w-full items-center justify-between gap-4 px-5 py-4.5 text-left cursor-pointer"
+                        >
+                            <div class="flex items-baseline gap-4">
+                                <span data-service-num class="text-xs font-semibold tabular-nums tracking-[0.14em] text-[#5A6B7F] transition-colors">04</span>
+                                <h3 class="font-display text-[21px] font-medium leading-snug text-[#0E1724] transition-colors group-hover:text-[#1E3A5F]">Thiết kế kiến trúc &amp; Nội thất</h3>
+                            </div>
+                            <svg data-service-arrow class="h-4 w-4 shrink-0 text-[#94A3B8] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#1E3A5F]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+                        </button>
+                        <div data-service-detail class="hidden px-5 pb-5 pl-[52px]">
+                            <p class="text-[14px] leading-[1.7] text-[#526071]">
+                                Hồ sơ kiến trúc, kết cấu, MEP và phối cảnh 3D tối ưu thông gió tự nhiên, ánh sáng và cá tính thẩm mỹ của từng gia chủ.
+                            </p>
+                            <p class="mt-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5A6B7F]">
+                                Phối cảnh 3D · Kết cấu · Bản vẽ MEP chi tiết
+                            </p>
+                            <a href="{{ path('news_category', {'level1': 'thiet-ke'}) }}" class="group mt-3.5 inline-flex items-center gap-2 border-b border-[#C9A96E] pb-0.5 text-[13.5px] font-semibold text-[#1E3A5F] transition-colors hover:border-[#1E3A5F]">
+                                <span>Xem hồ sơ thiết kế kiến trúc</span>
+                                <svg class="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                {# Right: Framed Architectural Gallery Showcase Plate (All WebP via native convert_images helper) #}
+                {% set svcRaw0 = asset('/assets/images/dich-vu-xay-nha-tron-goi.jpg') %}
+                {% set svcWebp0 = convert_images.webpConvert2(svcRaw0, '') %}
+                {% set svcSrc0 = svcWebp0 ? asset(svcWebp0) : svcRaw0 %}
+
+                {% set svcRaw1 = asset('/uploads/media/2026/05/hinh-thi-cong-san-lau-1-xay-nha-2-tang-long-thanh-dong-nai-2-4ff415e81b.jpg') %}
+                {% set svcWebp1 = convert_images.webpConvert2(svcRaw1, '') %}
+                {% set svcSrc1 = svcWebp1 ? asset(svcWebp1) : svcRaw1 %}
+
+                {% set svcRaw2 = asset('/uploads/media/2026/05/xay-nha-quan-11-hinh-thiet-ke-3d-1-8d5f4e9bb3.png') %}
+                {% set svcWebp2 = convert_images.webpConvert2(svcRaw2, '') %}
+                {% set svcSrc2 = svcWebp2 ? asset(svcWebp2) : svcRaw2 %}
+
+                {% set svcRaw3 = asset('/uploads/media/2026/05/1-e8f864e3a3.png') %}
+                {% set svcWebp3 = convert_images.webpConvert2(svcRaw3, '') %}
+                {% set svcSrc3 = svcWebp3 ? asset(svcWebp3) : svcRaw3 %}
+
+                <div class="relative lg:col-span-7" data-reveal data-reveal-delay="120">
+                    {# Matching champagne offset hairline frame #}
+                    <div class="pointer-events-none absolute -bottom-3 -right-3 hidden h-full w-full rounded-[2px] border border-[#C9A96E]/45 sm:block" aria-hidden="true"></div>
+
+                    <div class="relative aspect-[16/11] w-full overflow-hidden rounded-[2px] border border-[#E3E8EF] bg-[#0B1829] shadow-[0_24px_60px_rgba(14,23,36,0.12)]">
+                        <figure id="service-panel-0" data-service-image="0" class="absolute inset-0 z-10 opacity-100 scale-100 transition-all duration-500 ease-out">
+                            <img src="{{ svcSrc0 }}" alt="Đội ngũ kỹ sư Xây Dựng Minh Duy trực tiếp thi công xây nhà trọn gói" width="888" height="610" loading="lazy" decoding="async" class="h-full w-full object-cover object-[center_52%]">
+                            <span class="absolute right-4 top-4 rounded-[2px] border border-white/15 bg-[#071120]/70 px-3 py-1 text-[11px] font-semibold tabular-nums tracking-[0.18em] text-[#EADBC0] backdrop-blur-xs">01 / 04</span>
+                            <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#071120]/95 via-[#071120]/55 to-transparent px-6 pb-6 pt-16 text-white">
+                                <span class="block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#C9A96E]">Hạng mục 01 · Chìa khóa trao tay</span>
+                                <span class="mt-1 block text-[15px] font-medium text-white">Xây nhà trọn gói · Bàn giao hoàn thiện đồng bộ kiến trúc và kết cấu</span>
+                            </figcaption>
+                        </figure>
+
+                        <figure id="service-panel-1" data-service-image="1" class="pointer-events-none absolute inset-0 z-0 opacity-0 scale-[1.03] transition-all duration-500 ease-out">
+                            <img src="{{ svcSrc1 }}" alt="Thi công xây nhà phần thô và nhân công hoàn thiện" width="888" height="610" loading="lazy" decoding="async" class="h-full w-full object-cover object-[center_22%]">
+                            <span class="absolute right-4 top-4 rounded-[2px] border border-white/15 bg-[#071120]/70 px-3 py-1 text-[11px] font-semibold tabular-nums tracking-[0.18em] text-[#EADBC0] backdrop-blur-xs">02 / 04</span>
+                            <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#071120]/95 via-[#071120]/55 to-transparent px-6 pb-6 pt-16 text-white">
+                                <span class="block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#C9A96E]">Hạng mục 02 · Phần thô &amp; Nhân công hoàn thiện</span>
+                                <span class="mt-1 block text-[15px] font-medium text-white">Xây nhà phần thô · Vật tư &amp; nhân công phần thô, nhân công hoàn thiện chuẩn kỹ thuật</span>
+                            </figcaption>
+                        </figure>
+
+                        <figure id="service-panel-2" data-service-image="2" class="pointer-events-none absolute inset-0 z-0 opacity-0 scale-[1.03] transition-all duration-500 ease-out">
+                            <img src="{{ svcSrc2 }}" alt="Cải tạo mặt tiền và nâng tầng nhà phố hiện đại" width="888" height="610" loading="lazy" decoding="async" class="h-full w-full object-cover object-[center_35%]">
+                            <span class="absolute right-4 top-4 rounded-[2px] border border-white/15 bg-[#071120]/70 px-3 py-1 text-[11px] font-semibold tabular-nums tracking-[0.18em] text-[#EADBC0] backdrop-blur-xs">03 / 04</span>
+                            <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#071120]/95 via-[#071120]/55 to-transparent px-6 pb-6 pt-16 text-white">
+                                <span class="block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#C9A96E]">Hạng mục 03 · Tái cấu trúc không gian</span>
+                                <span class="mt-1 block text-[15px] font-medium text-white">Sửa chữa &amp; Cải tạo · Làm mới mặt tiền và tối ưu công năng nhà phố</span>
+                            </figcaption>
+                        </figure>
+
+                        <figure id="service-panel-3" data-service-image="3" class="pointer-events-none absolute inset-0 z-0 opacity-0 scale-[1.03] transition-all duration-500 ease-out">
+                            <img src="{{ svcSrc3 }}" alt="Thiết kế không gian nội thất hiện đại" width="888" height="610" loading="lazy" decoding="async" class="h-full w-full object-cover object-center">
+                            <span class="absolute right-4 top-4 rounded-[2px] border border-white/15 bg-[#071120]/70 px-3 py-1 text-[11px] font-semibold tabular-nums tracking-[0.18em] text-[#EADBC0] backdrop-blur-xs">04 / 04</span>
+                            <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#071120]/95 via-[#071120]/55 to-transparent px-6 pb-6 pt-16 text-white">
+                                <span class="block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#C9A96E]">Hạng mục 04 · Hồ sơ kiến trúc</span>
+                                <span class="mt-1 block text-[15px] font-medium text-white">Thiết kế kiến trúc &amp; Nội thất · Tối ưu ánh sáng tự nhiên và vật liệu tinh tế</span>
+                            </figcaption>
+                        </figure>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {# ================================================================
+       3. QUIET LUXURY DIRECT-EXECUTION MANIFESTO (#071120 -> #1E3A5F)
+       ================================================================ #}
+    <section id="cam-ket" class="relative overflow-hidden bg-gradient-to-br from-[#071120] via-[#10243E] to-[#1A365A] py-14 lg:py-20 text-white">
+        {# Subtle Architectural Blueprint Grid & Studio Champagne Glow #}
+        <div
+            class="pointer-events-none absolute inset-0 opacity-[0.045]"
+            style="background-image: linear-gradient(to right, #FFFFFF 1px, transparent 1px), linear-gradient(to bottom, #FFFFFF 1px, transparent 1px); background-size: 64px 64px;"
+            aria-hidden="true"
+        ></div>
+        <div class="pointer-events-none absolute -right-24 top-1/5 h-[520px] w-[520px] rounded-full" style="background: radial-gradient(circle, rgba(201,169,110,0.11) 0%, rgba(201,169,110,0) 70%);" aria-hidden="true"></div>
+
+        <div class="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+            {# Top Editorial Split Header: Manifesto Title + Founder Statement #}
+            <div class="grid grid-cols-1 gap-6 border-b border-white/12 pb-8 lg:grid-cols-12 lg:items-end lg:gap-10" data-reveal>
+                <div class="lg:col-span-7">
+                    <div class="mb-3.5 inline-flex items-center gap-3">
+                        <span class="h-px w-8 bg-[#C9A96E]" aria-hidden="true"></span>
+                        <span class="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#C9A96E]">
+                            Nguyên Tắc Thi Công · Xây Dựng Minh Duy
+                        </span>
+                    </div>
+                    <h2 class="font-display text-3xl sm:text-4xl lg:text-[44px] font-medium leading-[1.12] tracking-[-0.015em] text-white">
+                        Trực Tiếp Thiết Kế &amp; Thi Công — <em class="font-normal italic text-[#EADBC0]">Không Bán Thầu</em>
+                    </h2>
+                </div>
+
+                <div class="lg:col-span-5">
+                    <blockquote class="border-l border-[#C9A96E] pl-5">
+                        <p class="text-[14.5px] italic leading-[1.72] text-[#D2DFEE]">
+                            “Chất lượng một công trình cao cấp được quyết định ngay tại công trường. Chúng tôi trực tiếp tổ chức thi công bằng đội ngũ cơ hữu và chịu trách nhiệm xuyên suốt đến ngày bàn giao.”
+                        </p>
+                        <footer class="mt-2.5 flex items-center gap-2 text-xs">
+                            <span class="font-semibold text-white">Lê Xuân Minh</span>
+                            <span class="text-white/30" aria-hidden="true">·</span>
+                            <span class="uppercase tracking-[0.12em] text-[#C9A96E]">Founder &amp; CEO</span>
+                        </footer>
+                    </blockquote>
+                </div>
+            </div>
+
+            {# Main Studio Grid: Framed Site-Supervision Plate (5 cols) + 2x2 Architectural Pillar Matrix (7 cols) #}
+            <div class="mt-9 grid grid-cols-1 gap-8 lg:mt-10 lg:grid-cols-12 lg:items-stretch lg:gap-10">
+                {# Left: Framed Site-Supervision Plate + Direct Actions #}
+                <div class="flex flex-col justify-between lg:col-span-5" data-reveal>
+                    <figure class="relative">
+                        <div class="pointer-events-none absolute -bottom-3 -left-3 hidden h-full w-full rounded-[2px] border border-[#C9A96E]/35 sm:block" aria-hidden="true"></div>
+                        <div class="relative overflow-hidden rounded-[2px] border border-white/15 bg-[#0B1829] shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
+                            <img
+                                src="{{ svcSrc1 }}"
+                                alt="Kỹ sư Xây Dựng Minh Duy trực tiếp giám sát kết cấu sàn bê tông cốt thép"
+                                width="800"
+                                height="720"
+                                loading="lazy"
+                                decoding="async"
+                                class="aspect-[4/3.6] w-full object-cover object-[center_20%] transition-transform duration-700 hover:scale-[1.03]"
+                            >
+                            <div class="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#071120]/95 via-[#071120]/55 to-transparent" aria-hidden="true"></div>
+                            <figcaption class="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 px-5 py-4">
+                                <div>
+                                    <span class="block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#C9A96E]">Giám sát hiện trường</span>
+                                    <span class="mt-0.5 block text-[13px] font-medium text-white">Nghiệm thu thép sàn trực tiếp trước mỗi đợt đổ bê tông</span>
+                                </div>
+                            </figcaption>
+                        </div>
+                    </figure>
+
+                    <div class="mt-7 flex flex-wrap items-center gap-5">
+                        <a href="{{ path('news_show', {'slug': 'gioi-thieu' }) }}" class="inline-flex h-12 items-center gap-2.5 rounded-[2px] bg-white px-6 text-[13.5px] font-semibold tracking-[0.015em] text-[#0B1829] shadow-[0_12px_28px_rgba(0,0,0,0.24)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#F5EFE4]">
+                            <span>Hồ sơ năng lực Minh Duy</span>
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+                        </a>
+                        <a href="{{ path('news_show', {'slug': 'chinh-sach-bao-hanh' }) }}" class="border-b border-[#C9A96E]/70 pb-0.5 text-[13.5px] font-medium text-[#EADBC0] transition-colors hover:border-white hover:text-white">
+                            Xem chính sách bảo hành
+                        </a>
+                    </div>
+                </div>
+
+                {# Right: 2x2 Architectural Commitment Pillar Matrix #}
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-7" data-reveal data-reveal-delay="100">
+                    {# Pillar 01 #}
+                    <div class="group flex flex-col justify-between rounded-[2px] border border-white/12 bg-white/[0.035] p-5 sm:p-6 backdrop-blur-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#C9A96E]/60 hover:bg-white/[0.06]">
+                        <div>
+                            <div class="flex items-center justify-between gap-3">
+                                <span class="flex h-10 w-10 items-center justify-center rounded-[2px] border border-[#C9A96E]/35 bg-[#071120]/60 text-[#C9A96E]">
+                                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v2z"/><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5"/><path d="M4 15v-3a6 6 0 0 1 6-6h0"/><path d="M14 6h0a6 6 0 0 1 6 6v3"/></svg>
+                                </span>
+                                <span class="font-display text-3xl font-medium leading-none tabular-nums text-white/15 transition-colors group-hover:text-[#C9A96E]">01</span>
+                            </div>
+                            <h3 class="mt-4 text-[16px] font-semibold leading-snug text-white">Thi công trực tiếp · Không bán thầu</h3>
+                            <p class="mt-2 text-[13.5px] leading-[1.68] text-[#C2D2E4]">
+                                Không chuyển giao hợp đồng cho thầu phụ, đảm bảo thống nhất tuyệt đối giữa hồ sơ thiết kế và chất lượng thi công thực tế.
+                            </p>
+                        </div>
+                    </div>
+
+                    {# Pillar 02 #}
+                    <div class="group flex flex-col justify-between rounded-[2px] border border-white/12 bg-white/[0.035] p-5 sm:p-6 backdrop-blur-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#C9A96E]/60 hover:bg-white/[0.06]">
+                        <div>
+                            <div class="flex items-center justify-between gap-3">
+                                <span class="flex h-10 w-10 items-center justify-center rounded-[2px] border border-[#C9A96E]/35 bg-[#071120]/60 text-[#C9A96E]">
+                                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                                </span>
+                                <span class="font-display text-3xl font-medium leading-none tabular-nums text-white/15 transition-colors group-hover:text-[#C9A96E]">02</span>
+                            </div>
+                            <h3 class="mt-4 text-[16px] font-semibold leading-snug text-white">Minh bạch vật tư &amp; dự toán</h3>
+                            <p class="mt-2 text-[13.5px] leading-[1.68] text-[#C2D2E4]">
+                                Quy cách vật liệu chính hãng và khối lượng từng hạng mục được văn bản hóa chi tiết trước khi ký hợp đồng, kiểm soát phát sinh.
+                            </p>
+                        </div>
+                    </div>
+
+                    {# Pillar 03 #}
+                    <div class="group flex flex-col justify-between rounded-[2px] border border-white/12 bg-white/[0.035] p-5 sm:p-6 backdrop-blur-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#C9A96E]/60 hover:bg-white/[0.06]">
+                        <div>
+                            <div class="flex items-center justify-between gap-3">
+                                <span class="flex h-10 w-10 items-center justify-center rounded-[2px] border border-[#C9A96E]/35 bg-[#071120]/60 text-[#C9A96E]">
+                                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                                </span>
+                                <span class="font-display text-3xl font-medium leading-none tabular-nums text-white/15 transition-colors group-hover:text-[#C9A96E]">03</span>
+                            </div>
+                            <h3 class="mt-4 text-[16px] font-semibold leading-snug text-white">Nghiệm thu rõ từng giai đoạn</h3>
+                            <p class="mt-2 text-[13.5px] leading-[1.68] text-[#C2D2E4]">
+                                Chủ đầu tư đồng kiểm tra và ký nghiệm thu từng mốc móng, sàn bê tông, hệ thống MEP và hoàn thiện theo đúng tiến độ cam kết.
+                            </p>
+                        </div>
+                    </div>
+
+                    {# Pillar 04 #}
+                    <div class="group flex flex-col justify-between rounded-[2px] border border-white/12 bg-white/[0.035] p-5 sm:p-6 backdrop-blur-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#C9A96E]/60 hover:bg-white/[0.06]">
+                        <div>
+                            <div class="flex items-center justify-between gap-3">
+                                <span class="flex h-10 w-10 items-center justify-center rounded-[2px] border border-[#C9A96E]/35 bg-[#071120]/60 text-[#C9A96E]">
+                                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                                </span>
+                                <span class="font-display text-3xl font-medium leading-none tabular-nums text-white/15 transition-colors group-hover:text-[#C9A96E]">04</span>
+                            </div>
+                            <h3 class="mt-4 text-[16px] font-semibold leading-snug text-white">Bảo hành đúng cam kết hợp đồng</h3>
+                            <p class="mt-2 text-[13.5px] leading-[1.68] text-[#C2D2E4]">
+                                Đồng hành chăm sóc, kiểm tra kỹ thuật định kỳ và bảo hành kết cấu – hoàn thiện minh bạch sau khi bàn giao nhà cho gia chủ.
+                            </p>
                         </div>
                     </div>
                 </div>
             </div>
-        </section>
+        </div>
+    </section>
 
-        {% for blockOnHomepage in blocksOnHomepage %}
-            {% if blockOnHomepage.category.getParentcat() == 'root' %}
-                {% set linkCat = path('news_category', {'level1': blockOnHomepage.category.getUrl() }) %}
-            {% else %}
-                {% set linkCat = path('list_category', {'level1': blockOnHomepage.category.getParentcat().getUrl(), 'level2': blockOnHomepage.category.getUrl() }) %}
-            {% endif %}
-            {% if blockOnHomepage.category.getId() != 10 and blockOnHomepage.category.getId() != 11 and blockOnHomepage.category.getId() != 12 %}
-                <section class="service-block {% if loop.index is odd %}bg-light{% endif %}">
-                    <div class="container">
-                        <div class="section-heading">
-                            <h2 class="heading-title">
-                                <a href="{{ linkCat }}" title="{{ blockOnHomepage.category.getName() }}">{{ blockOnHomepage.category.getName() }}</a>
-                            </h2>
-                            <div class="heading-decoration">
-                                <span class="line"></span>
-                                <i class="fas fa-home"></i>
-                                <span class="line"></span>
-                            </div>
-                            <p class="heading-desc">{{ blockOnHomepage.description }}</p>
-                        </div>
-
-                        <div class="service-grid">
-                            {% for row in blockOnHomepage.posts %}
-                                {{ include('news/components/itemsGridHomepage.html.twig') }}
-                            {% endfor %}
-                        </div>
-                        
-                        <div class="section-footer">
-                            <a href="{{ linkCat }}" class="btn-view-more" title="Xem tất cả {{ blockOnHomepage.category.getName() }}">
-                                <span>Xem tất cả</span>
-                                <i class="fas fa-arrow-right"></i>
-                            </a>
-                        </div>
+    {# ================================================================
+       4. QUIET LUXURY ARCHITECTURAL PORTFOLIO (Clean Gallery Plates — Zero Text-Over-Photo Clutter)
+       ================================================================ #}
+    {% if projectBlocks is not empty %}
+    <section id="du-an" class="bg-white py-14 lg:py-20">
+        <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+            <div class="flex flex-col justify-between gap-5 border-b border-[#E3E8EF] pb-6 lg:flex-row lg:items-end" data-reveal>
+                <div class="max-w-2xl">
+                    <div class="mb-3 inline-flex items-center gap-3">
+                        <span class="h-px w-8 bg-[#C9A96E]" aria-hidden="true"></span>
+                        <span class="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#7D5E26]">
+                            Hồ Sơ Công Trình · Thực Tế Thi Công
+                        </span>
                     </div>
-                </section>
-            {% else %}
-                <section class="project-block">
-                    <div class="container">
-                        <div class="section-heading">
-                            <h2 class="heading-title">
-                                <a href="{{ linkCat }}" title="{{ blockOnHomepage.category.getName() }}">{{ blockOnHomepage.category.getName() }}</a>
-                            </h2>
-                            <div class="heading-decoration">
-                                <span class="line"></span>
-                                <i class="fas fa-building"></i>
-                                <span class="line"></span>
-                            </div>
-                            <p class="heading-desc">{{ blockOnHomepage.description }}</p>
+                    <h2 class="font-display text-3xl sm:text-4xl lg:text-[40px] font-medium leading-[1.14] tracking-[-0.015em] text-[#0E1724]">
+                        Công Trình Thực Tế <em class="font-normal italic text-[#1E3A5F]">Đã Triển Khai</em>
+                    </h2>
+                    <p class="mt-2.5 max-w-xl text-[15px] leading-[1.7] text-[#526071]">
+                        Các dự án xây mới nhà phố, biệt thự và cải tạo hoàn thiện được Xây Dựng Minh Duy trực tiếp thi công tại TP.HCM và các tỉnh lân cận.
+                    </p>
+                </div>
+
+                {# Sharp Architectural Filter Tabs #}
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" data-project-filter="all" aria-pressed="true" class="rounded-[2px] border border-[#0B1829] bg-[#0B1829] px-4 py-2 text-xs font-semibold tracking-[0.02em] text-white transition-colors cursor-pointer">
+                        Tất cả công trình
+                    </button>
+                    {% for pb in projectBlocks %}
+                        <button type="button" data-project-filter="cat-{{ pb.category.getId() }}" aria-pressed="false" class="rounded-[2px] border border-[#E3E8EF] bg-white px-4 py-2 text-xs font-semibold tracking-[0.02em] text-[#526071] transition-colors hover:border-[#1E3A5F] hover:text-[#1E3A5F] cursor-pointer">
+                            {{ pb.category.getName() }}
+                        </button>
+                    {% endfor %}
+                </div>
+            </div>
+
+            {# Clean 4-Column x 2-Row Symmetric Studio Grid (8 curated projects — 16:9 safe-zone) #}
+            <div class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 lg:gap-5">
+                {% set renderedCount = 0 %}
+                {% for pb in projectBlocks %}
+                    {% for row in pb.posts|slice(0, 4) %}
+                        {% if renderedCount < 8 %}
+                            {% set renderedCount = renderedCount + 1 %}
+                            {{ include('news/components/article_card.html.twig', {
+                                row: row,
+                                heading_tag: 'h3',
+                                eyebrow: '%02d · %s'|format(renderedCount, pb.category.getName()),
+                                cta_label: 'Xem hồ sơ',
+                                project_cat: 'cat-' ~ pb.category.getId()
+                            }, with_context = false) }}
+                        {% endif %}
+                    {% endfor %}
+                {% endfor %}
+            </div>
+
+            {% set firstProj = projectBlocks|first %}
+            {% set linkAllProjects = firstProj.category.getParentcat() == 'root'
+                ? path('news_category', {'level1': firstProj.category.getUrl() })
+                : path('list_category', {'level1': firstProj.category.getParentcat().getUrl(), 'level2': firstProj.category.getUrl() }) %}
+            <div class="mt-9 flex justify-center">
+                <a href="{{ linkAllProjects }}" class="group inline-flex h-11 items-center gap-2.5 rounded-[2px] border border-[#1E3A5F]/30 px-7 text-[13.5px] font-semibold text-[#1E3A5F] transition-all duration-200 hover:border-[#0B1829] hover:bg-[#0B1829] hover:text-white">
+                    <span>Xem toàn bộ thư viện công trình</span>
+                    <svg class="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+                </a>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    {# ================================================================
+       5. QUIET LUXURY INTERACTIVE FLOOR-AREA & SCALE ESTIMATOR
+       ================================================================ #}
+    <section id="du-toan" class="border-y border-[#E3E8EF] bg-[#F7F9FB] py-14 lg:py-20">
+        <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+            <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
+                <div class="lg:col-span-5" data-reveal>
+                    <div class="mb-3 inline-flex items-center gap-3">
+                        <span class="h-px w-8 bg-[#C9A96E]" aria-hidden="true"></span>
+                        <span class="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#7D5E26]">
+                            Công Cụ Dự Toán · Chủ Động Ngân Sách
+                        </span>
+                    </div>
+                    <h2 class="font-display text-3xl sm:text-4xl lg:text-[40px] font-medium leading-[1.14] tracking-[-0.015em] text-[#0E1724]">
+                        Ước Tính Nhanh Quy Mô &amp; <em class="font-normal italic text-[#1E3A5F]">Ngân Sách Xây Dựng</em>
+                    </h2>
+                    <p class="mt-3.5 text-[15px] leading-[1.72] text-[#526071]">
+                        Điều chỉnh kích thước khu đất và số tầng dự kiến để nắm nhanh tổng diện tích sàn xây dựng, sau đó chuyển thẳng sang công cụ bóc tách chi phí móng, mái và hoàn thiện của Minh Duy.
+                    </p>
+                    <ul class="mt-6 space-y-2.5 text-[13.5px] font-medium text-[#0E1724]">
+                        <li class="flex items-center gap-3">
+                            <svg class="h-4 w-4 shrink-0 text-[#7D5E26]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                            <span>Tách bạch diện tích trệt, các tầng lầu, móng và mái</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <svg class="h-4 w-4 shrink-0 text-[#7D5E26]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                            <span>Chuyển trực tiếp thông số sang bảng dự toán chi tiết</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <svg class="h-4 w-4 shrink-0 text-[#7D5E26]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                            <span>Hỗ trợ khảo sát thực tế &amp; lập báo giá bóc tách miễn phí</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="relative lg:col-span-7" data-reveal data-reveal-delay="100">
+                    {# Matching offset champagne hairline architectural frame #}
+                    <div class="pointer-events-none absolute -bottom-3 -right-3 hidden h-full w-full rounded-[2px] border border-[#C9A96E]/45 sm:block" aria-hidden="true"></div>
+
+                    <form action="{{ path('caculator_cost_construction') }}" method="get" class="relative rounded-[2px] border border-[#1E3A5F] bg-gradient-to-br from-[#071120] via-[#0D1F37] to-[#163052] p-6 sm:p-9 text-white shadow-[0_24px_60px_rgba(14,23,36,0.18)]">
+                        <input type="hidden" name="tang" id="est-floors-hidden" value="3">
+
+                        <div class="mb-6 flex items-center justify-between gap-3 border-b border-white/12 pb-4">
+                            <span class="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#C9A96E]">Thông số khu đất · Ước tính sơ bộ</span>
+                            <span class="text-[11px] font-medium text-[#96AAC2]">Đơn vị: mét (m)</span>
                         </div>
 
-                        <div class="project-slider">
-                            <div class="bxslider">
-                                {% for row in blockOnHomepage.posts %}
-                                    {{ include('news/components/itemsGridSlide.html.twig') }}
+                        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                            {# Width Slider + Input #}
+                            <div>
+                                <div class="flex items-center justify-between">
+                                    <label for="est-width-input" class="text-xs font-medium text-[#C8D6E7]">Chiều rộng mặt tiền (m)</label>
+                                    <input id="est-width-input" name="r" type="number" min="3" max="25" step="0.5" value="5" class="w-18 rounded-[2px] border border-white/20 bg-white/[0.06] px-2.5 py-1 text-right text-sm font-semibold tabular-nums text-white focus:border-[#C9A96E] focus:outline-none">
+                                </div>
+                                <input id="est-width-range" type="range" min="3" max="25" step="0.5" value="5" aria-label="Thanh trượt chiều rộng" class="md-range mt-3">
+                            </div>
+
+                            {# Length Slider + Input #}
+                            <div>
+                                <div class="flex items-center justify-between">
+                                    <label for="est-length-input" class="text-xs font-medium text-[#C8D6E7]">Chiều dài khu đất (m)</label>
+                                    <input id="est-length-input" name="d" type="number" min="6" max="40" step="0.5" value="20" class="w-18 rounded-[2px] border border-white/20 bg-white/[0.06] px-2.5 py-1 text-right text-sm font-semibold tabular-nums text-white focus:border-[#C9A96E] focus:outline-none">
+                                </div>
+                                <input id="est-length-range" type="range" min="6" max="40" step="0.5" value="20" aria-label="Thanh trượt chiều dài" class="md-range mt-3">
+                            </div>
+                        </div>
+
+                        {# Floors Selector #}
+                        <div class="mt-6">
+                            <span class="block text-xs font-medium text-[#C8D6E7]">Quy mô số tầng</span>
+                            <div class="mt-2.5 grid grid-cols-5 gap-2">
+                                {% for f in 1..5 %}
+                                    <button
+                                        type="button"
+                                        data-floor-btn="{{ f }}"
+                                        aria-pressed="{{ f == 3 ? 'true' : 'false' }}"
+                                        class="h-11 rounded-[2px] border text-sm font-semibold tabular-nums transition-all duration-200 cursor-pointer {{ f == 3 ? 'border-white bg-white text-[#11233B]' : 'border-white/20 bg-white/5 text-slate-200 hover:border-[#C9A96E]' }}"
+                                    >
+                                        {{ f }} tầng
+                                    </button>
                                 {% endfor %}
                             </div>
                         </div>
+
+                        {# Result & Action #}
+                        <div class="mt-7 flex flex-col justify-between gap-5 border-t border-white/12 pt-6 sm:flex-row sm:items-end">
+                            <div>
+                                <span class="block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#C9A96E]">Tổng diện tích sàn sơ bộ</span>
+                                <strong id="est-area-output" class="mt-1 block font-display text-4xl font-medium tabular-nums tracking-tight text-white">300 m²</strong>
+                                <span id="est-footprint-output" class="mt-1 block text-xs tabular-nums text-[#96AAC2]">100 m² / sàn × 3 tầng</span>
+                            </div>
+                            <button type="submit" class="inline-flex h-12 items-center justify-center gap-2.5 rounded-[2px] bg-white px-7 text-[14px] font-semibold tracking-[0.015em] text-[#0B1829] shadow-[0_12px_28px_rgba(0,0,0,0.24)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#F5EFE4] cursor-pointer">
+                                <span>Tính dự toán chi tiết</span>
+                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {# ================================================================
+       6. ARCHITECTURAL 6-STEP INFOGRAPHIC WORKFLOW (Shared Partial)
+       ================================================================ #}
+    {% include 'components/workflow_section.html.twig' %}
+
+    {# ================================================================
+       7. QUIET LUXURY TABBED ARCHITECTURAL JOURNAL (4-Column Editorial Grid)
+       ================================================================ #}
+    {% if journalBlocks is not empty %}
+    <section id="cam-nang" class="border-t border-[#E3E8EF] bg-[#F7F9FB] py-14 lg:py-20">
+        <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+            {# Editorial Header #}
+            <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-end" data-reveal>
+                <div class="max-w-2xl">
+                    <div class="mb-3 inline-flex items-center gap-3">
+                        <span class="h-px w-8 bg-[#C9A96E]" aria-hidden="true"></span>
+                        <span class="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#7D5E26]">
+                            Thư Viện Kiến Thức &amp; Đơn Giá
+                        </span>
                     </div>
-                </section>
-            {% endif %}
-        {% endfor %}
-    </main>
+                    <h2 class="font-display text-3xl sm:text-4xl lg:text-[40px] font-medium leading-[1.14] tracking-[-0.015em] text-[#0E1724]">
+                        Cẩm Nang &amp; <em class="font-normal italic text-[#1E3A5F]">Báo Giá Tham Khảo</em>
+                    </h2>
+                    <p class="mt-2.5 max-w-xl text-[15px] leading-[1.7] text-[#526071]">
+                        Tài liệu kỹ thuật, kinh nghiệm chuẩn bị xây dựng và thông tin đơn giá cập nhật theo từng khu vực.
+                    </p>
+                </div>
+            </div>
+
+            {# Clean Full-Width Architectural Category Tabs #}
+            <div role="tablist" aria-label="Danh mục cẩm nang" class="mt-6 flex flex-wrap items-center gap-2 border-b border-[#E3E8EF] pb-5">
+                {% for jb in journalBlocks %}
+                    <button
+                        type="button"
+                        role="tab"
+                        aria-selected="{{ loop.first ? 'true' : 'false' }}"
+                        data-journal-tab="j-{{ jb.category.getId() }}"
+                        class="rounded-[2px] border px-3.5 py-2 text-xs font-semibold tracking-[0.02em] transition-colors cursor-pointer {{ loop.first ? 'border-[#0B1829] bg-[#0B1829] text-white' : 'border-[#E3E8EF] bg-white text-[#526071] hover:border-[#1E3A5F] hover:text-[#1E3A5F]' }}"
+                    >
+                        {{ jb.category.getName() }}
+                    </button>
+                {% endfor %}
+            </div>
+
+            {% for jb in journalBlocks %}
+                {% set linkCat = jb.category.getParentcat() == 'root'
+                    ? path('news_category', {'level1': jb.category.getUrl() })
+                    : path('list_category', {'level1': jb.category.getParentcat().getUrl(), 'level2': jb.category.getUrl() }) %}
+                <div data-journal-panel="j-{{ jb.category.getId() }}" class="mt-8 {{ loop.first ? '' : 'hidden' }}">
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+                        {% for row in jb.posts|slice(0, 4) %}
+                            {{ include('news/components/article_card.html.twig', {
+                                row: row,
+                                heading_tag: 'h3',
+                                eyebrow: jb.category.getName(),
+                                cta_label: 'Đọc chi tiết'
+                            }, with_context = false) }}
+                        {% endfor %}
+                    </div>
+
+                    <div class="mt-8 flex justify-center sm:justify-end">
+                        <a href="{{ linkCat }}" class="group inline-flex h-10 items-center gap-2 rounded-[2px] border border-[#1E3A5F]/30 bg-white px-5 text-xs font-semibold text-[#1E3A5F] transition-all duration-200 hover:border-[#0B1829] hover:bg-[#0B1829] hover:text-white">
+                            <span>Xem tất cả trong {{ jb.category.getName() }}</span>
+                            <svg class="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    {# ================================================================
+       8. QUIET LUXURY EXECUTIVE CONSULTATION CLOSE BAND
+       ================================================================ #}
+    <section class="relative overflow-hidden bg-gradient-to-br from-[#071120] via-[#0E2038] to-[#1A365A] py-14 lg:py-20 text-white">
+        <div
+            class="pointer-events-none absolute inset-0 opacity-[0.04]"
+            style="background-image: linear-gradient(to right, #FFFFFF 1px, transparent 1px), linear-gradient(to bottom, #FFFFFF 1px, transparent 1px); background-size: 64px 64px;"
+            aria-hidden="true"
+        ></div>
+        <div class="pointer-events-none absolute right-6 -top-10 h-[420px] w-[420px] rounded-full" style="background: radial-gradient(circle, rgba(201,169,110,0.11) 0%, rgba(201,169,110,0) 70%);" aria-hidden="true"></div>
+
+        <div class="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+            <div class="flex flex-col justify-between gap-8 lg:flex-row lg:items-center" data-reveal>
+                <div class="max-w-2xl">
+                    <div class="mb-3.5 inline-flex items-center gap-3">
+                        <span class="h-px w-8 bg-[#C9A96E]" aria-hidden="true"></span>
+                        <span class="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#C9A96E]">
+                            Tư Vấn Trực Tiếp · Khảo Sát Miễn Phí
+                        </span>
+                    </div>
+                    <h2 id="md-closing-cta-heading" class="font-display text-3xl sm:text-4xl lg:text-[42px] font-medium leading-[1.14] tracking-[-0.015em] text-white">
+                        Trao Đổi Trực Tiếp Cùng <em class="font-normal italic text-[#EADBC0]">Kỹ Sư Minh Duy</em> Về Công Trình Của Bạn
+                    </h2>
+                    <p class="mt-3.5 text-[15px] leading-[1.74] text-[#C2D2E4]">
+                        Đăng ký khảo sát hiện trạng tận nơi, tư vấn phương án thiết kế và nhận bảng dự toán chi tiết hoàn toàn miễn phí tại TP.HCM, Bình Dương, Đồng Nai, Long An và các tỉnh lân cận.
+                    </p>
+                </div>
+
+                <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap lg:shrink-0">
+                    <a href="{{ path('contact') }}" class="inline-flex h-12 items-center justify-center gap-2.5 rounded-[2px] bg-white px-7 text-[14px] font-semibold tracking-[0.015em] text-[#0B1829] shadow-[0_12px_28px_rgba(0,0,0,0.24)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#F5EFE4]">
+                        <span>Đăng ký khảo sát &amp; báo giá</span>
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+                    </a>
+                    <a href="tel:{{ get_setting('hotLine2') }}" class="inline-flex h-12 items-center justify-center gap-2 rounded-[2px] border border-white/30 bg-white/[0.04] px-6 text-[14px] font-semibold tabular-nums text-white transition-colors hover:border-[#C9A96E] hover:bg-white/10 hover:text-[#EADBC0]">
+                        <span>{{ get_setting('hotLine1') }}</span>
+                    </a>
+                    <a href="https://zalo.me/{{ get_setting('hotLine1')|replace({'.': ''}) }}" target="_blank" rel="nofollow noreferrer" class="inline-flex h-12 items-center justify-center px-3 text-[13.5px] font-medium text-[#EADBC0] transition-colors hover:text-white">
+                        <span class="border-b border-[#C9A96E]/70 pb-0.5">Nhắn Zalo trực tiếp</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
 {% endblock %}

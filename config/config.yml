@@ -183,6 +183,10 @@ liip_imagine:
             quality: 75
             filters:
                 thumbnail: { size: [406, 280], mode: outbound }
+        news_480_270:
+            quality: 82
+            filters:
+                thumbnail: { size: [480, 270], mode: outbound }
         news_564_440:
             quality: 100
             filters:

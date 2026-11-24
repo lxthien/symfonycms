@@ -1,71 +1,180 @@
-{% extends 'layout.html.twig' %}
+{% extends 'layout_home.html.twig' %}
 
-{% block stylesheets %}
-    <link href="{{ absolute_url(asset('build/css/list.css')) }}" rel="preload stylesheet" as="style" onload="this.rel='stylesheet'" >
-    <noscript><link rel="stylesheet" href="{{ absolute_url(asset('build/css/list.css')) }}" ></noscript>
+{% set authorTitle = user.getName() ~ ' - Xây Dựng Minh Duy' ~ (pagination.currentPageNumber > 1 ? ' - Trang ' ~ pagination.currentPageNumber : '') %}
+{% set authorDesc = 'Danh sách các bài viết chuyên môn về Thiết kế, Xây dựng, Sửa chữa được biên soạn và kiểm duyệt bởi ' ~ user.getName() ~ ' tại Xây Dựng Minh Duy.' ~ (pagination.currentPageNumber > 1 ? ' - Trang ' ~ pagination.currentPageNumber : '') %}
+{% set breadcrumbItems = [
+    { 'name': 'Trang chủ', 'url': path('homepage') },
+    { 'name': user.getName(), 'url': baseUrl }
+] %}
+
+{% block title %}{{ authorTitle }}{% endblock %}
+{% block description %}{{ authorDesc }}{% endblock %}
+{% block keyword %}{% endblock %}
+
+{% block robots %}
+    <meta name="robots" content="noindex, follow">
 {% endblock %}
 
-{% block title %}{{ user.getName() ~ ' - Xây Dựng Minh Duy' ~ (pagination.currentPageNumber > 1 ? ' - Trang ' ~ pagination.currentPageNumber : '') }}{% endblock %}
-{% block description %}{{ 'Danh sách các bài blog chuyên về Thiết kế, Xây dựng, Sửa chữa, giúp bạn có thêm kỹ năng để xây dựng một cách thành công.' ~ (pagination.currentPageNumber > 1 ? ' - Trang ' ~ pagination.currentPageNumber : '') }}{% endblock %}
-{% block keyword %}{{ '' }}{% endblock %}
+{% block canonical %}
+    <link rel="canonical" href="{{ baseUrl }}">
+{% endblock %}
 
 {% block structuredOpenGraph %}
-    <meta property="og:type" content="object" />
-    <meta property="og:title" content="{{ user.getName() ~ ' - Xây Dựng Minh Duy' ~ (pagination.currentPageNumber > 1 ? ' - Trang ' ~ pagination.currentPageNumber : '') }}" />
-    <meta property="og:description" content="{{ 'Danh sách các bài blog chuyên về lĩnh vực Thiết kế, Xây dựng, giúp quý bạn có thêm kỹ năng về xây dựng thành công.' ~ (pagination.currentPageNumber > 1 ? ' - Trang ' ~ pagination.currentPageNumber : '') }}" />
+    <meta property="og:type" content="profile">
+    <meta property="og:title" content="{{ authorTitle }}">
+    <meta property="og:description" content="{{ authorDesc }}">
     {% if pagination.currentPageNumber == 1 and pagination.pageCount > 1 %}
-        <link rel="next" href="{{ baseUrl ~ '/' ~ (pagination.currentPageNumber + 1) }}" />
+        <link rel="next" href="{{ baseUrl ~ '/' ~ (pagination.currentPageNumber + 1) }}">
     {% endif %}
     {% if pagination.currentPageNumber > 1 and pagination.currentPageNumber < pagination.pageCount %}
         {% if pagination.currentPageNumber - 1 == 1 %}
-        <link rel="prev" href="{{ baseUrl }}" />
+            <link rel="prev" href="{{ baseUrl }}">
         {% else %}
-        <link rel="prev" href="{{ baseUrl ~ '/' ~ (pagination.currentPageNumber - 1) }}" />
+            <link rel="prev" href="{{ baseUrl ~ '/' ~ (pagination.currentPageNumber - 1) }}">
         {% endif %}
-        <link rel="next" href="{{ baseUrl ~ '/' ~ (pagination.currentPageNumber + 1) }}" />
+        <link rel="next" href="{{ baseUrl ~ '/' ~ (pagination.currentPageNumber + 1) }}">
     {% endif %}
     {% if pagination.currentPageNumber == pagination.pageCount and pagination.pageCount > 1 %}
         {% if pagination.currentPageNumber - 1 == 1 %}
-        <link rel="prev" href="{{ baseUrl }}" />
+            <link rel="prev" href="{{ baseUrl }}">
         {% else %}
-        <link rel="prev" href="{{ baseUrl ~ '/' ~ (pagination.currentPageNumber - 1) }}" />
+            <link rel="prev" href="{{ baseUrl ~ '/' ~ (pagination.currentPageNumber - 1) }}">
         {% endif %}
     {% endif %}
 {% endblock %}
 
-{% block robots %}
-<meta name="robots" content="follow, noindex" />
+{% block structuredWebSite %}
+    {{ schema_site() }}
+    {{ schema_breadcrumb(breadcrumbItems) }}
 {% endblock %}
 
+{% block site_header %}
+    {% include 'layout/site_header.html.twig' with { header_overlay: false } %}
+{% endblock %}
+
+{% block page_scripts %}{% endblock %}
+
 {% block body %}
-    {{ include('news/components/breadcrumbs.html.twig',
-        { type: 'category', title: user.getName(), description: 'Danh sách các bài blog chuyên về Thiết kế, Xây dựng, Sửa chữa, giúp bạn có thêm kỹ năng để xây dựng một cách thành công.' })
-    }}
-    
-    <div class="container wrapper-container">
-        <div class="row category-list-items">
-            <div class="col-12 col-md-12 col-lg-12">
-                {# List item on this page #}
-                {% if pagination|length > 0  %}
-                    {# Sort items #}
-                    {% if get_setting('isShowSortOnCategory') %}
-                        {{ include('news/components/sort.html.twig') }}
-                    {% endif %}
+    {# ================================================================
+       1. QUIET LUXURY ARCHITECTURAL PHOTO AUTHOR ARCHIVE HERO
+       ================================================================ #}
+    {% set authorBgRaw = asset('/assets/images/xay-nha-tron-goi-nha-pho-3-tang.jpg') %}
+    {% set authorBgWebp = convert_images.webpConvert2(authorBgRaw, '') %}
+    <section class="relative overflow-hidden bg-[#071120] py-10 lg:py-14 text-white">
+        <div class="pointer-events-none absolute inset-0" aria-hidden="true">
+            <img
+                src="{{ authorBgWebp ? asset(authorBgWebp) : authorBgRaw }}"
+                alt=""
+                width="1600"
+                height="900"
+                fetchpriority="high"
+                decoding="async"
+                class="h-full w-full object-cover object-[68%_22%]"
+            >
+            <div class="absolute inset-0 bg-gradient-to-r from-[#071120]/96 via-[#0E2038]/88 to-[#163052]/62"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#071120]/92 via-transparent to-[#071120]/45"></div>
+            <div
+                class="absolute inset-0 opacity-[0.04]"
+                style="background-image: linear-gradient(to right, #FFFFFF 1px, transparent 1px), linear-gradient(to bottom, #FFFFFF 1px, transparent 1px); background-size: 64px 64px;"
+            ></div>
+        </div>
 
-                    <div class="list-news-items">
-                        <div class="row">
-                            {% for row in pagination %}
-                                {{ include('news/components/itemsGrid.html.twig') }}
-                            {% endfor %}
-                        </div>
+        <div class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <nav aria-label="Breadcrumb" class="mb-5">
+                <ol class="inline-flex flex-wrap items-center gap-2 rounded-[2px] border border-white/15 bg-[#071120]/65 px-3.5 py-1.5 text-xs text-[#D2DFEE] backdrop-blur-xs">
+                    {% for crumb in breadcrumbItems %}
+                        {% if not loop.first %}
+                            <li class="text-white/35" aria-hidden="true">/</li>
+                        {% endif %}
+                        <li>
+                            {% if loop.last %}
+                                <span aria-current="page" class="font-semibold text-[#EADBC0]">{{ crumb.name }}</span>
+                            {% else %}
+                                <a href="{{ crumb.url }}" class="inline-flex items-center gap-1.5 transition-colors hover:text-white">
+                                    <svg class="h-3.5 w-3.5 text-[#C9A96E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+                                    <span>{{ crumb.name }}</span>
+                                </a>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ol>
+            </nav>
+
+            <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+                <div class="max-w-3xl">
+                    <div class="mb-3.5 inline-flex items-center gap-3">
+                        <span class="h-px w-8 bg-[#C9A96E]" aria-hidden="true"></span>
+                        <span class="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#C9A96E]">
+                            Tác Giả &amp; Chuyên Gia · Xây Dựng Minh Duy
+                        </span>
                     </div>
+                    <h1 class="font-display text-3xl sm:text-4xl lg:text-[44px] font-medium leading-[1.15] tracking-[-0.015em] text-white">
+                        {{ user.getName() }}
+                    </h1>
+                    <p class="mt-3.5 max-w-2xl text-[15px] leading-[1.75] text-[#C8D6E7]">
+                        Tổng hợp các bài viết chuyên sâu về thiết kế kiến trúc, thi công xây dựng, sửa chữa cải tạo nhà phố và quản lý chi phí xây dựng tại Xây Dựng Minh Duy.
+                    </p>
+                </div>
 
-                    {# Pagination #}
-                    {{ include('news/components/pagination.html.twig') }}
-                {% else %}
-                    {{ include('news/components/noRecord.html.twig') }}
-                {% endif %}
+                <div class="flex shrink-0 flex-wrap items-center gap-2.5 text-xs text-[#D2DFEE]">
+                    <span class="inline-flex items-center gap-2 rounded-[2px] border border-[#C9A96E]/35 bg-white/[0.06] px-3.5 py-2 font-semibold tabular-nums text-white">
+                        <svg class="h-3.5 w-3.5 text-[#C9A96E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                        <span>{{ pagination.getTotalItemCount }} bài viết</span>
+                    </span>
+                    {% if pagination.pageCount > 1 %}
+                        <span class="inline-flex items-center rounded-[2px] border border-white/15 bg-[#071120]/55 px-3 py-2 font-medium tabular-nums text-[#D2DFEE]">
+                            Trang {{ pagination.currentPageNumber }} / {{ pagination.pageCount }}
+                        </span>
+                    {% endif %}
+                </div>
             </div>
         </div>
-    </div>
+    </section>
+
+    {# ================================================================
+       2. UNIFIED AUTHOR ARTICLE GRID
+       ================================================================ #}
+    <section class="bg-[#F7F9FB] py-8 lg:py-12">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            {% if pagination|length > 0 %}
+                {% set pageData = pagination.getPaginationData() %}
+                <div class="mb-6 flex flex-col justify-between gap-3 rounded-[2px] border border-[#E3E8EF] bg-white px-4 py-3 sm:flex-row sm:items-center">
+                    <p class="text-xs font-medium text-[#526071] tabular-nums">
+                        Hiển thị <strong class="font-semibold text-[#0E1724]">{{ pageData.firstItemNumber }}–{{ pageData.lastItemNumber }}</strong> trong tổng <strong class="font-semibold text-[#0E1724]">{{ pagination.getTotalItemCount }}</strong> bài viết
+                    </p>
+
+                    {% if get_setting('isShowSortOnCategory') %}
+                        <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                            <span class="mr-1 font-semibold text-[#526071]">Sắp xếp:</span>
+                            <span class="inline-flex items-center gap-1.5 [&_a]:rounded-[2px] [&_a]:border [&_a]:border-[#E3E8EF] [&_a]:bg-[#F7F9FB] [&_a]:px-2.5 [&_a]:py-1 [&_a]:font-medium [&_a]:text-[#334155] [&_a]:transition-colors [&_a:hover]:border-[#C9A96E] [&_a:hover]:text-[#0B1829]">
+                                {{ knp_pagination_sortable(pagination, 'Mới nhất'|trans, 'createdAt', {'direction': 'desc'}) }}
+                                {{ knp_pagination_sortable(pagination, 'Cũ nhất'|trans, 'createdAt', {'direction': 'asc'}) }}
+                                {{ knp_pagination_sortable(pagination, 'Tên A–Z'|trans, 'name', {'direction': 'asc'}) }}
+                            </span>
+                        </div>
+                    {% endif %}
+                </div>
+
+                {# Unified 4-Column Quiet Luxury Editorial Grid #}
+                <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                    {% for row in pagination %}
+                        {{ include('news/components/article_card.html.twig', {
+                            row: row,
+                            heading_tag: 'h2',
+                            eager: loop.index <= 4
+                        }, with_context = false) }}
+                    {% endfor %}
+                </div>
+
+                {{ knp_pagination_render(pagination, 'news/components/pagination_tailwind.html.twig') }}
+            {% else %}
+                <div class="rounded-[2px] border border-[#E3E8EF] bg-white px-6 py-14 text-center">
+                    <p class="font-display text-2xl font-medium text-[#0E1724]">Chưa có bài viết nào từ tác giả này</p>
+                    <div class="mt-6 flex flex-wrap justify-center gap-3">
+                        <a href="{{ path('homepage') }}" class="inline-flex h-10 items-center rounded-[2px] bg-[#0B1829] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#1E3A5F]">Về trang chủ</a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </section>
 {% endblock %}

@@ -2,7 +2,7 @@
 {% set imagePathFilter = (vich_uploader_asset(row, 'imageFile') ? vich_uploader_asset(row, 'imageFile') : asset('assets/images/no-image.png')) | imagine_filter('news_290_220') %}
 {% set imagePathFilterMobile = (vich_uploader_asset(row, 'imageFile') ? vich_uploader_asset(row, 'imageFile') : asset('assets/images/no-image.png')) | imagine_filter('news_382_298') %}
 {% set imagePathFilterTablet = (vich_uploader_asset(row, 'imageFile') ? vich_uploader_asset(row, 'imageFile') : asset('assets/images/no-image.png')) | imagine_filter('news_224_169') %}
-                        
+
 {% if convert_images.fileExists(imagePath) == false %}
     {% set imagePath = imagePathFilter %}
     {% set imagePathMobile = imagePathFilterMobile %}
@@ -13,35 +13,32 @@
     {% set imagePathTablet = convert_images.webpConvert(imagePathFilterTablet, '', true) %}
 {% endif %}
 
-<article class="service-card {{ loop.index == 4 ? 'd-none-tablet' : '' }}">
+<article class="service-card md-editorial-card {{ loop.index == 4 ? 'd-none-tablet' : '' }}">
     <a href="{{ path('news_show', {'slug': row.getUrl() }) }}" class="card-link" title="{{ row.getTitle() }}">
         <div class="card-image">
             <picture>
-                <!--[if IE 9]><video style="display: none"><![endif]-->
                 <source
-                    data-srcset="{{ imagePathMobile != false ? asset(imagePathMobile) : asset(imagePathFilterMobile) }}"
-                    media="(max-width: 639px) 100vw" />
+                    srcset="{{ imagePathMobile != false ? asset(imagePathMobile) : asset(imagePathFilterMobile) }}"
+                    media="(max-width: 639px)" />
                 <source
-                    data-srcset="{{ imagePathTablet != false ? asset(imagePathTablet) : asset(imagePathFilterTablet) }}"
-                    media="(min-width: 640px) and (max-width: 1023px) 50vw" />
+                    srcset="{{ imagePathTablet != false ? asset(imagePathTablet) : asset(imagePathFilterTablet) }}"
+                    media="(min-width: 640px) and (max-width: 1023px)" />
                 <source
-                    data-srcset="{{ imagePath != false ? asset(imagePath) : asset(imagePathFilter) }}"
-                    media="(min-width: 1024px) 25vw" />
-                <!--[if IE 9]></video><![endif]-->
+                    srcset="{{ imagePath != false ? asset(imagePath) : asset(imagePathFilter) }}"
+                    media="(min-width: 1024px)" />
                 <img
-                    src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
-                    data-src="{{ imagePath != false ? asset(imagePath) : asset(imagePathFilter) }}"
-                    class="lazyload"
+                    src="{{ imagePath != false ? asset(imagePath) : asset(imagePathFilter) }}"
+                    loading="lazy"
+                    decoding="async"
                     alt="{{ row.getTitle() }}" />
             </picture>
-            <div class="card-overlay">
-                <span class="overlay-icon"><i class="fas fa-search-plus"></i></span>
-            </div>
         </div>
         <div class="card-content">
             <h3 class="card-title">{{ row.getTitle() }}</h3>
-            <p class="card-desc">{{ row.getDescription()|slice(0, 100) }}...</p>
-            <span class="card-more">Xem chi tiết <i class="fas fa-arrow-right"></i></span>
+            {% if row.getDescription() %}
+                <p class="card-desc">{{ row.getDescription()|striptags|slice(0, 105) }}{% if row.getDescription()|striptags|length > 105 %}...{% endif %}</p>
+            {% endif %}
+            <span class="card-more">Xem chi tiết <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
         </div>
     </a>
 </article>

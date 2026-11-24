@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="{{ app.request.locale }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{{ get_setting('pageTitle') }}{% endblock %}</title>
+    <meta name="description" content="{% block description %}{{ get_setting('pageDescription') }}{% endblock %}">
+    <meta name="keywords" content="{% block keyword %}{{ get_setting('pageKeyword') }}{% endblock %}">
+
+    <!-- Resource Hints -->
+    <meta http-equiv="x-dns-prefetch-control" content="on">
+    <link rel="preconnect" href="//www.google-analytics.com" crossorigin>
+    <link rel="preconnect" href="//www.googletagmanager.com" crossorigin>
+    <link rel="preconnect" href="//images.dmca.com" crossorigin>
+
+    <!-- Favicon -->
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}">
+    <link rel="icon" href="{{ asset('favicon.ico') }}" type="image/x-icon">
+    <link rel="manifest" href="/site.webmanifest">
+    <meta name="msapplication-TileColor" content="#1e3a5f">
+    <meta name="theme-color" content="#1e3a5f">
+
+    <meta name="geo.region" content="VI-VN">
+    <meta name="geo.placename" content="Ho Chi Minh, Viet Nam">
+    <meta name="geo.position" content="10.735433;106.700938">
+    <meta name="ICBM" content="10.735433;106.700938">
+    {% block robots %}<meta name="robots" content="index, follow">{% endblock %}
+    <meta name="revisit-after" content="1 days">
+
+    {# Preload self-hosted Vietnamese WOFF2 & Hero LCP #}
+    <link rel="preload" href="{{ asset('assets/fonts/playfair-display/playfair-500-normal-vietnamese.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ asset('assets/fonts/playfair-display/playfair-500-normal-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ asset('assets/fonts/be-vietnam-pro/be-vietnam-pro-0.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ asset('assets/fonts/be-vietnam-pro/be-vietnam-pro-6.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ asset('assets/fonts/be-vietnam-pro/be-vietnam-pro-9.woff2') }}" as="font" type="font/woff2" crossorigin>
+    {% block lcpPreload %}{% endblock %}
+
+    {% block canonical %}
+        {% if app.request.attributes.get('_route') is not null %}
+            <link rel="canonical" href="{{ url(app.request.attributes.get('_route'), app.request.attributes.get('_route_params')) }}"/>
+        {% endif %}
+    {% endblock %}
+
+    <!-- Open Graph -->
+    <meta property="og:locale" content="vi_VN">
+    {% block structuredOpenGraph %}
+        <meta property="og:type" content="website">
+        <meta property="og:title" content="{{ block('title') }}">
+        <meta property="og:description" content="{{ block('description') }}">
+    {% endblock %}
+    {% if app.request.attributes.get('_route') is not null %}
+        <meta property="og:url" content="{{ url(app.request.attributes.get('_route'), app.request.attributes.get('_route_params')) }}">
+    {% endif %}
+    <meta property="og:site_name" content="{{ get_setting('siteName') }}">
+    <meta property="fb:app_id" content="224509460707857">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:site" content="@xaydungminhduy">
+    <meta name="twitter:title" content="{{ block('title') }}">
+    <meta name="twitter:description" content="{{ block('description') }}">
+    <meta name="twitter:creator" content="@xaydungminhduy">
+    {% block twitterImage %}{% endblock %}
+
+    {% block structuredWebSite %}
+        {{ schema_site() }}
+    {% endblock %}
+
+    {% if app.environment == 'prod' %}
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function initGTM() {
+            if (window.gtmDidInit) return;
+            window.gtmDidInit = true;
+            window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+            const script = document.createElement('script');
+            script.async = true;
+            script.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-PKBMR78';
+            document.head.appendChild(script);
+        }
+        function initGTMOnEvent() {
+            initGTM();
+            ['scroll', 'mousemove', 'touchstart', 'pointerdown', 'keydown'].forEach((evt) => {
+                document.removeEventListener(evt, initGTMOnEvent);
+            });
+        }
+        if (/[?&]gtm_debug=/.test(window.location.search)) {
+            initGTM();
+        } else {
+            document.addEventListener('DOMContentLoaded', () => { setTimeout(initGTM, 2500); });
+            ['scroll', 'mousemove', 'touchstart', 'pointerdown', 'keydown'].forEach((evt) => {
+                document.addEventListener(evt, initGTMOnEvent, { passive: true, once: true });
+            });
+        }
+    </script>
+    {% endif %}
+    {{ get_setting('googleAnalytic')|raw }}
+
+    {# Ultra-lightweight Tailwind CSS v4 bundle (zero Bootstrap) #}
+    <link rel="stylesheet" href="{{ asset('build/css/home.css') }}">
+</head>
+<body class="bg-white text-[#0E1724] antialiased selection:bg-[#1E3A5F] selection:text-white overflow-x-clip">
+    {% if app.environment == 'prod' %}
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PKBMR78" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    {% endif %}
+
+    {# Unified Enterprise Header & Slide-over Mobile Drawer (KnpMenu 'main_menu') #}
+    {% block site_header %}
+        {% include 'layout/site_header.html.twig' with { header_overlay: true } %}
+    {% endblock %}
+
+    <main id="main-content">
+        {% block body %}{% endblock %}
+    </main>
+
+    {# Quiet Luxury Architectural Deep Navy Footer #}
+    <footer class="relative overflow-hidden border-t border-[#C9A96E]/35 bg-[#060E1B] text-slate-200 pb-20 lg:pb-0">
+        {# Subtle Architectural Ambient Glow #}
+        <div class="pointer-events-none absolute -left-24 -bottom-10 h-[420px] w-[420px] rounded-full" style="background: radial-gradient(circle, rgba(30,58,95,0.28) 0%, rgba(30,58,95,0) 70%);" aria-hidden="true"></div>
+
+        <div class="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 lg:px-10 py-12 lg:py-16">
+            <div class="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12 lg:gap-10">
+                {# Col 1: Centered Brand Identity & Social Channels (4 cols) #}
+                {% set footerLogoWebp = convert_images.webpConvert2(asset('/assets/images/logo-footer.png'), '') %}
+                {% set zaloWebp = convert_images.webpConvert2(asset('/assets/images/zl.png'), '') %}
+                {% set zaloIconSrc = zaloWebp ? asset(zaloWebp) : asset('/assets/images/zl.png') %}
+                <div class="flex flex-col items-center text-center lg:col-span-4">
+                    <a href="{{ path('homepage') }}" title="{{ get_setting('siteName') }}" class="inline-block">
+                        <img src="{{ footerLogoWebp ? asset(footerLogoWebp) : asset('/assets/images/logo-footer.png') }}" alt="{{ get_setting('siteName') }}" width="160" height="112" class="mx-auto h-22 w-auto object-contain" loading="lazy" decoding="async">
+                    </a>
+                    <div class="mt-4 inline-flex items-center justify-center gap-2.5">
+                        <span class="h-px w-5 bg-[#C9A96E]" aria-hidden="true"></span>
+                        <span class="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#C9A96E]">Trực Tiếp Thi Công · Không Bán Thầu</span>
+                        <span class="h-px w-5 bg-[#C9A96E]" aria-hidden="true"></span>
+                    </div>
+                    <p class="mt-3.5 max-w-sm text-[13.5px] leading-[1.72] text-[#A8BAD0]">
+                        {{ get_setting('siteNameDescription')|striptags }}
+                    </p>
+                    <div class="mt-5 flex items-center justify-center gap-2">
+                        <a href="{{ get_setting('linkToFacebook') }}" target="_blank" rel="nofollow noreferrer" aria-label="Facebook" title="Facebook" class="inline-flex h-9 w-9 items-center justify-center rounded-[2px] border border-white/15 bg-white/[0.03] text-[#C8D6E7] transition-all duration-200 hover:border-[#C9A96E] hover:bg-white/[0.08] hover:text-[#EADBC0]">
+                            <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 9H16V6h-2.5C11.57 6 10 7.57 10 9.5V11H8v3h2v7h3v-7h2.5l.5-3H13v-1.5c0-.28.22-.5.5-.5Z"/></svg>
+                        </a>
+                        <a href="{{ get_setting('linkToYoutube') }}" target="_blank" rel="nofollow noreferrer" aria-label="YouTube" title="YouTube" class="inline-flex h-9 w-9 items-center justify-center rounded-[2px] border border-white/15 bg-white/[0.03] text-[#C8D6E7] transition-all duration-200 hover:border-[#C9A96E] hover:bg-white/[0.08] hover:text-[#EADBC0]">
+                            <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.58 7.19a2.5 2.5 0 0 0-1.76-1.77C18.25 5 12 5 12 5s-6.25 0-7.82.42a2.5 2.5 0 0 0-1.76 1.77C2 8.76 2 12 2 12s0 3.24.42 4.81a2.5 2.5 0 0 0 1.76 1.77C5.75 19 12 19 12 19s6.25 0 7.82-.42a2.5 2.5 0 0 0 1.76-1.77C22 15.24 22 12 22 12s0-3.24-.42-4.81ZM10 15V9l5.2 3-5.2 3Z"/></svg>
+                        </a>
+                        <a href="{{ get_setting('linkToLinkedin') }}" target="_blank" rel="nofollow noreferrer" aria-label="LinkedIn" title="LinkedIn" class="inline-flex h-9 w-9 items-center justify-center rounded-[2px] border border-white/15 bg-white/[0.03] text-[#C8D6E7] transition-all duration-200 hover:border-[#C9A96E] hover:bg-white/[0.08] hover:text-[#EADBC0]">
+                            <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.94 5a2 2 0 1 1-4-.002 2 2 0 0 1 4 .002ZM7 8.48H3V21h4V8.48Zm6.32 0H9.34V21h3.94v-6.57c0-3.66 4.77-4 4.77 0V21H22v-7.93c0-6.17-7.06-5.94-8.72-2.91l.04-1.68Z"/></svg>
+                        </a>
+                        <a href="https://m.me/minhduyconstruction" target="_blank" rel="nofollow noreferrer" aria-label="Messenger" title="Messenger" class="inline-flex h-9 w-9 items-center justify-center rounded-[2px] border border-white/15 bg-white/[0.03] text-[#C8D6E7] transition-all duration-200 hover:border-[#C9A96E] hover:bg-white/[0.08] hover:text-[#EADBC0]">
+                            <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.36 2 2 6.13 2 11.7c0 2.91 1.19 5.44 3.14 7.17.16.14.26.35.27.57l.05 1.78c.02.57.61.94 1.13.71l1.98-.87c.17-.08.36-.1.55-.06.91.25 1.87.38 2.88.38 5.64 0 10-4.13 10-9.7C22 6.13 17.64 2 12 2Zm6 7.46-2.93 4.67a1.5 1.5 0 0 1-2.17.4l-2.33-1.75a.6.6 0 0 0-.72 0l-3.15 2.4c-.42.32-.97-.18-.68-.63l2.93-4.67a1.5 1.5 0 0 1 2.17-.4l2.33 1.75a.6.6 0 0 0 .72 0l3.15-2.4c.42-.32.97.18.68.63Z"/></svg>
+                        </a>
+                    </div>
+                </div>
+
+                {# Col 2: Enterprise Links (2 cols) #}
+                <nav aria-label="Về doanh nghiệp" class="lg:col-span-2">
+                    <p class="border-b border-white/10 pb-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#C9A96E]">Doanh Nghiệp</p>
+                    <ul class="mt-4 space-y-2.5 text-[13.5px] text-[#B8C7DB]">
+                        <li><a href="{{ path('news_show', {'slug': 'gioi-thieu' }) }}" class="transition-colors hover:text-[#EADBC0]">Giới thiệu</a></li>
+                        <li><a href="{{ path('caculator_cost_construction') }}" class="transition-colors hover:text-[#EADBC0]">Dự toán chi phí</a></li>
+                        <li><a href="{{ path('news_show', {'slug': 'chinh-sach-bao-hanh' }) }}" class="transition-colors hover:text-[#EADBC0]">Chính sách bảo hành</a></li>
+                        <li><a href="{{ path('news_show', {'slug': 'tien-do-thanh-toan' }) }}" class="transition-colors hover:text-[#EADBC0]">Tiến độ thanh toán</a></li>
+                        <li><a href="{{ path('news_show', {'slug': 'tuyen-dung' }) }}" class="transition-colors hover:text-[#EADBC0]">Tuyển dụng</a></li>
+                        <li><a href="{{ path('news_show', {'slug': 'chinh-sach-bao-mat-thong-tin' }) }}" class="transition-colors hover:text-[#EADBC0]">Chính sách bảo mật</a></li>
+                        <li><a href="{{ path('contact') }}" class="transition-colors hover:text-[#EADBC0]">Liên hệ khảo sát</a></li>
+                    </ul>
+                </nav>
+
+                {# Col 3: Core Services (3 cols — unified clean editorial list) #}
+                <nav aria-label="Dịch vụ cốt lõi" class="lg:col-span-3">
+                    <p class="border-b border-white/10 pb-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#C9A96E]">Dịch Vụ Cốt Lõi</p>
+                    <div class="md-footer-keywords mt-4">
+                        {{ get_setting('topKeyword')|raw }}
+                    </div>
+                </nav>
+
+                {# Col 4: Direct Executive Contact (3 cols) #}
+                <div class="lg:col-span-3">
+                    <p class="border-b border-white/10 pb-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#C9A96E]">Liên Hệ Trực Tiếp</p>
+                    <ul class="mt-4 space-y-3.5 text-[13.5px] text-[#B8C7DB]">
+                        <li class="flex items-start gap-3">
+                            <svg class="mt-0.5 h-4 w-4 shrink-0 text-[#C9A96E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                            <div>
+                                <span class="block text-[10px] font-semibold uppercase tracking-[0.16em] text-[#8A9BB0]">Hotline tư vấn 24/7</span>
+                                <a href="tel:{{ get_setting('hotLine2') }}" class="mt-0.5 block text-lg font-semibold tabular-nums tracking-tight text-white transition-colors hover:text-[#EADBC0]">{{ get_setting('hotLine1') }}</a>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <svg class="mt-0.5 h-4 w-4 shrink-0 text-[#C9A96E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                            <span class="leading-relaxed">{{ get_setting('companyAddress') }}</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <svg class="h-4 w-4 shrink-0 text-[#C9A96E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                            <a href="mailto:{{ get_setting('emailContact') }}" class="text-white transition-colors hover:text-[#EADBC0]">{{ get_setting('emailContact') }}</a>
+                        </li>
+                        <li class="border-t border-white/10 pt-3 text-xs text-[#8A9BB0]">
+                            Thứ 2 – Thứ 7: 7:30 – 17:30 · Khảo sát miễn phí TP.HCM
+                        </li>
+                    </ul>
+                    {% set dmcaHtml = get_setting('dmcaScript') %}
+                    {% if dmcaHtml is not empty %}
+                        <div class="mt-4 inline-flex items-center gap-3 rounded-[2px] border border-white/12 bg-white/[0.04] px-3 py-2 [&_a]:inline-flex [&_a]:items-center [&_img]:block [&_img]:h-8 [&_img]:w-auto">
+                            {{ dmcaHtml|replace({
+                                'src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src=': 'loading="lazy" decoding="async" src=',
+                                "src='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==' data-src=": 'loading="lazy" decoding="async" src='
+                            })|raw }}
+                            <span class="border-l border-white/12 pl-3 text-[11px] leading-tight text-[#A8BAD0]">
+                                Nội dung được<br>bảo vệ bản quyền
+                            </span>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="relative z-10 border-t border-white/10 bg-[#040A14] py-4">
+            <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-5 text-xs text-[#8A9BB0] sm:flex-row sm:px-8 lg:px-10">
+                <p>© {{ "now"|date('Y') }} <a href="{{ path('homepage') }}" class="font-medium text-white transition-colors hover:text-[#EADBC0]">Xây Dựng Minh Duy</a>. Bảo lưu mọi quyền.</p>
+                <p>Thiết kế &amp; Thi công trực tiếp tại TP.HCM &amp; các tỉnh phía Nam.</p>
+            </div>
+        </div>
+    </footer>
+
+    {# Desktop Floating Utility Sidebar (Compact 44px Icon Rail — reveals cleanly after Hero on Homepage) #}
+    <aside id="floating-contact-rail" aria-label="Liên hệ nhanh và cuộn đầu trang" class="fixed bottom-6 right-4 z-40 hidden flex-col items-center gap-2.5 transition-all duration-300 lg:flex">
+        <a
+            href="tel:{{ get_setting('hotLine2') }}"
+            title="Hotline {{ get_setting('hotLine1') }}"
+            aria-label="Gọi Hotline {{ get_setting('hotLine1') }}"
+            class="call-now group relative inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#1E3A5F] bg-[#1E3A5F] text-white shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#11233B]"
+        >
+            <svg class="pointer-events-none h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            <span class="pointer-events-none absolute right-[52px] whitespace-nowrap rounded-[5px] bg-[#0E1E33] px-3 py-1.5 text-xs font-semibold tabular-nums text-white opacity-0 shadow-md transition-all duration-150 group-hover:opacity-100">
+                Hotline {{ get_setting('hotLine1') }}
+            </span>
+        </a>
+
+        <a
+            href="https://zalo.me/{{ get_setting('hotLine1')|replace({'.': ''}) }}"
+            target="_blank"
+            rel="nofollow noreferrer"
+            title="Chat Zalo tư vấn"
+            aria-label="Chat Zalo tư vấn"
+            class="call-zalo group relative inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#D8E2EE] bg-white text-[#0068FF] shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0068FF]"
+        >
+            <img src="{{ zaloIconSrc }}" alt="Zalo" width="22" height="22" loading="lazy" decoding="async" class="pointer-events-none h-5.5 w-5.5 object-contain">
+            <span class="pointer-events-none absolute right-[52px] whitespace-nowrap rounded-[5px] bg-[#0E1E33] px-3 py-1.5 text-xs font-semibold text-white opacity-0 shadow-md transition-all duration-150 group-hover:opacity-100">
+                Nhắn Zalo tư vấn
+            </span>
+        </a>
+
+        <a
+            href="https://m.me/minhduyconstruction"
+            target="_blank"
+            rel="nofollow noreferrer"
+            title="Chat Facebook Messenger"
+            aria-label="Chat Facebook Messenger"
+            class="call-facebook group relative inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#D8E2EE] bg-white text-[#0084FF] shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0084FF]"
+        >
+            <svg class="pointer-events-none h-5.5 w-5.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.36 2 2 6.13 2 11.7c0 2.91 1.19 5.44 3.14 7.17.16.14.26.35.27.57l.05 1.78c.02.57.61.94 1.13.71l1.98-.87c.17-.08.36-.1.55-.06.91.25 1.87.38 2.88.38 5.64 0 10-4.13 10-9.7C22 6.13 17.64 2 12 2Zm6 7.46-2.93 4.67a1.5 1.5 0 0 1-2.17.4l-2.33-1.75a.6.6 0 0 0-.72 0l-3.15 2.4c-.42.32-.97-.18-.68-.63l2.93-4.67a1.5 1.5 0 0 1 2.17-.4l2.33 1.75a.6.6 0 0 0 .72 0l3.15-2.4c.42-.32.97.18.68.63Z"/></svg>
+            <span class="pointer-events-none absolute right-[52px] whitespace-nowrap rounded-[5px] bg-[#0E1E33] px-3 py-1.5 text-xs font-semibold text-white opacity-0 shadow-md transition-all duration-150 group-hover:opacity-100">
+                Chat Messenger
+            </span>
+        </a>
+
+        <button
+            id="btn-scroll-top"
+            type="button"
+            aria-label="Lên đầu trang"
+            title="Lên đầu trang"
+            class="group pointer-events-none relative inline-flex h-11 w-11 translate-y-2 items-center justify-center rounded-full border border-[#D8E2EE] bg-white text-[#11233B] opacity-0 shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[#1E3A5F] hover:bg-[#1E3A5F] hover:text-white cursor-pointer"
+        >
+            <svg class="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+            <span class="pointer-events-none absolute right-[52px] whitespace-nowrap rounded-[5px] bg-[#0E1E33] px-3 py-1.5 text-xs font-semibold text-white opacity-0 shadow-md transition-all duration-150 group-hover:opacity-100">
+                Lên đầu trang
+            </span>
+        </button>
+    </aside>
+
+    {# Mobile Floating Click-to-Top Button #}
+    <button
+        id="btn-scroll-top-mobile"
+        type="button"
+        aria-label="Lên đầu trang"
+        title="Lên đầu trang"
+        class="pointer-events-none fixed bottom-16 right-3 z-40 inline-flex h-10 w-10 translate-y-2 items-center justify-center rounded-full border border-[#D8E2EE] bg-white/95 text-[#11233B] opacity-0 shadow-md transition-all duration-200 hover:bg-[#1E3A5F] hover:text-white lg:hidden cursor-pointer"
+    >
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+    </button>
+
+    {# Clean Mobile Bottom Conversion Bar (Hotline · Zalo · Messenger · Khảo sát) #}
+    <aside aria-label="Liên hệ nhanh di động" class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-white/15 bg-[#0E1E33] text-white shadow-[0_-6px_20px_rgba(10,22,40,0.28)] lg:hidden">
+        <a href="tel:{{ get_setting('hotLine2') }}" class="call-now flex h-14 flex-col items-center justify-center gap-0.5 border-r border-white/10 text-[11px] font-semibold">
+            <svg class="pointer-events-none h-4 w-4 text-[#8FB2DB]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            <span class="pointer-events-none">Gọi ngay</span>
+        </a>
+        <a href="https://zalo.me/{{ get_setting('hotLine1')|replace({'.': ''}) }}" target="_blank" rel="nofollow noreferrer" class="call-zalo flex h-14 flex-col items-center justify-center gap-0.5 border-r border-white/10 text-[11px] font-semibold">
+            <img src="{{ zaloIconSrc }}" alt="Zalo" width="16" height="16" loading="lazy" decoding="async" class="pointer-events-none h-4 w-4 object-contain">
+            <span class="pointer-events-none">Zalo</span>
+        </a>
+        <a href="https://m.me/minhduyconstruction" target="_blank" rel="nofollow noreferrer" class="call-facebook flex h-14 flex-col items-center justify-center gap-0.5 border-r border-white/10 text-[11px] font-semibold">
+            <svg class="pointer-events-none h-4 w-4 text-[#60B0FF]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.36 2 2 6.13 2 11.7c0 2.91 1.19 5.44 3.14 7.17.16.14.26.35.27.57l.05 1.78c.02.57.61.94 1.13.71l1.98-.87c.17-.08.36-.1.55-.06.91.25 1.87.38 2.88.38 5.64 0 10-4.13 10-9.7C22 6.13 17.64 2 12 2Zm6 7.46-2.93 4.67a1.5 1.5 0 0 1-2.17.4l-2.33-1.75a.6.6 0 0 0-.72 0l-3.15 2.4c-.42.32-.97-.18-.68-.63l2.93-4.67a1.5 1.5 0 0 1 2.17-.4l2.33 1.75a.6.6 0 0 0 .72 0l3.15-2.4c.42-.32.97.18.68.63Z"/></svg>
+            <span class="pointer-events-none">Messenger</span>
+        </a>
+        <a href="{{ path('contact') }}" class="chat-us call-contact flex h-14 flex-col items-center justify-center gap-0.5 bg-[#1E3A5F] text-[11px] font-semibold text-white">
+            <svg class="pointer-events-none h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span class="pointer-events-none">Khảo sát</span>
+        </a>
+    </aside>
+
+    {{ get_setting('facebookMessenger')|raw }}
+    <script defer src="{{ asset('assets/js/front/nav.js') }}"></script>
+    {% block page_scripts %}
+        <script defer src="{{ asset('assets/js/front/home.js') }}"></script>
+    {% endblock %}
+</body>
+</html>

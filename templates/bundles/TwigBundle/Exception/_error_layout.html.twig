@@ -1,0 +1,156 @@
+{% extends 'layout_home.html.twig' %}
+
+{% set errCode = error_code|default(status_code|default('404')) %}
+{% set errTitle = error_title|default('Không Tìm Thấy Trang Bạn Yêu Cầu') %}
+{% set errDesc = error_description|default('Đường dẫn bạn truy cập có thể đã được thay đổi, di chuyển hoặc không còn tồn tại trên hệ thống Xây Dựng Minh Duy.') %}
+{% set errBadge = error_badge|default('Thông Báo Hệ Thống · Mã HTTP ' ~ errCode) %}
+{% set errShowSearch = error_show_search|default(false) %}
+{% set heroBgRaw = asset('/assets/images/xay-nha-tron-goi-nha-pho-3-tang.jpg') %}
+{% set heroBgWebp = convert_images.webpConvert2(heroBgRaw, '') %}
+{% set heroDisplayImg = heroBgWebp ? asset(heroBgWebp) : heroBgRaw %}
+
+{% block title %}Lỗi {{ errCode }} — {{ errTitle }} | Xây Dựng Minh Duy{% endblock %}
+{% block description %}{{ errDesc }}{% endblock %}
+
+{% block robots %}
+    <meta name="robots" content="noindex, nofollow">
+{% endblock %}
+
+{% block canonical %}{% endblock %}
+
+{% block site_header %}
+    {% include 'layout/site_header.html.twig' with { header_overlay: false } %}
+{% endblock %}
+
+{% block page_scripts %}{% endblock %}
+
+{% block body %}
+    {# ================================================================
+       1. QUIET LUXURY ARCHITECTURAL ERROR HERO
+       ================================================================ #}
+    <section class="relative overflow-hidden bg-[#071120] py-14 lg:py-20 text-white">
+        <div class="pointer-events-none absolute inset-0" aria-hidden="true">
+            <img
+                src="{{ heroDisplayImg }}"
+                alt=""
+                width="1600"
+                height="900"
+                decoding="async"
+                class="h-full w-full object-cover object-[68%_22%]"
+            >
+            <div class="absolute inset-0 bg-gradient-to-r from-[#071120]/97 via-[#0E2038]/92 to-[#163052]/75"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#071120]/94 via-transparent to-[#071120]/50"></div>
+            <div
+                class="absolute inset-0 opacity-[0.04]"
+                style="background-image: linear-gradient(to right, #FFFFFF 1px, transparent 1px), linear-gradient(to bottom, #FFFFFF 1px, transparent 1px); background-size: 64px 64px;"
+            ></div>
+        </div>
+
+        <div class="relative z-10 mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
+            <div class="mb-4 inline-flex items-center gap-3">
+                <span class="h-px w-8 bg-[#C9A96E]" aria-hidden="true"></span>
+                <span class="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#C9A96E]">
+                    {{ errBadge }}
+                </span>
+                <span class="h-px w-8 bg-[#C9A96E]" aria-hidden="true"></span>
+            </div>
+
+            <p class="font-display text-7xl font-medium leading-none tracking-[-0.03em] tabular-nums text-[#EADBC0] sm:text-8xl" aria-hidden="true">
+                {{ errCode }}
+            </p>
+
+            <h1 class="mt-4 font-display text-3xl font-medium leading-[1.18] tracking-[-0.015em] text-white sm:text-4xl">
+                {{ errTitle }}
+            </h1>
+
+            <p class="mx-auto mt-4 max-w-2xl text-[15px] leading-[1.75] text-[#D2DFEE] sm:text-[16px]">
+                {{ errDesc }}
+            </p>
+
+            {% if errShowSearch %}
+                <form action="{{ path('news_search') }}" method="get" role="search" aria-label="Tìm kiếm nội dung trên website" class="mx-auto mt-7 flex max-w-xl flex-col gap-2.5 sm:flex-row">
+                    <label for="error-search-input" class="sr-only">Tìm bài viết, bảng giá hoặc dịch vụ</label>
+                    <input
+                        id="error-search-input"
+                        type="search"
+                        name="q"
+                        placeholder="Tìm bảng giá, dịch vụ xây nhà, mẫu nhà đẹp..."
+                        class="h-12 flex-1 rounded-[2px] border border-white/20 bg-white/10 px-4 text-sm text-white placeholder:text-[#B8C7DB] backdrop-blur-xs focus:border-[#C9A96E] focus:bg-[#0B1829]/80 focus:outline-none"
+                    >
+                    <button type="submit" class="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-[2px] bg-white px-6 text-sm font-semibold text-[#0B1829] transition-colors hover:bg-[#F5EFE4] cursor-pointer">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                        <span>Tìm kiếm</span>
+                    </button>
+                </form>
+            {% endif %}
+
+            <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
+                <a href="{{ path('homepage') }}" class="inline-flex h-11 items-center justify-center gap-2 rounded-[2px] bg-white px-6 text-sm font-semibold text-[#0B1829] transition-colors hover:bg-[#F5EFE4]">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+                    <span>Quay về trang chủ</span>
+                </a>
+                <a href="{{ path('contact') }}" class="inline-flex h-11 items-center justify-center gap-2 rounded-[2px] border border-white/25 bg-white/5 px-6 text-sm font-semibold text-white transition-colors hover:border-[#C9A96E] hover:bg-white/10 hover:text-[#EADBC0]">
+                    <span>Liên hệ kỹ sư tư vấn</span>
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    {# ================================================================
+       2. HELPFUL QUICK-NAVIGATION RECOVERY CARDS
+       ================================================================ #}
+    <section class="bg-[#F7F9FB] py-10 lg:py-14">
+        <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-3 lg:gap-5">
+                <a href="{{ path('caculator_cost_construction') }}" class="group flex flex-col justify-between rounded-[2px] border border-[#DCE4EE] bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#C9A96E] hover:shadow-[0_12px_28px_rgba(14,23,36,0.06)]">
+                    <div>
+                        <span class="block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#7D5E26]">Công cụ trực tuyến</span>
+                        <h2 class="mt-1.5 font-display text-xl font-medium text-[#0E1724] transition-colors group-hover:text-[#1E3A5F]">
+                            Dự Toán Chi Phí Xây Dựng
+                        </h2>
+                        <p class="mt-2 text-xs leading-relaxed text-[#526071]">
+                            Tự tính nhanh tổng diện tích quy đổi và ngân sách xây dựng nhà phố, biệt thự, nhà cấp 4.
+                        </p>
+                    </div>
+                    <span class="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E3A5F]">
+                        <span>Tính chi phí ngay</span>
+                        <svg class="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+                    </span>
+                </a>
+
+                <a href="{{ path('list_category', {'level1': 'xay-dung', 'level2': 'xay-nha-tron-goi'}) }}" class="group flex flex-col justify-between rounded-[2px] border border-[#DCE4EE] bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#C9A96E] hover:shadow-[0_12px_28px_rgba(14,23,36,0.06)]">
+                    <div>
+                        <span class="block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#7D5E26]">Dịch vụ cốt lõi</span>
+                        <h2 class="mt-1.5 font-display text-xl font-medium text-[#0E1724] transition-colors group-hover:text-[#1E3A5F]">
+                            Xây Nhà Trọn Gói Minh Duy
+                        </h2>
+                        <p class="mt-2 text-xs leading-relaxed text-[#526071]">
+                            Trực tiếp thiết kế &amp; thi công không bán thầu, minh bạch vật tư và tiến độ từng giai đoạn.
+                        </p>
+                    </div>
+                    <span class="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E3A5F]">
+                        <span>Xem dịch vụ</span>
+                        <svg class="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+                    </span>
+                </a>
+
+                <a href="tel:{{ get_setting('hotLine2') }}" class="group flex flex-col justify-between rounded-[2px] border border-[#1E3A5F] bg-gradient-to-b from-[#071120] via-[#0E2038] to-[#163052] p-5 text-white transition-all duration-200 hover:-translate-y-0.5">
+                    <div>
+                        <span class="block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#C9A96E]">Hỗ trợ trực tiếp 24/7</span>
+                        <h2 class="mt-1.5 font-display text-xl font-medium text-white">
+                            Hotline Kỹ Sư Phụ Trách
+                        </h2>
+                        <p class="mt-2 text-xs leading-relaxed text-[#C2D2E4]">
+                            Gọi trực tiếp cho đội ngũ Xây Dựng Minh Duy để được giải đáp và gửi tài liệu bạn đang tìm.
+                        </p>
+                    </div>
+                    <span class="mt-4 inline-flex items-center gap-1.5 text-base font-bold tabular-nums text-[#EADBC0]">
+                        <span>{{ get_setting('hotLine1') }}</span>
+                        <svg class="h-4 w-4 transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+                    </span>
+                </a>
+            </div>
+        </div>
+    </section>
+{% endblock %}

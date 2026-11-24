@@ -46,9 +46,9 @@ class Contact
     private $phone;
 
     /**
-     * @var string
+     * @var string|null
      *
-     * @ORM\Column(name="email", type="string", length=255)
+     * @ORM\Column(name="email", type="string", length=255, nullable=true)
      */
     private $email;
 
@@ -58,6 +58,13 @@ class Contact
      * @ORM\Column(name="contents", type="text")
      */
     private $contents;
+
+    /**
+     * @var string|null
+     *
+     * @ORM\Column(name="sourcePage", type="string", length=255, nullable=true)
+     */
+    private $sourcePage;
 
     /**
      * @var \DateTime
@@ -205,6 +212,30 @@ class Contact
     public function getContents()
     {
         return $this->contents;
+    }
+
+    /**
+     * Set sourcePage
+     *
+     * @param string|null $sourcePage
+     *
+     * @return Contact
+     */
+    public function setSourcePage($sourcePage)
+    {
+        $this->sourcePage = $sourcePage;
+
+        return $this;
+    }
+
+    /**
+     * Get sourcePage
+     *
+     * @return string|null
+     */
+    public function getSourcePage()
+    {
+        return $this->sourcePage;
     }
 
     /**

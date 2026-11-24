@@ -1,22 +1,6 @@
-{% extends 'layout.html.twig' %}
-
-{% block body %}
-    <div class="container wrapper-container">
-        <div class="row">
-            <div class="col-12 col-md-12 col-lg-12">
-                <div class="error">
-                    <h1 class="text-danger text-center">
-                        {{ 'http_error.name'|trans({ '%status_code%': status_code }) }}
-                    </h1>
-
-                    <p class="lead text-center">
-                        {{ 'http_error.description'|trans({ '%status_code%': status_code }) }}
-                    </p>
-                    <p class="text-center">
-                        {{ 'http_error.suggestion'|trans({ '%url%': path('homepage') })|raw }}
-                    </p>
-                </div>
-            </div>
-        </div>
-    </div>
-{% endblock %}
+{% set error_code = status_code|default('Lỗi') %}
+{% set error_badge = 'Thông Báo Hệ Thống · HTTP ' ~ status_code|default('') %}
+{% set error_title = 'Không Thể Hoàn Tất Yêu Cầu Lúc Này' %}
+{% set error_description = 'Đã phát sinh lỗi trong quá trình tải trang (HTTP ' ~ status_code|default('Error') ~ '). Vui lòng thử lại sau ít phút hoặc quay về trang chủ Xây Dựng Minh Duy.' %}
+{% set error_show_search = true %}
+{% extends '@Twig/Exception/_error_layout.html.twig' %}
