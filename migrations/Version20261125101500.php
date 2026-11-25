@@ -35,8 +35,8 @@ class Version20261125101500 extends MigrationHelper
                 break;
             }
         }
-        if (!$hasCategoryFk && $schema->hasTable('news_category')) {
-            $this->addSql('ALTER TABLE `comment` ADD CONSTRAINT FK_COMMENT_CATEGORY FOREIGN KEY (`category_id`) REFERENCES `news_category` (`id`) ON DELETE CASCADE');
+        if (!$hasCategoryFk && $schema->hasTable('newscategory')) {
+            $this->addSql('ALTER TABLE `comment` ADD CONSTRAINT FK_COMMENT_CATEGORY FOREIGN KEY (`category_id`) REFERENCES `newscategory` (`id`) ON DELETE CASCADE');
         }
     }
 
