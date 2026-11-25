@@ -103,13 +103,43 @@ class NewsController extends AbstractController
                 return $this->redirect($baseUrl, 301);
             }
 
+            $rating = $this->getRatingSummaryByTarget((int) $currentCategory->getId(), Rating::TARGET_CATEGORY);
+            $comments = $this->findApprovedCommentsByCategory($currentCategory);
+            $commentThreads = $this->buildCommentThreads($comments);
+            $form = $this->renderFormComment(null, $currentCategory);
+            $clusterPostCount = (int) $em->getRepository(News::class)
+                ->createQueryBuilder('n')
+                ->select('COUNT(DISTINCT n.id)')
+                ->leftJoin('n.category', 't')
+                ->where('t.id IN (:listCategoriesIds)')
+                ->andWhere('n.status = :status')
+                ->andWhere('n.postType = :postType')
+                ->setParameter('listCategoriesIds', array_values(array_unique($listCategoriesIds)))
+                ->setParameter('status', News::STATUS_PUBLISHED)
+                ->setParameter('postType', 'post')
+                ->getQuery()
+                ->getSingleScalarResult();
+
+            $archiveUrl = !empty($level2)
+                ? $this->generateUrl('list_category_articles', array('level1' => $level1, 'level2' => $level2))
+                : $this->generateUrl('news_category_articles', array('level1' => $level1));
+
             return $this->render('news/landing.html.twig', [
                 'baseUrl' => $baseUrl,
+                'archiveUrl' => $archiveUrl,
+                'clusterPostCount' => $clusterPostCount,
                 'category' => $currentCategory,
                 'contentsLazy' => $this->lazyloadHtmlContent(
                     (string) $currentCategory->getContent(),
                     (string) ($currentCategory->getTitleLandingPage() ?: $currentCategory->getName())
                 ),
+                'rating' => $rating['display'],
+                'ratingPercent' => $rating['percent'],
+                'ratingValue' => $rating['value'],
+                'ratingCount' => $rating['count'],
+                'comments' => $comments,
+                'commentThreads' => $commentThreads,
+                'form' => $form->createView(),
             ]);
         }
 
@@ -140,6 +170,102 @@ class NewsController extends AbstractController
             'category' => $currentCategory,
             'listCategories' => count($listCategories) > 0 ? $listCategories : NULL,
             'pagination' => $pagination
+        ]);
+    }
+
+    /**
+     * Render paginated cluster article archive (/bai-viet) for a landing-page category.
+     * SEO policy: noindex, follow + self-referencing canonical + internal link back to Pillar page.
+     * Non-landing categories 301 redirect to their primary category URL to avoid duplicate content.
+     */
+    public function listArticlesAction($level1, $level2 = null, $page = 1)
+    {
+        $em = $this->getDoctrine()->getManager();
+        $categoryRepository = $em->getRepository(NewsCategory::class);
+        $category = $categoryRepository->findOneBy(array('url' => $level1, 'enable' => true));
+
+        if (!$category) {
+            throw $this->createNotFoundException("The item does not exist");
+        }
+
+        $currentCategory = $category;
+        $listCategories = array();
+        $listCategoriesIds = array($category->getId());
+
+        if (!empty($level2)) {
+            $subCategory = $categoryRepository->findOneBy(array('url' => $level2, 'enable' => true));
+
+            if (!$subCategory) {
+                throw $this->createNotFoundException("The item does not exist");
+            }
+
+            if (!is_object($subCategory->getParentcat()) || $subCategory->getParentcat()->getId() != $category->getId()) {
+                return $this->redirectToRoute('homepage', [], 301);
+            }
+
+            $currentCategory = $subCategory;
+            $listCategoriesIds = array($subCategory->getId());
+        } else {
+            $listCategories = $categoryRepository
+                ->createQueryBuilder('c')
+                ->where('c.parentcat = :parentcat')
+                ->andWhere('c.enable = :enabled')
+                ->setParameter('parentcat', $category)
+                ->setParameter('enabled', true)
+                ->orderBy('c.name', 'ASC')
+                ->getQuery()
+                ->getResult();
+
+            foreach ($listCategories as $value) {
+                $listCategoriesIds[] = $value->getId();
+            }
+        }
+
+        $pillarUrl = !empty($level2)
+            ? $this->generateUrl('list_category', array('level1' => $level1, 'level2' => $level2), UrlGeneratorInterface::ABSOLUTE_URL)
+            : $this->generateUrl('news_category', array('level1' => $level1), UrlGeneratorInterface::ABSOLUTE_URL);
+
+        // Non-landing categories already list their posts at the primary URL -> 301 redirect to avoid duplication
+        if (trim((string) $currentCategory->getContent()) === '') {
+            return $this->redirect($pillarUrl, 301);
+        }
+
+        $currentPage = max(1, (int) $page);
+        $baseUrl = !empty($level2)
+            ? $this->generateUrl('list_category_articles', array('level1' => $level1, 'level2' => $level2), UrlGeneratorInterface::ABSOLUTE_URL)
+            : $this->generateUrl('news_category_articles', array('level1' => $level1), UrlGeneratorInterface::ABSOLUTE_URL);
+        $canonicalUrl = $currentPage > 1 ? ($baseUrl . '/' . $currentPage) : $baseUrl;
+
+        $ordering = $this->resolveCategoryOrdering($currentCategory, $category);
+
+        $query = $em->getRepository(News::class)
+            ->createQueryBuilder('n')
+            ->select('DISTINCT n')
+            ->leftJoin('n.category', 't')
+            ->where('t.id IN (:listCategoriesIds)')
+            ->andWhere('n.status = :status')
+            ->andWhere('n.postType = :postType')
+            ->setParameter('listCategoriesIds', array_values(array_unique($listCategoriesIds)))
+            ->setParameter('status', News::STATUS_PUBLISHED)
+            ->setParameter('postType', 'post')
+            ->orderBy('n.' . $ordering['field'], $ordering['direction'])
+            ->getQuery();
+
+        $paginator = $this->get('knp_paginator');
+        $pagination = $paginator->paginate(
+            $query,
+            $currentPage,
+            $this->get('settings_manager')->get('numberRecordOnPage') ?: 10
+        );
+
+        return $this->render('news/list.html.twig', [
+            'baseUrl' => $baseUrl,
+            'canonicalUrl' => $canonicalUrl,
+            'pillarUrl' => $pillarUrl,
+            'isLandingArchive' => true,
+            'category' => $currentCategory,
+            'listCategories' => count($listCategories) > 0 ? $listCategories : NULL,
+            'pagination' => $pagination,
         ]);
     }
 
@@ -402,14 +528,36 @@ class NewsController extends AbstractController
             ->getResult();
     }
 
+    private function findApprovedCommentsByCategory(NewsCategory $category)
+    {
+        return $this->getDoctrine()
+            ->getRepository(Comment::class)
+            ->createQueryBuilder('c')
+            ->leftJoin('c.parent', 'parentComment')
+            ->addSelect('parentComment')
+            ->where('c.category = :category')
+            ->andWhere('c.approved = :approved')
+            ->setParameter('category', $category)
+            ->setParameter('approved', true)
+            ->orderBy('c.createdAt', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
     private function getRatingSummary(News $post)
+    {
+        return $this->getRatingSummaryByTarget((int) $post->getId(), Rating::TARGET_NEWS);
+    }
+
+    private function getRatingSummaryByTarget(int $targetId, string $targetType = Rating::TARGET_NEWS): array
     {
         $rating = $this->getDoctrine()->getManager()->createQuery(
             'SELECT AVG(r.rating) as ratingValue, COUNT(r) as ratingCount
             FROM App\Entity\Rating r
-            WHERE r.news_id = :news_id'
+            WHERE r.news_id = :target_id AND r.targetType = :target_type'
         )
-            ->setParameter('news_id', $post->getId())
+            ->setParameter('target_id', $targetId)
+            ->setParameter('target_type', $targetType)
             ->setMaxResults(1)
             ->getOneOrNullResult();
 
@@ -738,29 +886,74 @@ class NewsController extends AbstractController
     }
 
     /**
-     * @Route("/rating", name="rating")
-     * 
-     * @return JSON
+     * @Route("/rating", name="rating", methods={"POST"})
+     *
+     * Supports posts, 1_column landing posts, static pages (targetType='news'),
+     * and category landing pages (targetType='category').
+     *
+     * @return Response
      */
     public function ratingAction(Request $request)
     {
         $em = $this->getDoctrine()->getManager();
 
+        $targetType = trim((string) $request->request->get('targetType', Rating::TARGET_NEWS));
+        if (!in_array($targetType, array(Rating::TARGET_NEWS, Rating::TARGET_CATEGORY), true)) {
+            $targetType = Rating::TARGET_NEWS;
+        }
+
+        $targetId = (int) ($request->request->get('targetId') ?: $request->request->get('newsId'));
+        $ratingScore = (int) $request->request->get('rating');
+
+        if ($targetId <= 0 || $ratingScore < 1 || $ratingScore > 5) {
+            return new Response(
+                json_encode(array(
+                    'status' => 'error',
+                    'message' => 'Thông tin đánh giá không hợp lệ.',
+                ), JSON_UNESCAPED_UNICODE),
+                422,
+                array('Content-Type' => 'application/json')
+            );
+        }
+
+        $targetExists = $targetType === Rating::TARGET_CATEGORY
+            ? (bool) $em->getRepository(NewsCategory::class)->find($targetId)
+            : (bool) $em->getRepository(News::class)->find($targetId);
+
+        if (!$targetExists) {
+            return new Response(
+                json_encode(array(
+                    'status' => 'error',
+                    'message' => 'Không tìm thấy nội dung cần đánh giá.',
+                ), JSON_UNESCAPED_UNICODE),
+                404,
+                array('Content-Type' => 'application/json')
+            );
+        }
+
         $rating = new Rating();
-        $rating->setNewsId($request->request->get('newsId'));
-        $rating->setRating($request->request->get('rating'));
+        $rating->setTargetType($targetType);
+        $rating->setNewsId($targetId);
+        $rating->setRating($ratingScore);
 
         $em->persist($rating);
-
         $em->flush();
+
+        $summary = $this->getRatingSummaryByTarget($targetId, $targetType);
 
         return new Response(
             json_encode(
                 array(
                     'status' => 'success',
-                    'message' => 'Cảm ơn đánh giá của bạn'
-                )
-            )
+                    'message' => 'Cảm ơn đánh giá của bạn',
+                    'rating' => $summary['display'],
+                    'ratingValue' => $summary['value'],
+                    'ratingCount' => $summary['count'],
+                ),
+                JSON_UNESCAPED_UNICODE
+            ),
+            200,
+            array('Content-Type' => 'application/json')
         );
     }
 
@@ -952,15 +1145,20 @@ class NewsController extends AbstractController
     }
 
     /**
-     * Render the form comment of news
-     * 
-     * @return Form
+     * Render the comment form for a News (post / 1_column landing / page) or NewsCategory (category landing page).
+     *
+     * @return \Symfony\Component\Form\FormInterface
      **/
-    private function renderFormComment($post)
+    private function renderFormComment(?News $post = null, ?NewsCategory $category = null)
     {
         $comment = new Comment();
         $comment->setIp($this->container->get('request_stack')->getCurrentRequest()->getClientIp());
-        $comment->setNews($post);
+        if ($post) {
+            $comment->setNews($post);
+        }
+        if ($category) {
+            $comment->setCategory($category);
+        }
 
         $form = $this->createFormBuilder($comment, array(
             'csrf_protection' => false,
@@ -972,20 +1170,21 @@ class NewsController extends AbstractController
                 'attr' => array('rows' => '7')
             ))
             ->add('author', TextType::class, array('label' => 'label.author'))
-            ->add('phone', TextType::class, array('label' => 'label.phone'))
+            ->add('phone', TextType::class, array('label' => 'label.phone', 'required' => false))
             ->add('ip', HiddenType::class)
-            ->add('news_id', HiddenType::class, array('mapped' => false, 'data' => $post->getId()))
+            ->add('news_id', HiddenType::class, array('mapped' => false, 'required' => false, 'data' => $post ? $post->getId() : ''))
+            ->add('category_id', HiddenType::class, array('mapped' => false, 'required' => false, 'data' => $category ? $category->getId() : ''))
             ->add('comment_id', HiddenType::class, array('mapped' => false, 'required' => false))
-            ->add('send', ButtonType::class, array('label' => 'label.send'))
+            ->add('send', SubmitType::class, array('label' => 'label.send'))
             ->getForm();
 
         return $form;
     }
 
     /**
-     * Handle form comment for post
-     * 
-     * @return JSON
+     * Handle AJAX comment form for posts, pages, 1_column landing posts, and category landing pages.
+     *
+     * @return Response
      **/
     public function handleCommentFormAction(Request $request, MailerInterface $mailer)
     {
@@ -1003,10 +1202,13 @@ class NewsController extends AbstractController
             $em = $this->getDoctrine()->getManager();
             $submittedData = (array) ($request->request->all()['form'] ?? array());
             $newsId = isset($submittedData['news_id']) ? (int) $submittedData['news_id'] : 0;
+            $categoryId = isset($submittedData['category_id']) ? (int) $submittedData['category_id'] : 0;
             $parentId = isset($submittedData['comment_id']) ? (int) $submittedData['comment_id'] : 0;
-            $news = $em->getRepository(News::class)->find($newsId);
 
-            if (!$news) {
+            $news = $newsId > 0 ? $em->getRepository(News::class)->find($newsId) : null;
+            $category = (!$news && $categoryId > 0) ? $em->getRepository(NewsCategory::class)->find($categoryId) : null;
+
+            if (!$news && !$category) {
                 return new Response(
                     json_encode(
                         array(
@@ -1017,7 +1219,12 @@ class NewsController extends AbstractController
                 );
             }
 
-            $comment->setNews($news);
+            if ($news) {
+                $comment->setNews($news);
+            }
+            if ($category) {
+                $comment->setCategory($category);
+            }
             $comment->setIp($request->getClientIp());
 
             $form = $this->createFormBuilder($comment, array(
@@ -1025,21 +1232,26 @@ class NewsController extends AbstractController
             ))
                 ->add('content', TextareaType::class)
                 ->add('author', TextType::class)
-                ->add('phone', TextType::class)
+                ->add('phone', TextType::class, array('required' => false))
                 ->add('ip', HiddenType::class)
-                ->add('news_id', HiddenType::class, array('mapped' => false))
+                ->add('news_id', HiddenType::class, array('mapped' => false, 'required' => false))
+                ->add('category_id', HiddenType::class, array('mapped' => false, 'required' => false))
                 ->add('comment_id', HiddenType::class, array('mapped' => false, 'required' => false))
                 ->getForm();
 
             $form->handleRequest($request);
             $comment->setNews($news);
+            $comment->setCategory($category);
+            $comment->setPhone(trim((string) $comment->getPhone()));
             $comment->setIp($request->getClientIp());
 
             if ($form->isSubmitted()) {
                 if ($parentId > 0) {
                     $parent = $em->getRepository(Comment::class)->find($parentId);
 
-                    if ($parent && $parent->getNewsId() === $news->getId()) {
+                    $sameNews = $news && $parent && $parent->getNewsId() === $news->getId();
+                    $sameCategory = $category && $parent && $parent->getCategoryId() === $category->getId();
+                    if ($sameNews || $sameCategory) {
                         $comment->setParent($parent);
                     }
                 }

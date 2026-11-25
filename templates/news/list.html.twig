@@ -1,9 +1,17 @@
 {% extends 'layout_home.html.twig' %}
 
 {% set currentYear = "now"|date('Y') %}
-{% set seoTitle = (category.getPageTitle() is not null ? category.getPageTitle() : category.getName())|replace({'%YEAR%': currentYear}) %}
-{% set seoDesc = (category.getPageDescription() is not null ? category.getPageDescription() : category.getName())|replace({'%YEAR%': currentYear}) %}
-{% set heroTitle = (category.getTitleLandingPage() is not null and category.getTitleLandingPage()|trim != '' ? category.getTitleLandingPage() : category.getName())|replace({'%YEAR%': currentYear}) %}
+{% set isArchive = isLandingArchive|default(false) %}
+{% set pageSuffix = pagination.currentPageNumber > 1 ? ' - Trang ' ~ pagination.currentPageNumber : '' %}
+{% set seoTitle = isArchive
+    ? ('Bài viết & Cẩm nang: ' ~ category.getName() ~ pageSuffix ~ ' | Xây Dựng Minh Duy')
+    : ((category.getPageTitle() is not null ? category.getPageTitle() : category.getName())|replace({'%YEAR%': currentYear})) %}
+{% set seoDesc = isArchive
+    ? ('Tổng hợp bài viết chuyên sâu, kinh nghiệm thi công và báo giá tham khảo trong chuyên mục ' ~ category.getName() ~ ' tại Xây Dựng Minh Duy.' ~ pageSuffix)
+    : ((category.getPageDescription() is not null ? category.getPageDescription() : category.getName())|replace({'%YEAR%': currentYear})) %}
+{% set heroTitle = isArchive
+    ? ('Bài viết & Cẩm nang: ' ~ category.getName())
+    : ((category.getTitleLandingPage() is not null and category.getTitleLandingPage()|trim != '' ? category.getTitleLandingPage() : category.getName())|replace({'%YEAR%': currentYear})) %}
 {% set hasCustomCover = vich_uploader_asset(category, 'imageFile') is not empty %}
 {% set heroBgRaw = hasCustomCover ? vich_uploader_asset(category, 'imageFile') : asset('/assets/images/xay-nha-tron-goi-nha-pho-3-tang.jpg') %}
 {% set heroWebp = convert_images.webpConvert2(heroBgRaw, '') %}
@@ -21,18 +29,29 @@
         }
     ]) %}
 {% endif %}
-{% set breadcrumbItems = breadcrumbItems|merge([{ 'name': category.getName(), 'url': baseUrl }]) %}
+{% if isArchive and pillarUrl is defined and pillarUrl %}
+    {% set breadcrumbItems = breadcrumbItems|merge([
+        { 'name': category.getName(), 'url': pillarUrl },
+        { 'name': 'Bài viết', 'url': canonicalUrl|default(baseUrl) }
+    ]) %}
+{% else %}
+    {% set breadcrumbItems = breadcrumbItems|merge([{ 'name': category.getName(), 'url': baseUrl }]) %}
+{% endif %}
 
 {% block title %}{{ seoTitle }}{% endblock %}
 {% block description %}{{ seoDesc }}{% endblock %}
 {% block keyword %}{{ category.getPageKeyword() ? category.getPageKeyword() : get_setting('pageKeyword') }}{% endblock %}
 
 {% block robots %}
-    <meta name="robots" content="{{ category.getIsIndex() ? 'index' : 'noindex' }}, {{ category.getIsFollow() ? 'follow' : 'nofollow' }}">
+    {% if isArchive %}
+        <meta name="robots" content="noindex, follow">
+    {% else %}
+        <meta name="robots" content="{{ category.getIsIndex() ? 'index' : 'noindex' }}, {{ category.getIsFollow() ? 'follow' : 'nofollow' }}">
+    {% endif %}
 {% endblock %}
 
 {% block canonical %}
-    <link rel="canonical" href="{{ baseUrl }}">
+    <link rel="canonical" href="{{ canonicalUrl|default(baseUrl) }}">
 {% endblock %}
 
 {% block structuredOpenGraph %}
@@ -134,13 +153,25 @@
                     <div class="mb-3.5 inline-flex items-center gap-3">
                         <span class="h-px w-8 bg-[#C9A96E]" aria-hidden="true"></span>
                         <span class="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#C9A96E]">
-                            Chuyên Mục · Xây Dựng Minh Duy
+                            {{ isArchive ? ('Thư Viện Bài Viết · ' ~ category.getName()) : 'Chuyên Mục · Xây Dựng Minh Duy' }}
                         </span>
                     </div>
                     <h1 id="category-hero-title" class="font-display text-3xl sm:text-4xl lg:text-[44px] font-medium leading-[1.15] tracking-[-0.015em] text-white">
                         {{ heroTitle }}
                     </h1>
-                    {% if category.getDescription() %}
+                    {% if isArchive %}
+                        <p class="mt-3.5 max-w-2xl text-[15px] leading-[1.75] text-[#C8D6E7]">
+                            Tổng hợp đầy đủ bài viết chuyên sâu, kinh nghiệm thi công và thông tin tham khảo thuộc chuyên mục <strong class="font-semibold text-white">{{ category.getName() }}</strong>.
+                        </p>
+                        {% if pillarUrl is defined and pillarUrl %}
+                            <div class="mt-5">
+                                <a href="{{ pillarUrl }}" class="inline-flex h-10 items-center gap-2 rounded-[2px] border border-[#C9A96E]/55 bg-white/[0.06] px-4 text-xs font-semibold text-[#EADBC0] transition-colors hover:border-[#EADBC0] hover:bg-white hover:text-[#0B1829]">
+                                    <span>Xem bảng giá &amp; dịch vụ {{ category.getName() }}</span>
+                                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+                                </a>
+                            </div>
+                        {% endif %}
+                    {% elseif category.getDescription() %}
                         <p class="mt-3.5 max-w-2xl text-[15px] leading-[1.75] text-[#C8D6E7]">
                             {{ category.getDescription()|striptags }}
                         </p>

@@ -708,9 +708,10 @@
             </div>
 
             {% for jb in journalBlocks %}
+                {% set isJbLanding = jb.category.getContent() is not null and jb.category.getContent()|trim != '' %}
                 {% set linkCat = jb.category.getParentcat() == 'root'
-                    ? path('news_category', {'level1': jb.category.getUrl() })
-                    : path('list_category', {'level1': jb.category.getParentcat().getUrl(), 'level2': jb.category.getUrl() }) %}
+                    ? path(isJbLanding ? 'news_category_articles' : 'news_category', {'level1': jb.category.getUrl() })
+                    : path(isJbLanding ? 'list_category_articles' : 'list_category', {'level1': jb.category.getParentcat().getUrl(), 'level2': jb.category.getUrl() }) %}
                 <div data-journal-panel="j-{{ jb.category.getId() }}" class="mt-8 {{ loop.first ? '' : 'hidden' }}">
                     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
                         {% for row in jb.posts|slice(0, 4) %}

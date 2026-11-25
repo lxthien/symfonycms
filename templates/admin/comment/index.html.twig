@@ -81,8 +81,16 @@
                                                                 <a href="{{ path(row.getNews().isPage ? 'admin_page_edit' : 'admin_news_edit', {id: row.getNewsId()}) }}">
                                                                     <strong>{{ row.getNews().getTitle() }}</strong>
                                                                 </a>
+                                                                {% if row.getNews().isPage %}
+                                                                    <span class="badge badge-secondary ml-1">Page</span>
+                                                                {% endif %}
+                                                            {% elseif row.getCategory() %}
+                                                                <a href="{{ path('admin_newscategory_edit', {id: row.getCategoryId()}) }}">
+                                                                    <strong>{{ row.getCategory().getName() }}</strong>
+                                                                </a>
+                                                                <span class="badge badge-info ml-1">Landing</span>
                                                             {% else %}
-                                                                <strong class="text-danger">Bài viết không tồn tại</strong>
+                                                                <strong class="text-danger">Nội dung không tồn tại</strong>
                                                             {% endif %}
                                                             {% if isReply %}
                                                                 <small class="d-block text-muted">Reply cho #{{ row.getParent().getId() }} - {{ row.getParent().getAuthor() }}</small>

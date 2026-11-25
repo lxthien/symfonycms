@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use App\Entity\News;
+use App\Entity\NewsCategory;
 
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -13,6 +14,7 @@ use Gedmo\Mapping\Annotation as Gedmo;
  * @ORM\Entity
  * @ORM\Table(name="comment", indexes={
  *     @ORM\Index(name="idx_comment_news", columns={"news_id"}),
+ *     @ORM\Index(name="idx_comment_category", columns={"category_id"}),
  *     @ORM\Index(name="idx_comment_parent", columns={"comment_id"}),
  *     @ORM\Index(name="idx_comment_approved", columns={"approved"})
  * })
@@ -38,13 +40,20 @@ class Comment
     private $parent;
 
     /**
-     * @var News
+     * @var News|null
      *
      * @ORM\ManyToOne(targetEntity="App\Entity\News")
-     * @ORM\JoinColumn(name="news_id", referencedColumnName="id", nullable=false, onDelete="CASCADE")
-     * @Assert\NotBlank(message="news.blank")
+     * @ORM\JoinColumn(name="news_id", referencedColumnName="id", nullable=true, onDelete="CASCADE")
      */
     private $news;
+
+    /**
+     * @var NewsCategory|null
+     *
+     * @ORM\ManyToOne(targetEntity="App\Entity\NewsCategory")
+     * @ORM\JoinColumn(name="category_id", referencedColumnName="id", nullable=true, onDelete="CASCADE")
+     */
+    private $category;
 
     /**
      * @var string
@@ -121,11 +130,19 @@ class Comment
     }
 
     /**
+     * @Assert\IsTrue(message="news.blank")
+     */
+    public function hasValidTarget(): bool
+    {
+        return $this->news !== null || $this->category !== null;
+    }
+
+    /**
      * @Assert\IsTrue(message="comment.is_spam")
      */
     public function isLegitComment()
     {
-        $containsInvalidCharacters = false !== mb_strpos($this->content, '@');
+        $containsInvalidCharacters = false !== mb_strpos((string) $this->content, '@');
 
         return !$containsInvalidCharacters;
     }
@@ -155,6 +172,23 @@ class Comment
     public function getNews()
     {
         return $this->news;
+    }
+
+    public function getCategoryId()
+    {
+        return $this->category ? $this->category->getId() : null;
+    }
+
+    public function setCategory(NewsCategory $category = null)
+    {
+        $this->category = $category;
+
+        return $this;
+    }
+
+    public function getCategory()
+    {
+        return $this->category;
     }
 
     public function setCommentId($commentId)

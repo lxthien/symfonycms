@@ -9,7 +9,9 @@ const PUBLIC_DIR = path.join(ROOT, 'public');
 const BUILD_DIR = path.join(PUBLIC_DIR, 'build');
 const BUILD_CSS_DIR = path.join(BUILD_DIR, 'css');
 const BUILD_FRONT_JS_DIR = path.join(BUILD_DIR, 'js', 'front');
+const BUILD_FONTS_DIR = path.join(BUILD_DIR, 'fonts');
 const SRC_FRONT_JS_DIR = path.join(PUBLIC_DIR, 'assets', 'js', 'front');
+const SRC_FONTS_DIR = path.join(PUBLIC_DIR, 'assets', 'fonts');
 const MANIFEST_PATH = path.join(BUILD_DIR, 'manifest.json');
 
 const FRONT_JS_FILES = [
@@ -62,6 +64,25 @@ function removeMatchingFiles(dir, regex) {
     }
 }
 
+function copyDirRecursive(srcDir, destDir, relPrefix, manifest) {
+    if (!fs.existsSync(srcDir)) return 0;
+    ensureDir(destDir);
+    let count = 0;
+    for (const entry of fs.readdirSync(srcDir, { withFileTypes: true })) {
+        const srcPath = path.join(srcDir, entry.name);
+        const destPath = path.join(destDir, entry.name);
+        const relPath = `${relPrefix}/${entry.name}`;
+        if (entry.isDirectory()) {
+            count += copyDirRecursive(srcPath, destPath, relPath, manifest);
+        } else if (entry.isFile()) {
+            fs.copyFileSync(srcPath, destPath);
+            manifest[relPath] = `/${relPath}`;
+            count += 1;
+        }
+    }
+    return count;
+}
+
 const manifest = readManifest();
 
 // 1. Version public/build/css/home.css
@@ -110,6 +131,12 @@ if (isProd) {
     for (const filename of FRONT_JS_FILES) {
         delete manifest[`assets/js/front/${filename}`];
     }
+}
+
+// 3. Bundle self-hosted fonts into public/build/fonts/ so public/build/ is self-contained
+const fontCount = copyDirRecursive(SRC_FONTS_DIR, BUILD_FONTS_DIR, 'build/fonts', manifest);
+if (fontCount > 0) {
+    console.log(`[bundle] Copied ${fontCount} font files -> /build/fonts/`);
 }
 
 writeManifest(manifest);

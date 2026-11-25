@@ -31,12 +31,13 @@ class CommentController extends AbstractController
 
         $qb = $em->getRepository(Comment::class)->createQueryBuilder('c')
             ->leftJoin('c.news', 'n')->addSelect('n')
+            ->leftJoin('c.category', 'cat')->addSelect('cat')
             ->leftJoin('c.parent', 'p')->addSelect('p')
             ->addSelect('COALESCE(p.id, c.id) AS HIDDEN threadId')
             ->addSelect('CASE WHEN p.id IS NULL THEN 0 ELSE 1 END AS HIDDEN threadDepth');
 
         if ($q !== '') {
-            $qb->andWhere('c.author LIKE :q OR c.email LIKE :q OR c.phone LIKE :q OR c.content LIKE :q OR c.ip LIKE :q OR n.title LIKE :q')
+            $qb->andWhere('c.author LIKE :q OR c.email LIKE :q OR c.phone LIKE :q OR c.content LIKE :q OR c.ip LIKE :q OR n.title LIKE :q OR cat.name LIKE :q')
                 ->setParameter('q', '%' . $q . '%');
         }
 
@@ -104,6 +105,7 @@ class CommentController extends AbstractController
 
         $replyComment = new Comment();
         $replyComment->setNews($comment->getNews());
+        $replyComment->setCategory($comment->getCategory());
         $replyComment->setParent($comment);
         $replyComment->setEmail( $this->getUser()->getEmail() );
         $replyComment->setPhone( '123456789' ); // Fixed phone

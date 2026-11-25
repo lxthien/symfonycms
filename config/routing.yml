@@ -28,6 +28,25 @@ handle_comment_form:
     defaults:
         _controller: 'App\Controller\NewsController::handleCommentFormAction'
 
+list_category_articles:
+    path: /{level1}/{level2}/bai-viet/{page}
+    defaults:
+        page: 1
+        _controller: 'App\Controller\NewsController::listArticlesAction'
+    requirements:
+        level1: '[-\w]+'
+        level2: '[-\w]+'
+        page: '\d+'
+
+news_category_articles:
+    path: /{level1}/bai-viet/{page}
+    defaults:
+        page: 1
+        _controller: 'App\Controller\NewsController::listArticlesAction'
+    requirements:
+        level1: '[-\w]+'
+        page: '\d+'
+
 news_category:
     path: /{level1}/{page}
     defaults:

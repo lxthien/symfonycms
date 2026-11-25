@@ -9,11 +9,17 @@ use Gedmo\Mapping\Annotation as Gedmo;
 
 /**
  * @ORM\Entity
- * @ORM\Table(name="rating")
+ * @ORM\Table(
+ *     name="rating",
+ *     indexes={@ORM\Index(name="idx_rating_target", columns={"target_type", "news_id"})}
+ * )
  */
 
 class Rating
 {
+    public const TARGET_NEWS = 'news';
+    public const TARGET_CATEGORY = 'category';
+
     /**
      * @var int
      *
@@ -22,6 +28,15 @@ class Rating
      * @ORM\Column(type="integer")
      */
     private $id;
+
+    /**
+     * Target entity type: 'news' (covers post, 1_column landing post, and page) or 'category' (category landing page).
+     *
+     * @var string
+     *
+     * @ORM\Column(name="target_type", type="string", length=32, nullable=false, options={"default": "news"})
+     */
+    private $targetType = self::TARGET_NEWS;
 
     /**
      * @var int
@@ -84,13 +99,36 @@ class Rating
     }
 
     /**
-     * Get news ID
+     * Get news ID (or category ID when targetType = 'category')
      *
      * @return int
      */
     public function getNewsId()
     {
         return $this->news_id;
+    }
+
+    /**
+     * Set target type ('news' or 'category')
+     *
+     * @param string $targetType
+     * @return Rating
+     */
+    public function setTargetType(string $targetType)
+    {
+        $this->targetType = $targetType;
+
+        return $this;
+    }
+
+    /**
+     * Get target type ('news' or 'category')
+     *
+     * @return string
+     */
+    public function getTargetType(): string
+    {
+        return $this->targetType ?: self::TARGET_NEWS;
     }
 
     /**

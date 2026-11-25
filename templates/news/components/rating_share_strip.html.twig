@@ -1,0 +1,62 @@
+{# ============================================================================
+   Shared Quiet Luxury Inline 5-Star Rating & Social Share Strip
+   Supports posts, 1_column landing posts, static pages (target_type='news')
+   and category landing pages (target_type='category').
+   ============================================================================ #}
+{% set rTargetType = target_type|default('news') %}
+{% set rTargetId = target_id %}
+{% set rValue = rating_value|default(0) %}
+{% set rDisplay = rating_display|default(0) %}
+{% set rCount = rating_count|default(0) %}
+{% set rEmptyLabel = empty_label|default('Hãy đánh giá nội dung này') %}
+{% set rAriaGroup = aria_group|default('Đánh giá nội dung') %}
+
+<div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+    <div>
+        <div
+            id="md-post-rating"
+            data-endpoint="{{ path('rating') }}"
+            data-target-type="{{ rTargetType }}"
+            data-target-id="{{ rTargetId }}"
+            data-news-id="{{ rTargetId }}"
+            data-initial="{{ rValue }}"
+            class="flex flex-wrap items-center gap-2.5"
+        >
+            <div class="flex items-center gap-1" role="group" aria-label="{{ rAriaGroup }}">
+                {% for s in 1..5 %}
+                    <button
+                        type="button"
+                        data-star-value="{{ s }}"
+                        aria-label="Đánh giá {{ s }} sao"
+                        class="text-slate-300 transition-all duration-150 hover:scale-110 cursor-pointer"
+                    >
+                        <svg class="h-5 w-5 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                    </button>
+                {% endfor %}
+            </div>
+            <span id="md-rating-summary" class="text-xs text-[#526071] tabular-nums">
+                {% if rCount > 0 %}
+                    <strong class="font-semibold text-[#0E1724]">{{ rDisplay }}/5</strong> ({{ rCount }} đánh giá)
+                {% else %}
+                    {{ rEmptyLabel }}
+                {% endif %}
+            </span>
+        </div>
+        <p id="md-rating-message" role="status" class="hidden mt-1.5 text-xs font-semibold text-[#1B5E48]"></p>
+    </div>
+
+    {% if share_url is defined and share_url %}
+        <div class="flex items-center gap-2">
+            <span class="text-xs font-medium text-[#526071]">Chia sẻ:</span>
+            <a href="https://www.facebook.com/sharer/sharer.php?u={{ share_url|url_encode }}" target="_blank" rel="nofollow noreferrer" aria-label="Chia sẻ Facebook" class="inline-flex h-8 w-8 items-center justify-center rounded-[2px] border border-[#DCE4EE] text-[#526071] transition-colors hover:border-[#C9A96E] hover:text-[#0B1829]">
+                <svg class="h-3.5 w-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 9H16V6h-2.5C11.57 6 10 7.57 10 9.5V11H8v3h2v7h3v-7h2.5l.5-3H13v-1.5c0-.28.22-.5.5-.5Z"/></svg>
+            </a>
+            <a href="https://twitter.com/intent/tweet?url={{ share_url|url_encode }}&text={{ share_title|default('')|url_encode }}" target="_blank" rel="nofollow noreferrer" aria-label="Chia sẻ X" class="inline-flex h-8 w-8 items-center justify-center rounded-[2px] border border-[#DCE4EE] text-[#526071] transition-colors hover:border-[#C9A96E] hover:text-[#0B1829]">
+                <svg class="h-3.5 w-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+            </a>
+            <a href="https://www.linkedin.com/shareArticle?mini=true&url={{ share_url|url_encode }}" target="_blank" rel="nofollow noreferrer" aria-label="Chia sẻ LinkedIn" class="inline-flex h-8 w-8 items-center justify-center rounded-[2px] border border-[#DCE4EE] text-[#526071] transition-colors hover:border-[#C9A96E] hover:text-[#0B1829]">
+                <svg class="h-3.5 w-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.94 5a2 2 0 1 1-4-.002 2 2 0 0 1 4 .002ZM7 8.48H3V21h4V8.48Zm6.32 0H9.34V21h3.94v-6.57c0-3.66 4.77-4 4.77 0V21H22v-7.93c0-6.17-7.06-5.94-8.72-2.91l.04-1.68Z"/></svg>
+            </a>
+        </div>
+    {% endif %}
+</div>

@@ -29,11 +29,11 @@
     <meta name="revisit-after" content="1 days">
 
     {# Preload self-hosted Vietnamese WOFF2 & Hero LCP #}
-    <link rel="preload" href="{{ asset('assets/fonts/playfair-display/playfair-500-normal-vietnamese.woff2') }}" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="{{ asset('assets/fonts/playfair-display/playfair-500-normal-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="{{ asset('assets/fonts/be-vietnam-pro/be-vietnam-pro-0.woff2') }}" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="{{ asset('assets/fonts/be-vietnam-pro/be-vietnam-pro-6.woff2') }}" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="{{ asset('assets/fonts/be-vietnam-pro/be-vietnam-pro-9.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ asset('build/fonts/playfair-display/playfair-500-normal-vietnamese.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ asset('build/fonts/playfair-display/playfair-500-normal-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ asset('build/fonts/be-vietnam-pro/be-vietnam-pro-0.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ asset('build/fonts/be-vietnam-pro/be-vietnam-pro-6.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ asset('build/fonts/be-vietnam-pro/be-vietnam-pro-9.woff2') }}" as="font" type="font/woff2" crossorigin>
     {% block lcpPreload %}{% endblock %}
 
     {% block canonical %}

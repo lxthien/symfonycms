@@ -1,14 +1,26 @@
 (function () {
   'use strict';
 
-  // 1. Inline 5-star Rating (POST /rating, zero jQuery/Fancybox)
+  // 1. Inline 5-star Rating (POST /rating — supports posts, pages, 1_column & category landing pages)
   var ratingBox = document.getElementById('md-post-rating');
   if (ratingBox) {
     var endpoint = ratingBox.getAttribute('data-endpoint');
-    var newsId = ratingBox.getAttribute('data-news-id');
+    var targetType = ratingBox.getAttribute('data-target-type') || 'news';
+    var targetId = ratingBox.getAttribute('data-target-id') || ratingBox.getAttribute('data-news-id');
     var stars = Array.prototype.slice.call(ratingBox.querySelectorAll('[data-star-value]'));
+    var summaryEl = document.getElementById('md-rating-summary');
     var msgEl = document.getElementById('md-rating-message');
+    var storageKey = 'md_rated_' + targetType + '_' + targetId;
     var hasRated = false;
+    var isSubmitting = false;
+
+    try {
+      if (window.sessionStorage && window.sessionStorage.getItem(storageKey) === '1') {
+        hasRated = true;
+      }
+    } catch (e) {
+      // Ignore storage access restrictions
+    }
 
     function paintStars(count) {
       stars.forEach(function (btn) {
@@ -23,38 +35,73 @@
 
     stars.forEach(function (btn) {
       btn.addEventListener('mouseenter', function () {
-        if (!hasRated) paintStars(parseInt(btn.getAttribute('data-star-value'), 10) || 0);
+        if (!hasRated && !isSubmitting) paintStars(parseInt(btn.getAttribute('data-star-value'), 10) || 0);
       });
       btn.addEventListener('click', function () {
-        if (hasRated || !endpoint || !newsId) return;
+        if (hasRated) {
+          if (msgEl) {
+            msgEl.textContent = 'Bạn đã gửi đánh giá cho nội dung này.';
+            msgEl.classList.remove('hidden');
+          }
+          return;
+        }
+        if (isSubmitting || !endpoint || !targetId) return;
         var val = parseInt(btn.getAttribute('data-star-value'), 10) || 5;
-        hasRated = true;
+        isSubmitting = true;
         paintStars(val);
 
         var body = new URLSearchParams();
         body.set('rating', String(val));
-        body.set('newsId', String(newsId));
+        body.set('targetType', String(targetType));
+        body.set('targetId', String(targetId));
+        body.set('newsId', String(targetId));
 
         fetch(endpoint, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+            'X-Requested-With': 'XMLHttpRequest'
+          },
           body: body.toString()
         })
           .then(function (r) { return r.json(); })
           .then(function (res) {
-            if (msgEl) {
-              msgEl.textContent = (res && res.message) ? res.message : 'Cảm ơn đánh giá của bạn.';
+            if (res && res.status === 'success') {
+              hasRated = true;
+              try {
+                if (window.sessionStorage) window.sessionStorage.setItem(storageKey, '1');
+              } catch (e) {
+                // Ignore storage access restrictions
+              }
+              if (summaryEl && typeof res.ratingCount !== 'undefined' && res.ratingCount > 0) {
+                summaryEl.innerHTML =
+                  '<strong class="font-semibold text-[#0E1724]">' +
+                  String(res.rating) + '/5</strong> (' + String(res.ratingCount) + ' đánh giá)';
+              }
+              if (typeof res.ratingValue === 'number' && res.ratingValue > 0) {
+                initialVal = Math.round(res.ratingValue);
+                paintStars(initialVal);
+              }
+              if (msgEl) {
+                msgEl.textContent = res.message || 'Cảm ơn đánh giá của bạn.';
+                msgEl.classList.remove('hidden');
+              }
+            } else if (msgEl) {
+              msgEl.textContent = (res && res.message) ? res.message : 'Không thể gửi đánh giá lúc này.';
               msgEl.classList.remove('hidden');
             }
           })
           .catch(function () {
-            hasRated = false;
+            paintStars(initialVal);
+          })
+          .finally(function () {
+            isSubmitting = false;
           });
       });
     });
 
     ratingBox.addEventListener('mouseleave', function () {
-      if (!hasRated) paintStars(initialVal);
+      if (!hasRated && !isSubmitting) paintStars(initialVal);
     });
   }
 
