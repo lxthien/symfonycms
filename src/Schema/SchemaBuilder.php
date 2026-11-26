@@ -311,6 +311,99 @@ class SchemaBuilder
         return $this->renderGraph($graph);
     }
 
+    public function renderBuildAge(?News $post = null, array $faqs = array())
+    {
+        $siteUrl = $this->siteUrl();
+        $url = $this->routeUrl('xem_tuoi_xay_nha');
+        $title = $post
+            ? $this->first($post->getPageTitle(), $post->getTitle(), 'Xem tuổi xây nhà theo Kim Lâu, Hoang Ốc, Tam Tai')
+            : 'Xem tuổi xây nhà theo Kim Lâu, Hoang Ốc, Tam Tai';
+        $description = $post
+            ? $this->clean($this->first($post->getPageDescription(), $post->getDescription(), 'Công cụ tra cứu xem tuổi xây nhà miễn phí theo Kim Lâu, Hoang Ốc, Tam Tai, gợi ý năm đẹp khởi công và danh sách tuổi đẹp mượn tuổi từ Xây Dựng Minh Duy.'))
+            : 'Công cụ tra cứu xem tuổi xây nhà miễn phí theo Kim Lâu, Hoang Ốc, Tam Tai, gợi ý năm đẹp khởi công và danh sách tuổi đẹp mượn tuổi từ Xây Dựng Minh Duy.';
+
+        $webPage = array(
+            '@type' => 'WebPage',
+            '@id' => $url . '#webpage',
+            'url' => $url,
+            'name' => $title,
+            'description' => $description,
+            'isPartOf' => array('@id' => $siteUrl . '/#website'),
+            'about' => array('@id' => $url . '#webapp'),
+            'inLanguage' => 'vi-VN',
+        );
+
+        if ($post) {
+            $webPage['datePublished'] = $this->date($this->firstDate($post->getPublishedAt(), $post->getCreatedAt()));
+            $webPage['dateModified'] = $this->date($post->getUpdatedAt());
+        }
+
+        $webApp = array(
+            '@type' => 'WebApplication',
+            '@id' => $url . '#webapp',
+            'name' => 'Công cụ Xem Tuổi Xây Nhà — Xây Dựng Minh Duy',
+            'url' => $url,
+            'description' => $description,
+            'applicationCategory' => 'UtilitiesApplication',
+            'operatingSystem' => 'All',
+            'inLanguage' => 'vi-VN',
+            'isAccessibleForFree' => true,
+            'offers' => array(
+                '@type' => 'Offer',
+                'price' => '0',
+                'priceCurrency' => 'VND',
+            ),
+            'provider' => array('@id' => $siteUrl . '/#organization'),
+        );
+
+        $breadcrumb = array(
+            '@type' => 'BreadcrumbList',
+            '@id' => $url . '#breadcrumb',
+            'itemListElement' => array(
+                array(
+                    '@type' => 'ListItem',
+                    'position' => 1,
+                    'name' => 'Trang chủ',
+                    'item' => $siteUrl . '/',
+                ),
+                array(
+                    '@type' => 'ListItem',
+                    'position' => 2,
+                    'name' => 'Xem tuổi xây nhà',
+                    'item' => $url,
+                ),
+            ),
+        );
+
+        $graph = array($webPage, $webApp, $breadcrumb);
+
+        if (!empty($faqs)) {
+            $entities = array();
+            foreach ($faqs as $faq) {
+                if (empty($faq['q']) || empty($faq['a'])) {
+                    continue;
+                }
+                $entities[] = array(
+                    '@type' => 'Question',
+                    'name' => $this->clean($faq['q']),
+                    'acceptedAnswer' => array(
+                        '@type' => 'Answer',
+                        'text' => $this->clean($faq['a']),
+                    ),
+                );
+            }
+            if (!empty($entities)) {
+                $graph[] = array(
+                    '@type' => 'FAQPage',
+                    '@id' => $url . '#faq',
+                    'mainEntity' => $entities,
+                );
+            }
+        }
+
+        return $this->renderGraph($graph);
+    }
+
     public function renderBreadcrumb(array $items)
     {
         if (empty($items)) {

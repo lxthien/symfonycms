@@ -133,6 +133,10 @@ class Builder implements ContainerAwareInterface
             'route' => 'caculator_cost_construction'
         ]);
 
+        $menu['Xây dựng']->addChild('Xem tuổi xây nhà', [
+            'route' => 'xem_tuoi_xay_nha'
+        ]);
+
         $menu['Xây dựng']->addChild('Chính sách bảo hành', [
             'route' => 'news_show',
             'routeParameters' => ['slug' => 'chinh-sach-bao-hanh']

@@ -23,12 +23,42 @@
 {% set calcBgWebp = convert_images.webpConvert2(calcBgRaw, '') %}
 {% set calcHeroSrc = calcBgWebp ? asset(calcBgWebp) : calcBgRaw %}
 
-{% block title %}{{ post is not null and post.getPageTitle() is not null ? post.getPageTitle() : (post is not null ? post.getTitle() : 'Dự toán chi phí xây dựng | Xây Dựng Minh Duy') }}{% endblock %}
-{% block description %}{{ post is not null and post.getPageDescription() is not null ? post.getPageDescription() : (post is not null ? post.getDescription() : 'Công cụ tính diện tích và dự toán chi phí xây dựng nhà phố, biệt thự, nhà cấp 4 chi tiết tại TP.HCM và các tỉnh phía Nam.') }}{% endblock %}
-{% block keyword %}{{ post is not null and post.getPageKeyword() ? post.getPageKeyword() : get_setting('pageKeyword') }}{% endblock %}
+{% set postTitle = (post is not null and post.getTitle()|trim) ? post.getTitle()|trim : 'Dự Toán Diện Tích & Chi Phí Xây Dựng' %}
+{% set postDescription = (post is not null and post.getDescription()|striptags|trim) ? post.getDescription()|striptags|trim : 'Tính nhanh diện tích sàn xây dựng theo từng hạng mục (móng, tầng hầm, trệt, lầu, lửng, tum, sân thượng, mái, sân vườn) và ước tính ngân sách theo đơn giá tham khảo của Xây Dựng Minh Duy.' %}
+{% set seoTitle = (post is not null and post.getPageTitle()|trim) ? post.getPageTitle()|trim : ((post is not null and post.getTitle()|trim) ? post.getTitle()|trim : 'Dự toán chi phí xây dựng | Xây Dựng Minh Duy') %}
+{% set seoDescription = (post is not null and post.getPageDescription()|trim) ? post.getPageDescription()|trim : ((post is not null and post.getDescription()|striptags|trim) ? post.getDescription()|striptags|trim : 'Công cụ tính diện tích và dự toán chi phí xây dựng nhà phố, biệt thự, nhà cấp 4 chi tiết tại TP.HCM và các tỉnh phía Nam.') %}
+{% set seoKeyword = (post is not null and post.getPageKeyword()|trim) ? post.getPageKeyword()|trim : get_setting('pageKeyword') %}
+{% set postRobots = (post is not null ? (post.getIsIndex() ? 'index' : 'noindex') : 'index') ~ ', ' ~ (post is not null ? (post.getIsFollow() ? 'follow' : 'nofollow') : 'follow') %}
+
+{% set coverSrc = (post is not null and vich_uploader_asset(post, 'imageFile')) ? vich_uploader_asset(post, 'imageFile') : calcBgRaw %}
+{% set share = share_image(coverSrc) %}
+{% set ogImageUrl = share ? absolute_url(share.url) : absolute_url(coverSrc) %}
+
+{% block title %}{{ seoTitle }}{% endblock %}
+{% block description %}{{ seoDescription }}{% endblock %}
+{% block keyword %}{{ seoKeyword }}{% endblock %}
 
 {% block robots %}
-    <meta name="robots" content="{{ hasExplicitInput ? 'noindex, follow' : 'index, follow' }}">
+    <meta name="robots" content="{{ hasExplicitInput ? 'noindex, follow' : postRobots }}">
+{% endblock %}
+
+{% block structuredOpenGraph %}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="{{ seoTitle }}" />
+    <meta property="og:description" content="{{ seoDescription }}" />
+    {% if share %}
+        <meta property="og:image" content="{{ absolute_url(share.url) }}" />
+        <meta property="og:image:type" content="{{ share.type }}" />
+        <meta property="og:image:width" content="{{ share.width }}" />
+        <meta property="og:image:height" content="{{ share.height }}" />
+    {% else %}
+        <meta property="og:image" content="{{ absolute_url(coverSrc) }}" />
+    {% endif %}
+    <meta property="og:image:alt" content="{{ postTitle }}" />
+{% endblock %}
+
+{% block twitterImage %}
+    <meta property="twitter:image" content="{{ ogImageUrl }}" />
 {% endblock %}
 
 {% block lcpPreload %}
@@ -81,7 +111,7 @@
                         </a>
                     </li>
                     <li class="text-white/35" aria-hidden="true">/</li>
-                    <li aria-current="page" class="font-semibold text-[#EADBC0]">Dự toán chi phí xây dựng</li>
+                    <li aria-current="page" class="font-semibold text-[#EADBC0]">{{ (post is not null and post.getTitle()|trim) ? post.getTitle()|trim : 'Dự toán chi phí xây dựng' }}</li>
                 </ol>
             </nav>
 
@@ -94,10 +124,10 @@
                         </span>
                     </div>
                     <h1 class="calc-hero-title font-display text-3xl sm:text-4xl lg:text-[44px] font-medium leading-[1.15] tracking-[-0.015em] text-white">
-                        Dự Toán Diện Tích &amp; Chi Phí Xây Dựng
+                        {{ postTitle }}
                     </h1>
                     <p class="mt-4 max-w-2xl text-[15px] sm:text-[16px] leading-[1.75] text-[#D2DFEE]">
-                        Tính nhanh diện tích sàn xây dựng theo từng hạng mục (móng, tầng hầm, trệt, lầu, lửng, tum, sân thượng, mái, sân vườn) và ước tính ngân sách theo đơn giá tham khảo của Xây Dựng Minh Duy.
+                        {{ postDescription }}
                     </p>
                 </div>
 

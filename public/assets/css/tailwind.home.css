@@ -8,6 +8,7 @@
 @source "../../../templates/homepage/index.html.twig";
 @source "../../../templates/contact/index.html.twig";
 @source "../../../templates/form/caculatorcost/caculator.html.twig";
+@source "../../../templates/form/buildage/index.html.twig";
 @source "../../../templates/news/page.html.twig";
 @source "../../../templates/news/landing.html.twig";
 @source "../../../templates/news/show.html.twig";
@@ -25,6 +26,7 @@
 @source "../js/front/nav.js";
 @source "../js/front/home.js";
 @source "../js/front/calculator.js";
+@source "../js/front/build-age.js";
 @source "../js/front/mini-calc.js";
 @source "../js/front/landing.js";
 @source "../js/front/post.js";

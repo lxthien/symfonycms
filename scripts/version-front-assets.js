@@ -20,6 +20,7 @@ const FRONT_JS_FILES = [
     'landing.js',
     'post.js',
     'calculator.js',
+    'build-age.js',
     'mini-calc.js',
 ];
 

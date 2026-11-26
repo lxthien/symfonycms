@@ -1,0 +1,667 @@
+{% extends 'layout_home.html.twig' %}
+
+{% set buildAgeFaqs = [
+    {
+        'q': 'Xem tuổi xây nhà tính theo tuổi dương lịch hay tuổi âm lịch (tuổi mụ)?',
+        'a': 'Theo phong thủy truyền thống Việt Nam, xem tuổi xây nhà (tính Kim Lâu và Hoang Ốc) luôn sử dụng tuổi mụ (tuổi âm lịch), được tính theo công thức: Tuổi mụ = Năm dự định xây dựng − Năm sinh dương lịch + 1.'
+    },
+    {
+        'q': 'Ba hạn Kim Lâu, Hoang Ốc, Tam Tai thì hạn nào cần kiêng nhất khi làm nhà?',
+        'a': 'Tốt nhất là chọn năm không phạm cả 3 đại hạn Kim Lâu, Hoang Ốc và Tam Tai. Trong trường hợp cần cân nhắc, phần lớn gia chủ ưu tiên tránh Kim Lâu và Hoang Ốc trước vì liên quan trực tiếp đến bản thân, gia đạo và ngôi nhà; nếu vướng Tam Tai hoặc phạm Kim Lâu/Hoang Ốc nhưng vẫn cần khởi công, gia chủ có thể áp dụng giải pháp mượn tuổi.'
+    },
+    {
+        'q': 'Nếu năm dự định xây bị phạm tuổi thì mượn tuổi làm nhà như thế nào cho đúng?',
+        'a': 'Gia chủ nên mượn tuổi người thân hoặc bạn bè (thường ưu tiên nam giới lớn tuổi hơn gia chủ, sức khỏe tốt, gia đạo hòa thuận, không đang chịu tang) có năm sinh không phạm Kim Lâu, Hoang Ốc và Tam Tai trong năm khởi công. Người được mượn tuổi sẽ đại diện đứng tên làm các nghi lễ động thổ, đổ mái và nhập trạch; sau khi hoàn thiện công trình, hai bên thực hiện lễ chuộc nhà tượng trưng để bàn giao lại cho gia chủ.'
+    },
+    {
+        'q': 'Sửa chữa, cải tạo nhà nhỏ có cần xem tuổi như xây mới không?',
+        'a': 'Với các hạng mục sửa chữa nhỏ như sơn tường, thay gạch, làm trần thạch cao hoặc thay thiết bị nội thất không đụng tới kết cấu chịu lực và mái nhà, gia chủ thường chỉ cần chọn ngày giờ thuận lợi. Riêng các hạng mục cải tạo lớn như nâng tầng, đập phá tường chịu lực, thay mái hoặc làm lại bếp/móng thì nên xem tuổi tương tự như xây mới để an tâm khi thi công.'
+    },
+    {
+        'q': 'Sau khi chọn được năm đẹp xây nhà, cần chuẩn bị những bước gì tiếp theo?',
+        'a': 'Sau khi xác định năm khởi công phù hợp, gia chủ nên lập dự toán sơ bộ diện tích và ngân sách trên công cụ Tính chi phí xây dựng của Xây Dựng Minh Duy, chuẩn bị hồ sơ thiết kế kiến trúc – kết cấu, làm thủ tục xin giấy phép xây dựng và chọn nhà thầu trực tiếp thi công, minh bạch vật tư và tiến độ trước ngày động thổ từ 2 đến 4 tháng.'
+    }
+] %}
+
+{% set heroBgRaw = asset('/assets/images/xay-nha-tron-goi-nha-pho-3-tang.jpg') %}
+{% set heroBgWebp = convert_images.webpConvert2(heroBgRaw, '') %}
+{% set heroBgSrc = heroBgWebp ? asset(heroBgWebp) : heroBgRaw %}
+
+{% set postTitle = (post is not null and post.getTitle()|trim) ? post.getTitle()|trim : 'Xem Tuổi Xây Nhà Theo Kim Lâu, Hoang Ốc, Tam Tai' %}
+{% set postDescription = (post is not null and post.getDescription()|striptags|trim) ? post.getDescription()|striptags|trim : 'Tra cứu nhanh tuổi làm nhà theo năm sinh và năm dự định khởi công, kiểm tra đầy đủ 3 đại hạn Kim Lâu, Hoang Ốc, Tam Tai cùng danh sách tuổi đẹp để mượn tuổi và các năm thuận lợi gần nhất.' %}
+{% set seoTitle = (post is not null and post.getPageTitle()|trim) ? post.getPageTitle()|trim : ((post is not null and post.getTitle()|trim) ? post.getTitle()|trim : 'Xem tuổi xây nhà theo Kim Lâu, Hoang Ốc, Tam Tai | Xây Dựng Minh Duy') %}
+{% set seoDescription = (post is not null and post.getPageDescription()|trim) ? post.getPageDescription()|trim : ((post is not null and post.getDescription()|striptags|trim) ? post.getDescription()|striptags|trim : 'Công cụ xem tuổi xây nhà miễn phí theo tuổi mụ, Kim Lâu, Hoang Ốc, Tam Tai. Tra cứu năm đẹp khởi công và danh sách tuổi đẹp mượn tuổi làm nhà tại Xây Dựng Minh Duy.') %}
+{% set seoKeyword = (post is not null and post.getPageKeyword()|trim) ? post.getPageKeyword()|trim : 'xem tuổi xây nhà, xem tuổi làm nhà, kim lâu hoang ốc tam tai, mượn tuổi làm nhà, xây dựng minh duy' %}
+{% set postRobots = (post is not null ? (post.getIsIndex() ? 'index' : 'noindex') : 'index') ~ ', ' ~ (post is not null ? (post.getIsFollow() ? 'follow' : 'nofollow') : 'follow') %}
+
+{% set coverSrc = (post is not null and vich_uploader_asset(post, 'imageFile')) ? vich_uploader_asset(post, 'imageFile') : heroBgRaw %}
+{% set share = share_image(coverSrc) %}
+{% set ogImageUrl = share ? absolute_url(share.url) : absolute_url(coverSrc) %}
+
+{% block title %}{{ seoTitle }}{% endblock %}
+{% block description %}{{ seoDescription }}{% endblock %}
+{% block keyword %}{{ seoKeyword }}{% endblock %}
+
+{% block canonical %}
+    <link rel="canonical" href="{{ schema_url(path('xem_tuoi_xay_nha')) }}" />
+{% endblock %}
+
+{% block robots %}
+    <meta name="robots" content="{{ hasExplicitInput ? 'noindex, follow' : postRobots }}">
+{% endblock %}
+
+{% block structuredOpenGraph %}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="{{ seoTitle }}" />
+    <meta property="og:description" content="{{ seoDescription }}" />
+    {% if share %}
+        <meta property="og:image" content="{{ absolute_url(share.url) }}" />
+        <meta property="og:image:type" content="{{ share.type }}" />
+        <meta property="og:image:width" content="{{ share.width }}" />
+        <meta property="og:image:height" content="{{ share.height }}" />
+    {% else %}
+        <meta property="og:image" content="{{ absolute_url(coverSrc) }}" />
+    {% endif %}
+    <meta property="og:image:alt" content="{{ postTitle }}" />
+{% endblock %}
+
+{% block twitterImage %}
+    <meta property="twitter:image" content="{{ ogImageUrl }}" />
+{% endblock %}
+
+{% block lcpPreload %}
+    <link rel="preload" as="image" href="{{ heroBgSrc }}" fetchpriority="high">
+{% endblock %}
+
+{% block structuredWebSite %}
+    {{ schema_site() }}
+    {{ schema_build_age(post, buildAgeFaqs) }}
+{% endblock %}
+
+{% block site_header %}
+    {% include 'layout/site_header.html.twig' with { header_overlay: false } %}
+{% endblock %}
+
+{% block page_scripts %}
+    <script defer src="{{ asset('assets/js/front/build-age.js') }}"></script>
+{% endblock %}
+
+{% block body %}
+    {# ================================================================
+       1. ARCHITECTURAL DEEP NAVY HERO & BREADCRUMB
+       ================================================================ #}
+    <section class="relative overflow-hidden bg-[#071120] py-12 lg:py-16 text-white print:bg-white print:text-[#0E1724] print:py-4">
+        <div class="pointer-events-none absolute inset-0 print:hidden" aria-hidden="true">
+            <img
+                src="{{ heroBgSrc }}"
+                alt=""
+                width="1600"
+                height="900"
+                fetchpriority="high"
+                decoding="async"
+                class="h-full w-full object-cover object-center opacity-22"
+            >
+            <div class="absolute inset-0 bg-gradient-to-r from-[#071120] via-[#071120]/92 to-[#071120]/80"></div>
+        </div>
+
+        <div class="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+            <nav aria-label="Breadcrumb" class="mb-5 print:hidden">
+                <ol class="flex flex-wrap items-center gap-2 text-xs text-[#A8BAD0]">
+                    <li>
+                        <a href="{{ path('homepage') }}" class="transition-colors hover:text-[#EADBC0]">Trang chủ</a>
+                    </li>
+                    <li aria-hidden="true" class="text-[#64748B]">/</li>
+                    <li class="font-medium text-white" aria-current="page">Xem tuổi xây nhà</li>
+                </ol>
+            </nav>
+
+            <div class="max-w-3xl">
+                <h1 class="font-display text-3xl font-semibold leading-[1.2] tracking-[-0.02em] text-white sm:text-4xl lg:text-5xl print:text-[#0E1724]">
+                    {{ postTitle }}
+                </h1>
+                <p class="mt-4 max-w-2xl text-base leading-[1.7] text-[#C8D6E7] print:text-[#334155]">
+                    {{ postDescription }}
+                </p>
+            </div>
+        </div>
+    </section>
+
+    {# ================================================================
+       2. INTERACTIVE WORKSPACE: INPUT FORM + LIVE FENG SHUI REPORT
+       ================================================================ #}
+    <section class="border-b border-[#E3E8EF] bg-[#F7F9FB] py-10 lg:py-14 print:bg-white print:py-4">
+        <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+            <div class="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+
+                {# LEFT COLUMN: STICKY INPUT PANEL & UTILITY ACTIONS #}
+                <aside class="lg:col-span-4 lg:sticky lg:top-24 print:hidden" aria-label="Thông số tra cứu tuổi xây nhà">
+                    <div class="rounded-[4px] border border-[#DDE4EE] bg-white p-6">
+                        <h2 class="text-lg font-semibold tracking-tight text-[#0E1724]">
+                            Nhập thông tin gia chủ
+                        </h2>
+                        <p class="mt-1.5 text-sm leading-relaxed text-[#526071]">
+                            Chọn năm sinh dương lịch và năm dự định khởi công để xem kết quả tức thì.
+                        </p>
+
+                        <form
+                            id="md-build-age-form"
+                            method="get"
+                            action="{{ path('xem_tuoi_xay_nha') }}"
+                            data-base-url="{{ path('xem_tuoi_xay_nha') }}"
+                            class="mt-6 space-y-4"
+                        >
+                            <div>
+                                <label for="md-birth-year" class="mb-1.5 block text-xs font-semibold text-[#1E3A5F]">
+                                    Năm sinh gia chủ (Dương lịch)
+                                </label>
+                                <select
+                                    id="md-birth-year"
+                                    name="nam_sinh"
+                                    class="h-11 w-full rounded-[3px] border border-[#CBD5E1] bg-white px-3.5 text-sm font-medium tabular-nums text-[#0E1724] transition-colors focus:border-[#1E3A5F] focus:outline-none"
+                                >
+                                    {% for opt in birthYearOptions %}
+                                        <option value="{{ opt.year }}" {% if opt.year == birthYear %}selected{% endif %}>
+                                            {{ opt.label }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div>
+                                <label for="md-build-year" class="mb-1.5 block text-xs font-semibold text-[#1E3A5F]">
+                                    Năm dự định xây nhà
+                                </label>
+                                <select
+                                    id="md-build-year"
+                                    name="nam_xay"
+                                    class="h-11 w-full rounded-[3px] border border-[#CBD5E1] bg-white px-3.5 text-sm font-medium tabular-nums text-[#0E1724] transition-colors focus:border-[#1E3A5F] focus:outline-none"
+                                >
+                                    {% for opt in buildYearOptions %}
+                                        <option value="{{ opt.year }}" {% if opt.year == buildYear %}selected{% endif %}>
+                                            {{ opt.label }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <button
+                                type="submit"
+                                class="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-[3px] bg-[#1E3A5F] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#11233B]"
+                            >
+                                <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                                <span>Xem tuổi xây nhà</span>
+                            </button>
+
+                            <div class="grid grid-cols-2 gap-2.5 pt-1">
+                                <button
+                                    type="button"
+                                    id="md-copy-link-btn"
+                                    class="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-[3px] border border-[#CBD5E1] bg-white px-3 text-xs font-semibold text-[#1E3A5F] transition-colors hover:border-[#1E3A5F] hover:bg-[#F7F9FB]"
+                                >
+                                    <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                                    <span id="md-copy-link-label">Sao chép link</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    id="md-print-btn"
+                                    class="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-[3px] border border-[#CBD5E1] bg-white px-3 text-xs font-semibold text-[#1E3A5F] transition-colors hover:border-[#1E3A5F] hover:bg-[#F7F9FB]"
+                                >
+                                    <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+                                    <span>In kết quả</span>
+                                </button>
+                            </div>
+                        </form>
+
+                        {# Subtle divider & cross-tool bridge inside same rail #}
+                        <div class="mt-6 border-t border-[#E3E8EF] pt-5">
+                            <p class="text-xs font-semibold text-[#0E1724]">
+                                Bước tiếp theo sau khi chọn năm đẹp
+                            </p>
+                            <p class="mt-1 text-xs leading-relaxed text-[#526071]">
+                                Ước tính nhanh tổng diện tích sàn và ngân sách thi công thô hoặc trọn gói cho ngôi nhà của bạn.
+                            </p>
+                            <div class="mt-3.5 flex flex-col gap-2">
+                                <a
+                                    href="{{ path('caculator_cost_construction') }}"
+                                    class="inline-flex h-10 items-center justify-between rounded-[3px] border border-[#1E3A5F] bg-[#F7F9FB] px-3.5 text-xs font-semibold text-[#1E3A5F] transition-colors hover:bg-[#1E3A5F] hover:text-white"
+                                >
+                                    <span>Tính chi phí xây dựng online</span>
+                                    <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                                </a>
+                                <a
+                                    href="tel:{{ get_setting('hotLine2') }}"
+                                    class="inline-flex h-10 items-center justify-between rounded-[3px] border border-[#E3E8EF] bg-white px-3.5 text-xs font-medium text-[#334155] transition-colors hover:border-[#C9A96E] hover:text-[#0E1724]"
+                                >
+                                    <span>Tư vấn kỹ sư trực tiếp</span>
+                                    <span class="font-semibold tabular-nums text-[#1E3A5F]">{{ get_setting('hotLine1') }}</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+
+                {# RIGHT COLUMN: LIVE EVALUATION REPORT #}
+                <div class="space-y-8 lg:col-span-8" aria-live="polite">
+                    {% set vStatus = evaluation.verdict.status %}
+                    {% set verdictBorder = vStatus == 'good' ? 'border-[#A7F3D0]' : (vStatus == 'caution' ? 'border-[#FDE68A]' : 'border-[#FECACA]') %}
+                    {% set verdictTopBg = vStatus == 'good' ? 'bg-[#ECFDF5]' : (vStatus == 'caution' ? 'bg-[#FFFBEB]' : 'bg-[#FEF2F2]') %}
+                    {% set verdictBadgeClass = vStatus == 'good' ? 'bg-[#0F5132] text-white' : (vStatus == 'caution' ? 'bg-[#92400E] text-white' : 'bg-[#991B1B] text-white') %}
+
+                    {# A. PRIMARY VERDICT & 4-METRIC SUMMARY STRIP #}
+                    <article class="overflow-hidden rounded-[4px] border border-[#DDE4EE] bg-white">
+                        <div id="md-verdict-banner" class="border-b {{ verdictBorder }} {{ verdictTopBg }} p-6 sm:p-7">
+                            <div class="flex flex-wrap items-center gap-3">
+                                <span
+                                    id="md-verdict-badge"
+                                    class="inline-flex items-center gap-1.5 rounded-[2px] px-2.5 py-1 text-xs font-semibold {{ verdictBadgeClass }}"
+                                >
+                                    {{ evaluation.verdict.badge }}
+                                </span>
+                                <span id="md-verdict-meta" class="text-xs font-medium tabular-nums text-[#334155]">
+                                    Tuổi mụ: {{ evaluation.tuoiMu }} tuổi · Năm {{ evaluation.buildYear }} ({{ evaluation.buildInfo.canChi }})
+                                </span>
+                            </div>
+
+                            <h2 id="md-verdict-headline" class="mt-3.5 text-xl font-semibold leading-snug tracking-tight text-[#0E1724] sm:text-2xl">
+                                {{ evaluation.verdict.headline }}
+                            </h2>
+                            <p id="md-verdict-advice" class="mt-2.5 text-sm leading-[1.7] text-[#334155]">
+                                {{ evaluation.verdict.advice }}
+                            </p>
+                        </div>
+
+                        {# 4-Metric Architectural Strip (hairline dividers, no nested cards) #}
+                        <dl class="grid grid-cols-2 divide-x divide-y divide-[#E3E8EF] sm:grid-cols-4 sm:divide-y-0">
+                            <div class="px-5 py-4">
+                                <dt class="text-xs font-medium text-[#526071]">Gia chủ</dt>
+                                <dd id="md-meta-birth" class="mt-1 text-sm font-semibold tabular-nums text-[#0E1724]">
+                                    {{ evaluation.birthYear }} · {{ evaluation.birthInfo.canChi }}
+                                </dd>
+                            </div>
+                            <div class="px-5 py-4">
+                                <dt class="text-xs font-medium text-[#526071]">Bản mệnh (Nạp Âm)</dt>
+                                <dd id="md-meta-napam" class="mt-1 text-sm font-semibold text-[#0E1724]">
+                                    {{ evaluation.birthInfo.napAm }}
+                                </dd>
+                            </div>
+                            <div class="px-5 py-4">
+                                <dt class="text-xs font-medium text-[#526071]">Năm khởi công</dt>
+                                <dd id="md-meta-build" class="mt-1 text-sm font-semibold tabular-nums text-[#0E1724]">
+                                    {{ evaluation.buildYear }} · {{ evaluation.buildInfo.canChi }}
+                                </dd>
+                            </div>
+                            <div class="px-5 py-4">
+                                <dt class="text-xs font-medium text-[#526071]">Tuổi âm (Tuổi mụ)</dt>
+                                <dd id="md-meta-tuoimu" class="mt-1 text-sm font-semibold tabular-nums text-[#1E3A5F]">
+                                    {{ evaluation.tuoiMu }} tuổi
+                                </dd>
+                            </div>
+                        </dl>
+
+                        {# B. 3-CRITERIA BREAKDOWN (KIM LÂU, HOANG ỐC, TAM TAI) #}
+                        <div class="border-t border-[#E3E8EF]">
+                            <div class="bg-[#F7F9FB] px-6 py-3.5 border-b border-[#E3E8EF]">
+                                <h3 class="text-sm font-semibold text-[#0E1724]">
+                                    Phân tích chi tiết 3 đại hạn phong thủy
+                                </h3>
+                            </div>
+
+                            <div class="divide-y divide-[#E3E8EF]">
+                                {# 1. Kim Lâu #}
+                                <div class="flex flex-col gap-3 px-6 py-5 sm:flex-row sm:items-start sm:justify-between">
+                                    <div class="min-w-0 flex-1">
+                                        <div class="flex flex-wrap items-center gap-2.5">
+                                            <span class="text-sm font-semibold text-[#0E1724]">1. Hạn Kim Lâu</span>
+                                            <span id="md-kl-formula" class="text-xs tabular-nums text-[#526071]">
+                                                ({{ evaluation.kimLau.formula }})
+                                            </span>
+                                        </div>
+                                        <p id="md-kl-summary" class="mt-1.5 text-sm leading-relaxed text-[#334155]">
+                                            {{ evaluation.kimLau.summary }}
+                                        </p>
+                                    </div>
+                                    <div class="shrink-0">
+                                        <span
+                                            id="md-kl-badge"
+                                            class="inline-flex items-center gap-1.5 rounded-[2px] border px-2.5 py-1 text-xs font-semibold {{ evaluation.kimLau.isViolated ? 'border-[#FECACA] bg-[#FEF2F2] text-[#7F1D1D]' : 'border-[#A7F3D0] bg-[#ECFDF5] text-[#0F5132]' }}"
+                                        >
+                                            {{ evaluation.kimLau.label }}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                {# 2. Hoang Ốc #}
+                                <div class="flex flex-col gap-3 px-6 py-5 sm:flex-row sm:items-start sm:justify-between">
+                                    <div class="min-w-0 flex-1">
+                                        <div class="flex flex-wrap items-center gap-2.5">
+                                            <span class="text-sm font-semibold text-[#0E1724]">2. Hạn Hoang Ốc</span>
+                                            <span id="md-ho-formula" class="text-xs tabular-nums text-[#526071]">
+                                                ({{ evaluation.hoangOc.formula }})
+                                            </span>
+                                        </div>
+                                        <p id="md-ho-summary" class="mt-1.5 text-sm leading-relaxed text-[#334155]">
+                                            {{ evaluation.hoangOc.summary }}
+                                        </p>
+                                    </div>
+                                    <div class="shrink-0">
+                                        <span
+                                            id="md-ho-badge"
+                                            class="inline-flex items-center gap-1.5 rounded-[2px] border px-2.5 py-1 text-xs font-semibold {{ evaluation.hoangOc.isViolated ? 'border-[#FECACA] bg-[#FEF2F2] text-[#7F1D1D]' : 'border-[#A7F3D0] bg-[#ECFDF5] text-[#0F5132]' }}"
+                                        >
+                                            {{ evaluation.hoangOc.label }}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                {# 3. Tam Tai #}
+                                <div class="flex flex-col gap-3 px-6 py-5 sm:flex-row sm:items-start sm:justify-between">
+                                    <div class="min-w-0 flex-1">
+                                        <div class="flex flex-wrap items-center gap-2.5">
+                                            <span class="text-sm font-semibold text-[#0E1724]">3. Hạn Tam Tai</span>
+                                            <span id="md-tt-formula" class="text-xs text-[#526071]">
+                                                ({{ evaluation.tamTai.formula }})
+                                            </span>
+                                        </div>
+                                        <p id="md-tt-summary" class="mt-1.5 text-sm leading-relaxed text-[#334155]">
+                                            {{ evaluation.tamTai.summary }}
+                                        </p>
+                                    </div>
+                                    <div class="shrink-0">
+                                        <span
+                                            id="md-tt-badge"
+                                            class="inline-flex items-center gap-1.5 rounded-[2px] border px-2.5 py-1 text-xs font-semibold {{ evaluation.tamTai.isViolated ? 'border-[#FDE68A] bg-[#FFFBEB] text-[#7C2D12]' : 'border-[#A7F3D0] bg-[#ECFDF5] text-[#0F5132]' }}"
+                                        >
+                                            {{ evaluation.tamTai.label }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+
+                    {# C. NEXT GOOD YEARS FOR THIS HOMEOWNER #}
+                    <article class="rounded-[4px] border border-[#DDE4EE] bg-white p-6">
+                        <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+                            <h2 id="md-next-years-title" class="text-lg font-semibold tracking-tight text-[#0E1724]">
+                                Các năm đẹp gần nhất cho gia chủ {{ evaluation.birthInfo.canChi }} ({{ evaluation.birthYear }})
+                            </h2>
+                            <span class="text-xs text-[#526071] print:hidden">Bấm vào năm để xem chi tiết</span>
+                        </div>
+                        <p class="mt-1.5 text-sm text-[#526071]">
+                            Danh sách những năm hoàn toàn không phạm Kim Lâu, Hoang Ốc và Tam Tai tính từ năm <span id="md-next-years-from" class="font-medium tabular-nums text-[#0E1724]">{{ evaluation.buildYear }}</span> trở đi.
+                        </p>
+
+                        <div id="md-next-years-grid" class="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3">
+                            {% for item in evaluation.nextGoodYears %}
+                                <button
+                                    type="button"
+                                    data-pick-build-year="{{ item.year }}"
+                                    class="flex cursor-pointer flex-col items-start rounded-[3px] border px-4 py-3 text-left transition-colors {{ item.isCurrentSelection ? 'border-[#1E3A5F] bg-[#1E3A5F] text-white' : 'border-[#DDE4EE] bg-[#F7F9FB] text-[#0E1724] hover:border-[#1E3A5F] hover:bg-white' }}"
+                                >
+                                    <span class="text-base font-semibold tabular-nums {{ item.isCurrentSelection ? 'text-white' : 'text-[#1E3A5F]' }}">
+                                        Năm {{ item.year }}
+                                    </span>
+                                    <span class="mt-0.5 text-xs font-medium {{ item.isCurrentSelection ? 'text-[#EADBC0]' : 'text-[#334155]' }}">
+                                        {{ item.canChi }} · {{ item.tuoiMu }} tuổi mụ
+                                    </span>
+                                    <span class="mt-1 text-xs {{ item.isCurrentSelection ? 'text-[#C8D6E7]' : 'text-[#526071]' }}">
+                                        Hoang Ốc: {{ item.hoangOcCung }}
+                                    </span>
+                                </button>
+                            {% else %}
+                                <p class="col-span-full text-sm text-[#526071]">
+                                    Không tìm thấy năm phù hợp trong khoảng tra cứu này.
+                                </p>
+                            {% endfor %}
+                        </div>
+                    </article>
+
+                    {# D. GOOD BIRTH YEARS TO BUILD / BORROW AGE IN SELECTED BUILD YEAR #}
+                    <article class="overflow-hidden rounded-[4px] border border-[#DDE4EE] bg-white">
+                        <div class="border-b border-[#E3E8EF] p-6">
+                            <p id="md-good-ages-title" class="text-lg font-semibold tracking-tight text-[#0E1724]">
+                                {% if evaluation.isGood %}
+                                    Các tuổi đẹp cùng thuận lợi xây nhà năm {{ evaluation.buildYear }} ({{ evaluation.buildInfo.canChi }})
+                                {% else %}
+                                    Danh sách tuổi đẹp để mượn tuổi làm nhà năm {{ evaluation.buildYear }} ({{ evaluation.buildInfo.canChi }})
+                                {% endif %}
+                            </p>
+                            <p id="md-good-ages-desc" class="mt-1.5 text-sm leading-relaxed text-[#526071]">
+                                Các năm sinh từ 25 đến 70 tuổi mụ không phạm cả 3 hạn Kim Lâu, Hoang Ốc và Tam Tai trong năm {{ evaluation.buildYear }}. Bấm vào một năm sinh bất kỳ để xem luận giải chi tiết.
+                            </p>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full border-collapse text-left text-sm">
+                                <thead>
+                                    <tr class="border-b border-[#E3E8EF] bg-[#F7F9FB] text-xs font-semibold text-[#334155]">
+                                        <th scope="col" class="px-5 py-3">Năm sinh</th>
+                                        <th scope="col" class="px-5 py-3">Can Chi</th>
+                                        <th scope="col" class="px-5 py-3">Mệnh Nạp Âm</th>
+                                        <th scope="col" class="px-5 py-3 text-right">Tuổi mụ</th>
+                                        <th scope="col" class="px-5 py-3">Cung Hoang Ốc</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="md-good-ages-tbody" class="divide-y divide-[#E3E8EF]">
+                                    {% for row in evaluation.goodBirthYearsInBuildYear %}
+                                        {% set isCurrentBirth = row.birthYear == evaluation.birthYear %}
+                                        <tr class="transition-colors {{ isCurrentBirth ? 'bg-[#EFF6FF]' : 'hover:bg-[#F7F9FB]' }}">
+                                            <td class="px-5 py-3 font-semibold tabular-nums text-[#1E3A5F]">
+                                                <a
+                                                    href="{{ path('xem_tuoi_xay_nha', {'nam_sinh': row.birthYear, 'nam_xay': evaluation.buildYear}) }}"
+                                                    rel="nofollow"
+                                                    data-pick-birth-year="{{ row.birthYear }}"
+                                                    class="inline-block underline decoration-[#CBD5E1] underline-offset-4 transition-colors hover:text-[#0B1829] hover:decoration-[#1E3A5F]"
+                                                >{{ row.birthYear }}</a>
+                                            </td>
+                                            <td class="px-5 py-3 font-medium text-[#0E1724]">{{ row.canChi }}</td>
+                                            <td class="px-5 py-3 text-[#334155]">{{ row.napAm }} ({{ row.element }})</td>
+                                            <td class="px-5 py-3 text-right tabular-nums font-medium text-[#0E1724]">{{ row.tuoiMu }}</td>
+                                            <td class="px-5 py-3">
+                                                <span class="inline-flex rounded-[2px] border border-[#A7F3D0] bg-[#ECFDF5] px-2 py-0.5 text-xs font-medium text-[#0F5132]">
+                                                    {{ row.hoangOcCung }}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {# ================================================================
+       3. EDITORIAL CONTENT: CMS CONTENT (PRIORITY) OR STATIC FALLBACK
+       ================================================================ #}
+    {% if post is not null and post.getContents()|trim is not empty %}
+        <section class="border-b border-[#E3E8EF] bg-[#F7F9FB] py-10 lg:py-14 print:hidden">
+            <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+                <article id="post-{{ post.getId() }}" class="rounded-[4px] border border-[#DDE4EE] bg-white p-5 sm:p-7 lg:p-9">
+                    <div id="md-landing-content" class="md-prose md-landing-prose">
+                        {{ post.getContents()|replace({
+                            '10E3 Đường 30, P. Tân Phong, Quận 7, TP.HCM': '95/121 Đường Lê Văn Lương, P. Tân Hưng, TP.HCM',
+                            'A45 Đường Số 2, KDC Kim Sơn, P. Tân Phong, Quận 7, TP HCM': '95/121 Đường Lê Văn Lương, P. Tân Hưng, TP.HCM'
+                        })|render_shortcodes(post.getId())|raw }}
+                    </div>
+                </article>
+            </div>
+        </section>
+    {% else %}
+        <section class="border-b border-[#E3E8EF] bg-white py-14 lg:py-18 print:hidden">
+            <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+                <div class="max-w-3xl">
+                    <h2 class="font-display text-2xl font-semibold tracking-tight text-[#0E1724] sm:text-3xl">
+                        Nguyên tắc tính tuổi làm nhà &amp; hướng dẫn mượn tuổi chuẩn
+                    </h2>
+                    <p class="mt-3 text-base leading-[1.75] text-[#526071]">
+                        Trong xây dựng nhà ở dân dụng tại Việt Nam, việc kiểm tra năm sinh theo tuổi mụ giúp gia chủ chọn thời điểm khởi công an tâm, đồng thời chủ động sắp xếp phương án mượn tuổi khi cần tiến hành xây dựng ngay.
+                    </p>
+                </div>
+
+                <div class="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-2">
+                    {# Kim Lâu #}
+                    <article class="border-t-2 border-[#1E3A5F] pt-5">
+                        <h3 class="text-lg font-semibold text-[#0E1724]">1. Cách tính hạn Kim Lâu</h3>
+                        <p class="mt-2 text-sm leading-[1.7] text-[#334155]">
+                            Lấy <strong>tuổi mụ</strong> (Năm xây − Năm sinh + 1) chia cho 9. Nếu số dư là <strong>1, 3, 6 hoặc 8</strong> thì phạm Kim Lâu; các số dư còn lại (0, 2, 4, 5, 7) là không phạm.
+                        </p>
+                        <dl class="mt-4 divide-y divide-[#E3E8EF] border-y border-[#E3E8EF] text-sm">
+                            <div class="grid grid-cols-3 gap-3 py-2.5">
+                                <dt class="font-semibold tabular-nums text-[#7F1D1D]">Dư 1 · Kim Lâu Thân</dt>
+                                <dd class="col-span-2 text-[#334155]">Ảnh hưởng trực tiếp tới bản thân gia chủ đứng tên làm nhà.</dd>
+                            </div>
+                            <div class="grid grid-cols-3 gap-3 py-2.5">
+                                <dt class="font-semibold tabular-nums text-[#7F1D1D]">Dư 3 · Kim Lâu Thê</dt>
+                                <dd class="col-span-2 text-[#334155]">Ảnh hưởng đến người vợ (hoặc bạn đời) trong gia đình.</dd>
+                            </div>
+                            <div class="grid grid-cols-3 gap-3 py-2.5">
+                                <dt class="font-semibold tabular-nums text-[#7F1D1D]">Dư 6 · Kim Lâu Tử</dt>
+                                <dd class="col-span-2 text-[#334155]">Ảnh hưởng đến con cái, thường tránh tự đứng tên khởi công.</dd>
+                            </div>
+                            <div class="grid grid-cols-3 gap-3 py-2.5">
+                                <dt class="font-semibold tabular-nums text-[#7F1D1D]">Dư 8 · Kim Lâu Lục Súc</dt>
+                                <dd class="col-span-2 text-[#334155]">Ảnh hưởng đến tài sản, công việc kinh doanh và tài chính.</dd>
+                            </div>
+                        </dl>
+                    </article>
+
+                    {# Hoang Ốc #}
+                    <article class="border-t-2 border-[#1E3A5F] pt-5">
+                        <h3 class="text-lg font-semibold text-[#0E1724]">2. Cách tính 6 cung Hoang Ốc</h3>
+                        <p class="mt-2 text-sm leading-[1.7] text-[#334155]">
+                            Hoang Ốc chia vòng tuổi mụ thành 6 cung: 3 cung tốt (<strong>Nhất Cát, Nhì Nghi, Tứ Tấn Tài</strong>) và 3 cung xấu (<strong>Tam Địa Sát, Ngũ Thọ Tử, Lục Hoang Ốc</strong>). Bắt đầu đếm hàng chục từ 10 tuổi ở Nhất Cát, 20 ở Nhì Nghi, 30 ở Tam Địa Sát… rồi cộng tiếp số hàng đơn vị theo vòng 6 cung.
+                        </p>
+                        <div class="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 border-y border-[#E3E8EF] py-3 text-sm">
+                            <div class="flex items-center justify-between py-1">
+                                <span class="font-medium text-[#0E1724]">Nhất Cát</span>
+                                <span class="text-xs font-semibold text-[#0F5132]">Tốt</span>
+                            </div>
+                            <div class="flex items-center justify-between py-1">
+                                <span class="font-medium text-[#0E1724]">Tam Địa Sát</span>
+                                <span class="text-xs font-semibold text-[#7F1D1D]">Phạm</span>
+                            </div>
+                            <div class="flex items-center justify-between py-1">
+                                <span class="font-medium text-[#0E1724]">Nhì Nghi</span>
+                                <span class="text-xs font-semibold text-[#0F5132]">Tốt</span>
+                            </div>
+                            <div class="flex items-center justify-between py-1">
+                                <span class="font-medium text-[#0E1724]">Ngũ Thọ Tử</span>
+                                <span class="text-xs font-semibold text-[#7F1D1D]">Phạm</span>
+                            </div>
+                            <div class="flex items-center justify-between py-1">
+                                <span class="font-medium text-[#0E1724]">Tứ Tấn Tài</span>
+                                <span class="text-xs font-semibold text-[#0F5132]">Tốt</span>
+                            </div>
+                            <div class="flex items-center justify-between py-1">
+                                <span class="font-medium text-[#0E1724]">Lục Hoang Ốc</span>
+                                <span class="text-xs font-semibold text-[#7F1D1D]">Phạm</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    {# Tam Tai #}
+                    <article class="border-t-2 border-[#1E3A5F] pt-5">
+                        <h3 class="text-lg font-semibold text-[#0E1724]">3. Quy tắc tra cứu Tam Tai theo nhóm Tam Hợp</h3>
+                        <p class="mt-2 text-sm leading-[1.7] text-[#334155]">
+                            Mỗi nhóm 3 con giáp Tam Hợp sẽ gặp 3 năm Tam Tai liên tiếp trong chu kỳ 12 năm:
+                        </p>
+                        <dl class="mt-4 divide-y divide-[#E3E8EF] border-y border-[#E3E8EF] text-sm">
+                            <div class="flex items-center justify-between gap-4 py-2.5">
+                                <dt class="font-semibold text-[#0E1724]">Tuổi Thân – Tý – Thìn</dt>
+                                <dd class="text-[#7C2D12]">Tam Tai vào năm Dần – Mão – Thìn</dd>
+                            </div>
+                            <div class="flex items-center justify-between gap-4 py-2.5">
+                                <dt class="font-semibold text-[#0E1724]">Tuổi Tỵ – Dậu – Sửu</dt>
+                                <dd class="text-[#7C2D12]">Tam Tai vào năm Hợi – Tý – Sửu</dd>
+                            </div>
+                            <div class="flex items-center justify-between gap-4 py-2.5">
+                                <dt class="font-semibold text-[#0E1724]">Tuổi Dần – Ngọ – Tuất</dt>
+                                <dd class="text-[#7C2D12]">Tam Tai vào năm Thân – Dậu – Tuất</dd>
+                            </div>
+                            <div class="flex items-center justify-between gap-4 py-2.5">
+                                <dt class="font-semibold text-[#0E1724]">Tuổi Hợi – Mão – Mùi</dt>
+                                <dd class="text-[#7C2D12]">Tam Tai vào năm Tỵ – Ngọ – Mùi</dd>
+                            </div>
+                        </dl>
+                    </article>
+
+                    {# Thủ tục mượn tuổi #}
+                    <article class="border-t-2 border-[#C9A96E] pt-5">
+                        <h3 class="text-lg font-semibold text-[#0E1724]">4. Lưu ý thực tế khi mượn tuổi làm nhà</h3>
+                        <p class="mt-2 text-sm leading-[1.7] text-[#334155]">
+                            Khi cần khởi công ngay trong năm không hợp tuổi, gia chủ có thể áp dụng thủ tục mượn tuổi với 4 nguyên tắc cốt lõi:
+                        </p>
+                        <ol class="mt-3.5 list-decimal space-y-2 pl-5 text-sm leading-[1.65] text-[#334155]">
+                            <li>Chọn người hợp năm khởi công (không phạm Kim Lâu, Hoang Ốc, Tam Tai), ưu tiên người thân trong họ hoặc bạn bè thân thiết, lớn tuổi hơn gia chủ, sức khỏe ổn định và không đang chịu tang.</li>
+                            <li>Người cho mượn tuổi chưa từng cho người khác mượn tuổi mà công trình kia vẫn đang thi công dang dở.</li>
+                            <li>Lập giấy bán nhà tượng trưng trước lễ động thổ; người được mượn tuổi đại diện khấn vái và thực hiện các nghi lễ động thổ, đổ mái, nhập trạch (trong lúc làm lễ chính, gia chủ tạm lánh đi nơi khác).</li>
+                            <li>Khi ngôi nhà hoàn thiện và chọn được ngày lành, hai bên làm lễ chuộc nhà tượng trưng để bàn giao lại hoàn toàn cho gia chủ dọn vào sinh sống.</li>
+                        </ol>
+                    </article>
+                </div>
+            </div>
+        </section>
+    {% endif %}
+
+    {# ================================================================
+       5. FREQUENTLY ASKED QUESTIONS (MATCHED 1:1 WITH JSON-LD FAQPage)
+       ================================================================ #}
+    <section class="border-b border-[#E3E8EF] bg-[#F7F9FB] py-14 lg:py-18 print:hidden">
+        <div class="mx-auto max-w-4xl px-5 sm:px-8 lg:px-10">
+            <h2 class="font-display text-2xl font-semibold tracking-tight text-[#0E1724] sm:text-3xl">
+                Câu hỏi thường gặp về xem tuổi xây nhà
+            </h2>
+
+            <div class="mt-7 divide-y divide-[#DDE4EE] border-y border-[#DDE4EE] bg-white">
+                {% for faq in buildAgeFaqs %}
+                    <details class="group px-6 py-4" {% if loop.first %}open{% endif %}>
+                        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-semibold text-[#0E1724] transition-colors hover:text-[#1E3A5F]">
+                            <span>{{ faq.q }}</span>
+                            <svg class="h-4 w-4 shrink-0 text-[#526071] transition-transform duration-200 group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                        </summary>
+                        <p class="mt-3 pr-6 text-sm leading-[1.75] text-[#334155]">
+                            {{ faq.a }}
+                        </p>
+                    </details>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    {# ================================================================
+       6. ARCHITECTURAL NEXT-STEP CTA (BUDGET CALCULATOR & FREE SURVEY)
+       ================================================================ #}
+    <section class="bg-[#0B1829] py-14 text-white print:hidden">
+        <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+            <div class="flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
+                <div class="max-w-2xl">
+                    <h2 class="font-display text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+                        Đã chọn được năm khởi công? Lập dự toán &amp; khảo sát hiện trạng miễn phí
+                    </h2>
+                    <p class="mt-3 text-sm leading-[1.75] text-[#B8C7DB] sm:text-base">
+                        Xây Dựng Minh Duy trực tiếp thiết kế và thi công dưới sự giám sát của đội ngũ kỹ sư cơ hữu — cam kết không bán thầu, minh bạch chủng loại vật tư và tiến độ từng giai đoạn tại TP.HCM và các tỉnh phía Nam.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <a
+                        href="{{ path('caculator_cost_construction') }}"
+                        class="inline-flex h-11 items-center justify-center gap-2 rounded-[3px] bg-[#C9A96E] px-6 text-sm font-semibold text-[#071120] transition-colors hover:bg-[#EADBC0]"
+                    >
+                        <span>Dự toán chi phí xây dựng</span>
+                        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                    </a>
+                    <a
+                        href="{{ path('contact') }}"
+                        class="inline-flex h-11 items-center justify-center rounded-[3px] border border-white/25 bg-white/[0.04] px-6 text-sm font-semibold text-white transition-colors hover:border-[#C9A96E] hover:text-[#EADBC0]"
+                    >
+                        Đăng ký khảo sát miễn phí
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

@@ -66,7 +66,11 @@ class SitemapController extends AbstractController
             ->getQuery()
             ->getResult();
 
+        $staticSlugs = ['lien-he', 'chi-phi-xay-dung', 'xem-tuoi-xay-nha'];
         foreach ($posts as $post) {
+            if (in_array($post->getUrl(), $staticSlugs, true)) {
+                continue;
+            }
             $urls[] = [
                 'loc' => $this->generateUrl('news_show', ['slug' => $post->getUrl()], UrlGeneratorInterface::ABSOLUTE_URL),
                 'lastmod' => $post->getUpdatedAt(),
@@ -106,6 +110,7 @@ class SitemapController extends AbstractController
         $urls = [];
         $contactPage = $this->getPublishedPostByUrl('lien-he');
         $calculatorPage = $this->getPublishedPostByUrl('chi-phi-xay-dung');
+        $buildAgePage = $this->getPublishedPostByUrl('xem-tuoi-xay-nha');
 
         $urls[] = [
             'loc' => $this->generateUrl('contact', [], UrlGeneratorInterface::ABSOLUTE_URL),
@@ -117,6 +122,13 @@ class SitemapController extends AbstractController
         $urls[] = [
             'loc' => $this->generateUrl('caculator_cost_construction', [], UrlGeneratorInterface::ABSOLUTE_URL),
             'lastmod' => $calculatorPage ? $calculatorPage->getUpdatedAt() : $fallbackLastmod,
+            'priority' => '0.8',
+            'changefreq' => 'monthly',
+        ];
+
+        $urls[] = [
+            'loc' => $this->generateUrl('xem_tuoi_xay_nha', [], UrlGeneratorInterface::ABSOLUTE_URL),
+            'lastmod' => $buildAgePage ? $buildAgePage->getUpdatedAt() : $fallbackLastmod,
             'priority' => '0.8',
             'changefreq' => 'monthly',
         ];
