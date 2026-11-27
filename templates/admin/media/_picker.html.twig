@@ -10,7 +10,7 @@
             <div class="media-dropzone-icon"><i class="fa fa-cloud-upload"></i></div>
             <div>
                 <strong>Kéo thả ảnh mới vào đây</strong>
-                <span>Hoặc bấm chọn ảnh để upload trực tiếp vào Media Library.</span>
+                <span>Hoặc bấm chọn nhiều ảnh để upload mượt trực tiếp vào Media Library (không tải lại popup).</span>
             </div>
         </div>
         <div class="media-picker-upload-controls">
@@ -23,6 +23,13 @@
             <button type="submit" class="btn btn-success" data-media-picker-upload-submit>
                 <i class="fa fa-cloud-upload"></i> Upload
             </button>
+        </div>
+        <div class="media-picker-upload-options" data-media-picker-auto-select-wrap>
+            <label class="media-picker-auto-select">
+                <input type="checkbox" checked data-media-picker-auto-select>
+                <span data-media-picker-auto-select-label>Tự động thêm ảnh vừa upload vào album</span>
+            </label>
+            <span class="media-picker-upload-hint">Tối đa 20 ảnh/lần · JPG, PNG, WebP</span>
         </div>
         <div class="media-picker-upload-preview" data-media-picker-upload-preview></div>
         <div class="media-picker-upload-status" data-media-picker-upload-status aria-live="polite"></div>
@@ -51,29 +58,7 @@
         <button type="submit" class="btn btn-primary"><i class="fa fa-search"></i> Lọc</button>
     </form>
 
-    <div class="media-picker-grid">
-        {% for media in pagination %}
-            <button type="button"
-                    class="media-picker-item"
-                    data-media-picker-select
-                    data-media-id="{{ media.id }}"
-                    data-media-url="{{ asset(media.path) }}"
-                    data-media-thumb="{{ asset(media.thumbnailPath ?: media.path) }}"
-                    data-media-alt="{{ media.alt ?: media.originalName }}"
-                    data-media-name="{{ media.originalName }}">
-                <span class="media-picker-thumb">
-                    <img src="{{ asset(media.thumbnailPath ?: media.path) }}" alt="{{ media.alt ?: media.originalName }}">
-                </span>
-                <span class="media-picker-selected-badge"><i class="fa fa-check"></i> Đã chọn</span>
-                <strong>{{ media.originalName }}</strong>
-                <small>{{ media.width and media.height ? media.width ~ 'x' ~ media.height : media.mimeType }}</small>
-            </button>
-        {% else %}
-            <p class="text-center text-muted">Không tìm thấy ảnh phù hợp.</p>
-        {% endfor %}
-    </div>
-
-    <div class="admin-pagination media-picker-pagination">
-        {{ knp_pagination_render(pagination, '@KnpPaginator/Pagination/twitter_bootstrap_v3_pagination.html.twig') }}
+    <div class="media-picker-results" data-media-picker-results>
+        {% include 'admin/media/_picker_results.html.twig' %}
     </div>
 </div>

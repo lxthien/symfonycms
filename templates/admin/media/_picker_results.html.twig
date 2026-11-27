@@ -1,0 +1,25 @@
+<div class="media-picker-grid" data-media-picker-grid>
+    {% for media in pagination %}
+        <button type="button"
+                class="media-picker-item"
+                data-media-picker-select
+                data-media-id="{{ media.id }}"
+                data-media-url="{{ asset(media.path) }}"
+                data-media-thumb="{{ asset(media.thumbnailPath ?: media.path) }}"
+                data-media-alt="{{ media.alt ?: media.originalName }}"
+                data-media-name="{{ media.originalName }}">
+            <span class="media-picker-thumb">
+                <img src="{{ asset(media.thumbnailPath ?: media.path) }}" alt="{{ media.alt ?: media.originalName }}" loading="lazy">
+            </span>
+            <span class="media-picker-selected-badge"><i class="fa fa-check"></i> Đã chọn</span>
+            <strong>{{ media.originalName }}</strong>
+            <small>{{ media.width and media.height ? media.width ~ 'x' ~ media.height : media.mimeType }}</small>
+        </button>
+    {% else %}
+        <p class="text-center text-muted" data-media-picker-empty>Không tìm thấy ảnh phù hợp.</p>
+    {% endfor %}
+</div>
+
+<div class="admin-pagination media-picker-pagination">
+    {{ knp_pagination_render(pagination, '@KnpPaginator/Pagination/twitter_bootstrap_v3_pagination.html.twig') }}
+</div>

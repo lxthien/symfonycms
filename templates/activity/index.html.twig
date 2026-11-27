@@ -1,0 +1,489 @@
+{% extends 'layout_home.html.twig' %}
+
+{% block title %}Hình Ảnh Hoạt Động Thực Tế — {{ get_setting('siteName') }}{% endblock %}
+{% block description %}Thư viện hình ảnh hoạt động thực tế của Xây Dựng Minh Duy: ký kết hợp đồng, khởi công thi công phần thô, hoàn thiện bàn giao công trình và đội ngũ kỹ sư trực tiếp thi công tại TP.HCM.{% endblock %}
+{% block keyword %}hình ảnh hoạt động xây dựng minh duy, ký kết hợp đồng xây dựng, hình ảnh thi công thực tế, bàn giao nhà{% endblock %}
+
+{% block robots %}<meta name="robots" content="index, follow">{% endblock %}
+
+{% block canonical %}
+    <link rel="canonical" href="{{ url('activity_gallery') }}" />
+{% endblock %}
+
+{% block structuredOpenGraph %}
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="{{ block('title') }}">
+    <meta property="og:description" content="{{ block('description') }}">
+    {% if ogImage %}
+        <meta property="og:image" content="{{ ogImage }}" />
+    {% else %}
+        <meta property="og:image" content="{{ absolute_url(asset('/assets/images/xaydungminhduy-2.jpg')) }}" />
+    {% endif %}
+    <meta property="og:image:alt" content="Hình ảnh hoạt động thực tế Xây Dựng Minh Duy" />
+{% endblock %}
+
+{% block twitterImage %}
+    {% if ogImage %}
+        <meta name="twitter:image" content="{{ ogImage }}">
+    {% endif %}
+{% endblock %}
+
+{% block structuredWebSite %}
+    {{ parent() }}
+    <script type="application/ld+json">{{ schemaJson|raw }}</script>
+{% endblock %}
+
+{% block body %}
+    {# ================================================================
+       1. ARCHITECTURAL NAVY HERO BAND (Compact & Photographic)
+       ================================================================ #}
+    <section class="relative overflow-hidden bg-[#071120] pt-28 pb-11 lg:pt-32 lg:pb-14 text-white">
+        <div class="pointer-events-none absolute inset-0" aria-hidden="true">
+            <div class="absolute inset-0 bg-gradient-to-br from-[#071120] via-[#0D1E35] to-[#173254]"></div>
+            <div class="absolute right-[8%] top-0 h-[420px] w-[420px] rounded-full" style="background: radial-gradient(circle, rgba(201,169,110,0.14) 0%, rgba(201,169,110,0) 70%);"></div>
+        </div>
+
+        <div class="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+            <nav aria-label="Breadcrumb" class="mb-4">
+                <ol class="flex flex-wrap items-center gap-2 text-xs text-[#A8BCD2]">
+                    <li>
+                        <a href="{{ path('homepage') }}" class="transition-colors hover:text-[#EADBC0]">Trang chủ</a>
+                    </li>
+                    <li aria-hidden="true" class="text-white/30">/</li>
+                    <li aria-current="page" class="font-medium text-[#EADBC0]">Hình ảnh hoạt động</li>
+                </ol>
+            </nav>
+
+            <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+                <div class="max-w-3xl">
+                    <h1 class="font-display text-3xl sm:text-4xl lg:text-[46px] font-medium leading-[1.14] tracking-[-0.015em] text-white">
+                        Hình Ảnh Hoạt Động <em class="font-normal italic text-[#EADBC0]">Xây Dựng Minh Duy</em>
+                    </h1>
+                    <p class="mt-3.5 max-w-2xl text-[15px] sm:text-[16px] leading-[1.74] text-[#C5D3E3]">
+                        Khoảnh khắc thực tế tại công trường và văn phòng — từ buổi ký kết hợp đồng, lễ khởi công, giám sát kết cấu phần thô đến ngày bàn giao chìa khóa trao tay.
+                    </p>
+                </div>
+
+                {% if albums is not empty %}
+                    <div class="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/12 pt-4 text-xs text-[#C5D3E3] lg:border-t-0 lg:pt-0 lg:text-right">
+                        <span class="inline-flex items-center gap-2">
+                            <svg class="h-4 w-4 text-[#C9A96E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                            <strong class="font-semibold tabular-nums text-white">{{ albums|length }}</strong> bộ ảnh thực tế
+                        </span>
+                        <span class="text-white/25" aria-hidden="true">·</span>
+                        <span><strong class="font-semibold tabular-nums text-white">{{ totalPhotos }}</strong> khung hình công trường</span>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    {# ================================================================
+       2. IMMERSIVE PHOTOGRAPHIC BENTO ALBUM GALLERY (Not a News Grid!)
+       ================================================================ #}
+    <section class="bg-[#F4F6F9] py-10 lg:py-14">
+        <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+            {% if albums is not empty %}
+                {# Sleek Filter Pills (Pure Client-Side — Zero Query-String SEO Bloat) #}
+                <div class="mb-7 flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Lọc theo nhóm hoạt động">
+                        <button
+                            type="button"
+                            data-activity-filter="all"
+                            aria-pressed="true"
+                            class="inline-flex items-center gap-2 rounded-full border border-[#0B1829] bg-[#0B1829] px-4 py-2 text-xs font-semibold tracking-[0.015em] text-white transition-all cursor-pointer"
+                        >
+                            <span>Tất cả</span>
+                            <span class="rounded-full bg-white/18 px-2 py-0.5 text-[11px] tabular-nums">{{ albums|length }}</span>
+                        </button>
+
+                        {% for catKey, catLabel in categories %}
+                            <button
+                                type="button"
+                                data-activity-filter="{{ catKey }}"
+                                aria-pressed="false"
+                                class="inline-flex items-center gap-2 rounded-full border border-[#D8E1EC] bg-white px-4 py-2 text-xs font-semibold tracking-[0.015em] text-[#3F4F63] transition-all hover:border-[#1E3A5F] hover:text-[#1E3A5F] cursor-pointer"
+                            >
+                                <span>{{ catLabel }}</span>
+                                <span class="rounded-full bg-[#EEF2F7] px-2 py-0.5 text-[11px] tabular-nums text-[#526071]">{{ categoryCounts[catKey]|default(0) }}</span>
+                            </button>
+                        {% endfor %}
+                    </div>
+
+                    <p class="hidden text-xs text-[#64748B] md:block">
+                        Bấm vào bất kỳ khung hình nào để xem trọn bộ ảnh kích thước lớn
+                    </p>
+                </div>
+
+                {# Asymmetric 12-Column Photographic Bento Grid #}
+                <div class="grid grid-cols-1 gap-4 md:grid-cols-12 lg:gap-5" data-activity-grid>
+                    {% for album in albums %}
+                        {% set pos = loop.index0 % 5 %}
+                        {% set isWideMosaic = pos == 0 %}
+                        {% set isTallFeature = pos == 1 %}
+                        {% set spanClass = isWideMosaic
+                            ? 'md:col-span-7 lg:col-span-8 min-h-[340px] sm:min-h-[420px] lg:min-h-[460px]'
+                            : (isTallFeature
+                                ? 'md:col-span-5 lg:col-span-4 min-h-[340px] sm:min-h-[420px] lg:min-h-[460px]'
+                                : 'md:col-span-6 lg:col-span-4 min-h-[300px] sm:min-h-[340px]') %}
+                        {% set previews = album.previewPhotos %}
+                        {% set extraCount = album.photoCount > 3 ? album.photoCount - 3 : 0 %}
+
+                        <article
+                            id="album-{{ album.slug }}"
+                            data-activity-card
+                            data-category="{{ album.category }}"
+                            data-album-slug="{{ album.slug }}"
+                            class="group relative flex flex-col overflow-hidden rounded-xl bg-[#0B1829] shadow-[0_10px_28px_rgba(11,24,41,0.09)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_20px_44px_rgba(11,24,41,0.18)] {{ spanClass }}"
+                        >
+                            {# Full-Bleed Multi-Photo Collage (Wide Mosaic when 3+ photos) OR Full-Bleed Hero Plate #}
+                            {% if isWideMosaic and previews|length >= 3 %}
+                                <div class="absolute inset-0 grid grid-cols-12 gap-1 bg-[#071120]">
+                                    <button
+                                        type="button"
+                                        data-open-album="{{ album.slug }}"
+                                        data-open-index="0"
+                                        aria-label="Mở bộ ảnh {{ album.title }} — ảnh 1"
+                                        class="relative col-span-8 h-full overflow-hidden bg-[#0E1E33] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#C9A96E]"
+                                    >
+                                        <img
+                                            src="{{ album.coverSrc ?: previews[0].src }}"
+                                            alt="{{ album.coverAlt }}"
+                                            width="880"
+                                            height="560"
+                                            fetchpriority="{{ loop.first ? 'high' : 'auto' }}"
+                                            decoding="async"
+                                            class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                                        >
+                                    </button>
+                                    <div class="col-span-4 grid grid-rows-2 gap-1">
+                                        <button
+                                            type="button"
+                                            data-open-album="{{ album.slug }}"
+                                            data-open-index="{{ previews[1].index }}"
+                                            aria-label="Mở bộ ảnh {{ album.title }} — ảnh 2"
+                                            class="relative h-full overflow-hidden bg-[#0E1E33] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#C9A96E]"
+                                        >
+                                            <img
+                                                src="{{ previews[1].thumb }}"
+                                                alt="{{ previews[1].alt }}"
+                                                width="420"
+                                                height="280"
+                                                loading="{{ loop.index <= 2 ? 'eager' : 'lazy' }}"
+                                                decoding="async"
+                                                class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+                                            >
+                                        </button>
+                                        <button
+                                            type="button"
+                                            data-open-album="{{ album.slug }}"
+                                            data-open-index="{{ previews[2].index }}"
+                                            aria-label="Mở bộ ảnh {{ album.title }} — ảnh 3"
+                                            class="relative h-full overflow-hidden bg-[#0E1E33] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#C9A96E]"
+                                        >
+                                            <img
+                                                src="{{ previews[2].thumb }}"
+                                                alt="{{ previews[2].alt }}"
+                                                width="420"
+                                                height="280"
+                                                loading="{{ loop.index <= 2 ? 'eager' : 'lazy' }}"
+                                                decoding="async"
+                                                class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+                                            >
+                                            {% if extraCount > 0 %}
+                                                <span class="pointer-events-none absolute inset-0 flex items-center justify-center bg-[#071120]/58 pb-10 font-display text-2xl font-medium tabular-nums text-white backdrop-blur-[1px]">
+                                                    +{{ extraCount }} ảnh
+                                                </span>
+                                            {% endif %}
+                                        </button>
+                                    </div>
+                                </div>
+                            {% else %}
+                                <button
+                                    type="button"
+                                    data-open-album="{{ album.slug }}"
+                                    data-open-index="0"
+                                    aria-label="Mở bộ ảnh {{ album.title }} ({{ album.photoCount }} ảnh)"
+                                    class="absolute inset-0 h-full w-full overflow-hidden bg-[#0E1E33] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#C9A96E]"
+                                >
+                                    {% if album.coverSrc or album.coverThumb %}
+                                        <img
+                                            src="{{ album.coverSrc ?: album.coverThumb }}"
+                                            alt="{{ album.coverAlt }}"
+                                            width="680"
+                                            height="520"
+                                            {% if loop.index <= 3 %}fetchpriority="{{ loop.first ? 'high' : 'auto' }}"{% else %}loading="lazy"{% endif %}
+                                            decoding="async"
+                                            class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+                                        >
+                                    {% else %}
+                                        <span class="flex h-full w-full items-center justify-center text-xs text-[#94A8BF]">Chưa có ảnh đại diện</span>
+                                    {% endif %}
+                                </button>
+                            {% endif %}
+
+                            {# Atmospheric Dark Gradient Scrims (Keeps Photos Vibrant & Text WCAG AAA Crisp) #}
+                            <div class="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#060E1B]/72 via-[#060E1B]/25 to-transparent" aria-hidden="true"></div>
+                            <div class="pointer-events-none absolute inset-x-0 bottom-0 h-52 bg-gradient-to-t from-[#060E1B]/95 via-[#060E1B]/68 to-transparent" aria-hidden="true"></div>
+
+                            {# Top Floating Controls: Category Pill + Photo Count + Share #}
+                            <div class="pointer-events-none relative z-10 flex items-start justify-between gap-2 p-4 sm:p-5">
+                                <span class="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-[#071120]/70 px-3 py-1 text-[11px] font-semibold tracking-[0.03em] text-[#EADBC0] backdrop-blur-sm">
+                                    <span class="h-1.5 w-1.5 rounded-full bg-[#C9A96E]" aria-hidden="true"></span>
+                                    <span>{{ album.categoryLabel }}</span>
+                                </span>
+
+                                <div class="pointer-events-auto flex items-center gap-1.5">
+                                    <button
+                                        type="button"
+                                        data-open-album="{{ album.slug }}"
+                                        data-open-index="0"
+                                        class="inline-flex items-center gap-1.5 rounded-full border border-white/22 bg-[#071120]/75 px-3 py-1 text-[11.5px] font-semibold tabular-nums text-white backdrop-blur-sm transition-colors hover:border-[#C9A96E] hover:text-[#EADBC0] cursor-pointer"
+                                    >
+                                        <svg class="h-3.5 w-3.5 text-[#EADBC0]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 22H4a2 2 0 0 1-2-2V6"/><path d="m22 13-1.296-1.296a2.41 2.41 0 0 0-3.408 0L11 18"/><circle cx="12" cy="8" r="2"/><rect width="16" height="16" x="6" y="2" rx="2"/></svg>
+                                        <span>{{ album.photoCount }} ảnh</span>
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        data-copy-album-link="{{ album.slug }}"
+                                        title="Sao chép liên kết album để chia sẻ Zalo"
+                                        aria-label="Sao chép liên kết album {{ album.title }}"
+                                        class="inline-flex h-7 items-center gap-1 rounded-full border border-white/22 bg-[#071120]/75 px-2.5 text-[11px] font-medium text-white/90 backdrop-blur-sm transition-colors hover:border-[#C9A96E] hover:text-[#EADBC0] cursor-pointer"
+                                    >
+                                        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                                        <span data-copy-label class="hidden sm:inline">Chia sẻ</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            {# Bottom Photographic Caption Overlay + Interactive Mini Filmstrip #}
+                            <div class="pointer-events-none relative z-10 mt-auto p-4 sm:p-5">
+                                <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                                    <div class="pointer-events-auto min-w-0 flex-1">
+                                        {% if album.location or album.eventDate %}
+                                            <div class="mb-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11.5px] font-medium text-[#D2DFEE]">
+                                                {% if album.location %}
+                                                    <span class="inline-flex items-center gap-1">
+                                                        <svg class="h-3.5 w-3.5 shrink-0 text-[#C9A96E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                                                        <span>{{ album.location }}</span>
+                                                    </span>
+                                                {% endif %}
+                                                {% if album.location and album.eventDate %}
+                                                    <span class="text-white/35" aria-hidden="true">·</span>
+                                                {% endif %}
+                                                {% if album.eventDate %}
+                                                    <span>{{ album.eventDate }}</span>
+                                                {% endif %}
+                                            </div>
+                                        {% endif %}
+
+                                        <h2 class="font-display {{ isWideMosaic ? 'text-2xl sm:text-[26px]' : 'text-[20px] sm:text-[21px]' }} font-medium leading-[1.26] text-white">
+                                            <button
+                                                type="button"
+                                                data-open-album="{{ album.slug }}"
+                                                data-open-index="0"
+                                                class="text-left transition-colors hover:text-[#EADBC0] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#C9A96E]"
+                                            >
+                                                {{ album.title }}
+                                            </button>
+                                        </h2>
+
+                                        {% if album.description and isWideMosaic %}
+                                            <p class="mt-2 line-clamp-2 max-w-xl text-[13.5px] leading-[1.6] text-[#D2DFEE]/90">
+                                                {{ album.description }}
+                                            </p>
+                                        {% endif %}
+                                    </div>
+
+                                    {# Interactive Mini Photo Strip on Non-Mosaic Multi-Photo Cards #}
+                                    {% if not (isWideMosaic and previews|length >= 3) and previews|length > 1 %}
+                                        <div class="pointer-events-auto flex shrink-0 items-center gap-1.5">
+                                            {% for thumb in previews|slice(0, 3) %}
+                                                <button
+                                                    type="button"
+                                                    data-open-album="{{ album.slug }}"
+                                                    data-open-index="{{ thumb.index }}"
+                                                    aria-label="Xem ảnh {{ loop.index }} trong {{ album.title }}"
+                                                    class="relative h-10 w-10 overflow-hidden rounded-md border border-white/40 bg-[#071120] shadow-sm transition-transform duration-200 hover:scale-105 hover:border-[#C9A96E] cursor-pointer"
+                                                >
+                                                    <img
+                                                        src="{{ thumb.thumb }}"
+                                                        alt="{{ thumb.alt }}"
+                                                        width="80"
+                                                        height="80"
+                                                        loading="lazy"
+                                                        decoding="async"
+                                                        class="h-full w-full object-cover"
+                                                    >
+                                                    {% if loop.last and extraCount > 0 %}
+                                                        <span class="pointer-events-none absolute inset-0 flex items-center justify-center bg-[#071120]/68 text-[10.5px] font-bold tabular-nums text-white">+{{ extraCount }}</span>
+                                                    {% endif %}
+                                                </button>
+                                            {% endfor %}
+                                        </div>
+                                    {% elseif isWideMosaic %}
+                                        <button
+                                            type="button"
+                                            data-open-album="{{ album.slug }}"
+                                            data-open-index="0"
+                                            class="pointer-events-auto inline-flex h-9 shrink-0 items-center gap-2 self-start rounded-full bg-white px-4 text-xs font-semibold text-[#0B1829] shadow-md transition-all duration-200 hover:bg-[#EADBC0] sm:self-end cursor-pointer"
+                                        >
+                                            <span>Xem trọn bộ ảnh</span>
+                                            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+                                        </button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+
+                {# Empty State when selected filter has 0 albums #}
+                <div class="hidden rounded-xl border border-[#E3E8EF] bg-white px-6 py-14 text-center" data-activity-filter-empty>
+                    <p class="font-display text-xl font-medium text-[#0E1724]">Chưa có album trong nhóm hoạt động này</p>
+                    <p class="mt-2 text-sm text-[#526071]">Vui lòng chọn nhóm khác hoặc xem toàn bộ hình ảnh hoạt động của Xây Dựng Minh Duy.</p>
+                    <button
+                        type="button"
+                        data-activity-filter="all"
+                        class="mt-5 inline-flex h-10 items-center justify-center rounded-full bg-[#0B1829] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#1E3A5F] cursor-pointer"
+                    >
+                        Xem tất cả album
+                    </button>
+                </div>
+            {% else %}
+                {# Honest Empty State when 0 albums have been published yet #}
+                <div class="rounded-xl border border-[#E3E8EF] bg-white px-6 py-16 text-center">
+                    <h2 class="font-display text-2xl font-medium text-[#0E1724]">Thư viện hình ảnh hoạt động đang được cập nhật</h2>
+                    <p class="mx-auto mt-3 max-w-xl text-sm leading-[1.7] text-[#526071]">
+                        Đội ngũ Xây Dựng Minh Duy đang chọn lọc và biên tập các bộ ảnh ký kết hợp đồng, thi công phần thô và bàn giao công trình thực tế mới nhất.
+                    </p>
+                    <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
+                        <a href="{{ path('homepage') }}" class="inline-flex h-11 items-center justify-center rounded-[2px] bg-[#0B1829] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#1E3A5F]">
+                            Về trang chủ
+                        </a>
+                        <a href="{{ path('contact') }}" class="inline-flex h-11 items-center justify-center rounded-[2px] border border-[#1E3A5F]/30 px-6 text-sm font-semibold text-[#1E3A5F] transition-colors hover:border-[#0B1829] hover:text-[#0B1829]">
+                            Liên hệ tư vấn trực tiếp
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+
+    {# ================================================================
+       3. CLOSING EXECUTIVE CONSULTATION STRIP
+       ================================================================ #}
+    <section class="relative overflow-hidden bg-gradient-to-br from-[#071120] via-[#0E2038] to-[#1A365A] py-14 lg:py-18 text-white">
+        <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+            <div class="flex flex-col justify-between gap-7 lg:flex-row lg:items-center">
+                <div class="max-w-2xl">
+                    <h2 class="font-display text-2xl sm:text-3xl lg:text-[36px] font-medium leading-[1.18] tracking-[-0.015em] text-white">
+                        Tham Quan Công Trình Đang Thi Công &amp; <em class="font-normal italic text-[#EADBC0]">Khảo Sát Miễn Phí</em>
+                    </h2>
+                    <p class="mt-3 text-[15px] leading-[1.72] text-[#C2D2E4]">
+                        Đăng ký hẹn lịch trao đổi trực tiếp cùng đội ngũ kỹ sư Xây Dựng Minh Duy để xem hồ sơ năng lực, quy trình giám sát và dự toán chi tiết cho ngôi nhà của bạn.
+                    </p>
+                </div>
+
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-center lg:shrink-0">
+                    <a href="{{ path('contact') }}" class="inline-flex h-12 items-center justify-center gap-2.5 rounded-[2px] bg-white px-7 text-[14px] font-semibold text-[#0B1829] transition-colors hover:bg-[#F5EFE4]">
+                        <span>Đặt lịch khảo sát</span>
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+                    </a>
+                    <a href="tel:{{ get_setting('hotLine2') }}" class="inline-flex h-12 items-center justify-center rounded-[2px] border border-white/30 px-6 text-[14px] font-semibold tabular-nums text-white transition-colors hover:border-[#C9A96E] hover:text-[#EADBC0]">
+                        {{ get_setting('hotLine1') }}
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {# ================================================================
+       4. QUIET LUXURY FULLSCREEN ALBUM LIGHTBOX (Lazy-Loaded Photos)
+       ================================================================ #}
+    <div
+        id="md-activity-lightbox"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="md-lb-title"
+        hidden
+        inert
+        class="fixed inset-0 z-50 flex flex-col bg-[#060E1B]/96 text-white backdrop-blur-sm"
+    >
+        {# Top Bar #}
+        <header class="flex shrink-0 items-center justify-between gap-4 border-b border-white/12 px-4 py-3.5 sm:px-6">
+            <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#C9A96E]">
+                    <span id="md-lb-category"></span>
+                    <span id="md-lb-meta" class="font-normal normal-case tracking-normal text-[#A8BCD2]"></span>
+                </div>
+                <h2 id="md-lb-title" class="mt-0.5 truncate font-display text-lg sm:text-xl font-medium text-white"></h2>
+            </div>
+
+            <div class="flex shrink-0 items-center gap-2 sm:gap-3">
+                <span id="md-lb-counter" class="rounded-[2px] border border-white/15 bg-white/5 px-2.5 py-1 text-xs font-semibold tabular-nums text-[#EADBC0]">1 / 1</span>
+
+                <button
+                    type="button"
+                    id="md-lb-copy"
+                    class="inline-flex h-9 items-center gap-1.5 rounded-[2px] border border-white/20 bg-white/5 px-3 text-xs font-medium text-white transition-colors hover:border-[#C9A96E] hover:text-[#EADBC0] cursor-pointer"
+                >
+                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                    <span class="hidden sm:inline" id="md-lb-copy-label">Sao chép link</span>
+                </button>
+
+                <button
+                    type="button"
+                    id="md-lb-close"
+                    aria-label="Đóng trình xem ảnh"
+                    class="flex h-9 w-9 items-center justify-center rounded-[2px] border border-white/20 bg-white/5 text-white transition-colors hover:border-[#C9A96E] hover:bg-white/12 cursor-pointer"
+                >
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+        </header>
+
+        {# Main Photo Stage #}
+        <div id="md-lb-stage" class="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden px-3 py-4 sm:px-14">
+            <button
+                type="button"
+                id="md-lb-prev"
+                aria-label="Ảnh trước"
+                class="absolute left-2 sm:left-4 z-10 flex h-11 w-11 items-center justify-center rounded-[2px] border border-white/20 bg-[#071120]/80 text-white transition-colors hover:border-[#C9A96E] hover:text-[#EADBC0] cursor-pointer"
+            >
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+
+            <div id="md-lb-media-host" class="relative flex h-full w-full items-center justify-center">
+                <div id="md-lb-spinner" class="pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-[#A8BCD2]">
+                    Đang tải ảnh...
+                </div>
+            </div>
+
+            <button
+                type="button"
+                id="md-lb-next"
+                aria-label="Ảnh tiếp theo"
+                class="absolute right-2 sm:right-4 z-10 flex h-11 w-11 items-center justify-center rounded-[2px] border border-white/20 bg-[#071120]/80 text-white transition-colors hover:border-[#C9A96E] hover:text-[#EADBC0] cursor-pointer"
+            >
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+        </div>
+
+        {# Bottom Caption & Scrollable Thumbnail Filmstrip #}
+        <footer class="shrink-0 border-t border-white/12 bg-[#071120]/95 px-4 py-3 sm:px-6">
+            <p id="md-lb-caption" class="mx-auto mb-2.5 max-w-3xl text-center text-xs sm:text-[13.5px] leading-[1.6] text-[#D2DFEE] empty:hidden"></p>
+            <div class="mx-auto max-w-5xl overflow-x-auto pb-1">
+                <div id="md-lb-thumbs" class="mx-auto flex w-fit items-center gap-2"></div>
+            </div>
+        </footer>
+    </div>
+
+    <script type="application/json" id="md-activity-albums-data">{{ albumsPayloadJson|raw }}</script>
+{% endblock %}
+
+{% block page_scripts %}
+    <script defer src="{{ asset('assets/js/front/home.js') }}"></script>
+    <script defer src="{{ asset('assets/js/front/activity-gallery.js') }}"></script>
+{% endblock %}

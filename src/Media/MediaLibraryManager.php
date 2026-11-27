@@ -54,11 +54,14 @@ class MediaLibraryManager
         $tags = $this->resolveTags($tagsText);
         $uploaded = 0;
         $errors = [];
+        $createdItems = [];
 
         if (count($files) > self::MAX_UPLOAD_FILES) {
             return [
                 'uploaded' => 0,
                 'errors' => ['Chỉ upload tối đa ' . self::MAX_UPLOAD_FILES . ' file mỗi lần.'],
+                'items' => [],
+                'folder' => null,
             ];
         }
 
@@ -71,6 +74,7 @@ class MediaLibraryManager
                 }
 
                 $this->em->persist($media);
+                $createdItems[] = $media;
                 $uploaded++;
             } catch (\InvalidArgumentException $exception) {
                 $errors[] = $file->getClientOriginalName() . ': ' . $exception->getMessage();
@@ -86,6 +90,8 @@ class MediaLibraryManager
         return [
             'uploaded' => $uploaded,
             'errors' => $errors,
+            'items' => $createdItems,
+            'folder' => $folder,
         ];
     }
 

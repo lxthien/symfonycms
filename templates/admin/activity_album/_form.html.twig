@@ -1,0 +1,157 @@
+{% set coverMedia = album.coverMedia %}
+{% set albumJson = album_json|default('[]') %}
+
+{{ form_start(form) }}
+    {{ form_errors(form) }}
+
+    <div class="row">
+        <div class="col-md-7">
+            <div class="form-group">
+                {{ form_label(form.title) }}
+                {{ form_widget(form.title) }}
+                {{ form_errors(form.title) }}
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        {{ form_label(form.category) }}
+                        {{ form_widget(form.category) }}
+                        {{ form_errors(form.category) }}
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        {{ form_label(form.slug) }}
+                        {{ form_widget(form.slug) }}
+                        {{ form_errors(form.slug) }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        {{ form_label(form.location) }}
+                        {{ form_widget(form.location) }}
+                        {{ form_errors(form.location) }}
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        {{ form_label(form.eventDate) }}
+                        {{ form_widget(form.eventDate) }}
+                        {{ form_errors(form.eventDate) }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                {{ form_label(form.description) }}
+                {{ form_widget(form.description) }}
+                {{ form_errors(form.description) }}
+            </div>
+        </div>
+
+        <div class="col-md-5">
+            <div class="form-group">
+                <label>Ảnh đại diện album (Cover)</label>
+                <div class="media-field-picker" data-media-field-picker style="margin-top: 4px;">
+                    <div class="media-field-preview" data-media-field-preview>
+                        {% if coverMedia %}
+                            <img src="{{ asset(coverMedia.thumbnailPath ?: coverMedia.path) }}" alt="{{ album.title|default('Ảnh đại diện album') }}">
+                        {% else %}
+                            <span>Chưa chọn ảnh bìa (mặc định lấy ảnh đầu tiên trong album)</span>
+                        {% endif %}
+                    </div>
+                    <div class="media-field-actions">
+                        <button type="button"
+                                class="btn btn-outline-primary"
+                                data-media-picker-open
+                                data-picker-url="{{ path('admin_media_picker') }}"
+                                data-picker-mode="single"
+                                data-target-input="#{{ form.coverMediaId.vars.id }}"
+                                data-target-preview="[data-media-field-preview]">
+                            <i class="fa fa-picture-o"></i> Chọn ảnh đại diện
+                        </button>
+                        <button type="button"
+                                class="btn btn-link"
+                                data-media-picker-clear
+                                data-target-input="#{{ form.coverMediaId.vars.id }}"
+                                data-target-preview="[data-media-field-preview]">
+                            Bỏ chọn
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        {{ form_label(form.ordering) }}
+                        {{ form_widget(form.ordering) }}
+                        {{ form_errors(form.ordering) }}
+                    </div>
+                </div>
+                <div class="col-md-6" style="padding-top: 28px;">
+                    <div class="checkbox">
+                        <label>
+                            {{ form_widget(form.published) }} Hiển thị công khai
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <hr>
+
+    <div class="media-album-field" data-media-album-field data-album-input="#{{ form.albumItems.vars.id }}">
+        <div class="media-album-header">
+            <h4>Danh sách hình ảnh trong album</h4>
+            <button type="button"
+                    class="btn btn-primary"
+                    data-media-picker-open
+                    data-picker-url="{{ path('admin_media_picker') }}"
+                    data-picker-mode="multiple"
+                    data-album-input="#{{ form.albumItems.vars.id }}"
+                    data-album-grid="[data-media-album-grid]">
+                <i class="fa fa-plus"></i> Upload / Chọn nhiều ảnh từ Media Library
+            </button>
+        </div>
+        <p class="text-muted">Mẹo: Bấm nút trên để kéo thả upload nhiều ảnh cùng lúc (tự động thêm ngay vào album), sau đó kéo thả các khung ảnh bên dưới để sắp xếp thứ tự hoặc nhập chú thích riêng cho từng ảnh.</p>
+        <div class="media-album-grid" data-media-album-grid data-initial-album="{{ albumJson|e('html_attr') }}"></div>
+    </div>
+
+    {{ form_widget(form.coverMediaId) }}
+    {{ form_widget(form.albumItems) }}
+    {{ form_rest(form) }}
+
+    <div style="margin-top: 22px; display: flex; gap: 10px; align-items: center;">
+        <button type="submit" class="btn btn-success">
+            <i class="fa fa-save"></i> {{ button_label|default('Lưu album') }}
+        </button>
+        <a href="{{ path('admin_activity_album_index') }}" class="btn btn-default">Quay lại danh sách</a>
+        {% if album.id %}
+            <a href="{{ path('activity_gallery') }}#album-{{ album.slug }}" target="_blank" class="btn btn-link">
+                <i class="fa fa-external-link"></i> Xem album trên web
+            </a>
+        {% endif %}
+    </div>
+{{ form_end(form) }}
+
+<div class="modal fade media-picker-modal" id="mediaPickerModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                <h4 class="modal-title">Chọn hoặc upload ảnh từ Media Library</h4>
+            </div>
+            <div class="modal-body" data-media-picker-content>
+                <div class="text-center text-muted" style="padding: 36px 0;">Đang tải Media Library...</div>
+            </div>
+        </div>
+    </div>
+</div>

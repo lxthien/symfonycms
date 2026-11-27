@@ -2378,10 +2378,107 @@ $(function() {
         $modal.appendTo('body');
         $content = $modal.find('[data-media-picker-content]');
 
-        function loadPicker(url) {
-            $content.html('<div class="text-center text-muted">Đang tải...</div>');
+        var pickerXhr = null;
 
-            $.ajax({
+        function appendQueryParam(url, key, value) {
+            if (!url) {
+                return url;
+            }
+            var sep = url.indexOf('?') === -1 ? '?' : '&';
+            return url + sep + encodeURIComponent(key) + '=' + encodeURIComponent(value);
+        }
+
+        function syncAutoSelectControl() {
+            var $checkbox = $content.find('[data-media-picker-auto-select]');
+            var $label = $content.find('[data-media-picker-auto-select-label]');
+            if (!$checkbox.length) {
+                return;
+            }
+            if (pickerState.mode === 'multiple') {
+                $checkbox.prop('checked', true);
+                $label.text('Tự động thêm ảnh vừa upload vào album');
+            } else {
+                $checkbox.prop('checked', false);
+                $label.text('Tự động chọn ngay sau khi upload (khi tải 1 ảnh)');
+            }
+        }
+
+        function buildPickerItemElement(item) {
+            var dims = item.width && item.height ? (item.width + 'x' + item.height) : (item.mimeType || '');
+            var altText = item.alt || item.name || '';
+            var $btn = $('<button>')
+                .attr('type', 'button')
+                .addClass('media-picker-item is-new')
+                .attr('data-media-picker-select', '')
+                .attr('data-media-id', item.id)
+                .attr('data-media-url', item.url || item.thumb || '')
+                .attr('data-media-thumb', item.thumb || item.url || '')
+                .attr('data-media-alt', altText)
+                .attr('data-media-name', item.name || '');
+
+            $('<span>')
+                .addClass('media-picker-thumb')
+                .append($('<img>').attr('src', item.thumb || item.url || '').attr('alt', altText).attr('loading', 'lazy'))
+                .appendTo($btn);
+
+            $('<span>')
+                .addClass('media-picker-selected-badge')
+                .html('<i class="fa fa-check"></i> Đã chọn')
+                .appendTo($btn);
+
+            $('<strong>').text(item.name || '').appendTo($btn);
+            $('<small>').text(dims).appendTo($btn);
+
+            return $btn;
+        }
+
+        function syncNewFolderOption(folder) {
+            if (!folder || !folder.id || !folder.name) {
+                return;
+            }
+            $content.find('select[name="folder"], [data-media-picker-upload-form] select').each(function() {
+                var $select = $(this);
+                if (!$select.find('option[value="' + folder.id + '"]').length) {
+                    $select.append($('<option>').val(folder.id).text(folder.name));
+                }
+            });
+        }
+
+        function loadPicker(url, options) {
+            options = options || {};
+            if (pickerXhr && pickerXhr.readyState !== 4) {
+                pickerXhr.abort();
+            }
+
+            var $results = $content.find('[data-media-picker-results]');
+            var usePartial = !!options.partial && $results.length > 0;
+
+            if (usePartial) {
+                $results.addClass('is-loading');
+                var partialUrl = url.indexOf('partial=1') === -1 ? appendQueryParam(url, 'partial', '1') : url;
+                pickerXhr = $.ajax({
+                    type: 'GET',
+                    url: partialUrl,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    success: function(response) {
+                        $results.html(response).removeClass('is-loading');
+                        markSelectedPickerItems();
+                    },
+                    error: function(xhr, status) {
+                        $results.removeClass('is-loading');
+                        if (status !== 'abort') {
+                            $results.html('<div class="text-center text-danger">Không tải được danh sách ảnh.</div>');
+                        }
+                    }
+                });
+                return;
+            }
+
+            $content.html('<div class="text-center text-muted" style="padding: 36px 0;">Đang tải Media Library...</div>');
+
+            pickerXhr = $.ajax({
                 type: 'GET',
                 url: url,
                 headers: {
@@ -2389,10 +2486,13 @@ $(function() {
                 },
                 success: function(response) {
                     $content.html(response);
+                    syncAutoSelectControl();
                     markSelectedPickerItems();
                 },
-                error: function() {
-                    $content.html('<div class="text-center text-danger">Không tải được Media Library.</div>');
+                error: function(xhr, status) {
+                    if (status !== 'abort') {
+                        $content.html('<div class="text-center text-danger">Không tải được Media Library.</div>');
+                    }
                 }
             });
         }
@@ -2475,6 +2575,9 @@ $(function() {
 
         function markSelectedPickerItems() {
             if (pickerState.mode !== 'multiple') {
+                $content.find('[data-media-picker-select]')
+                    .removeClass('is-selected')
+                    .attr('aria-pressed', 'false');
                 return;
             }
 
@@ -2509,17 +2612,25 @@ $(function() {
             pickerState.fromContentBlock = $button.closest('[data-cms-block-modal]').length > 0;
 
             showModal();
-            loadPicker($button.data('picker-url'));
+
+            if ($content.find('[data-media-picker]').length && $content.find('[data-media-picker-results]').length) {
+                syncAutoSelectControl();
+                setPickerUploadStatus($content.find('[data-media-picker-upload-form]'), '', 'idle');
+                markSelectedPickerItems();
+                loadPicker($button.data('picker-url'), { partial: true });
+            } else {
+                loadPicker($button.data('picker-url'), { partial: false });
+            }
         });
 
         $(document).on('submit', '[data-media-picker-filter]', function(event) {
             event.preventDefault();
-            loadPicker($(this).attr('action') + '?' + $(this).serialize());
+            loadPicker($(this).attr('action') + '?' + $(this).serialize(), { partial: true });
         });
 
         $(document).on('click', '.media-picker-pagination a', function(event) {
             event.preventDefault();
-            loadPicker($(this).attr('href'));
+            loadPicker($(this).attr('href'), { partial: true });
         });
 
         $(document).on('click', '[data-media-picker-select]', function(event) {
@@ -2528,6 +2639,21 @@ $(function() {
             var $item = $(this);
 
             if (pickerState.mode === 'multiple') {
+                var mediaId = String($item.data('media-id'));
+                var $existingInAlbum = pickerState.albumGrid && pickerState.albumGrid.length
+                    ? pickerState.albumGrid.find('[data-media-album-item][data-media-id="' + mediaId + '"]')
+                    : $();
+
+                if ($existingInAlbum.length) {
+                    $existingInAlbum.remove();
+                    syncAlbumInput(pickerState.albumGrid, pickerState.albumInput);
+                    $item.removeClass('is-selected').attr('aria-pressed', 'false');
+                    if (pickerState.albumInput && pickerState.albumInput.length) {
+                        pickerState.albumInput.trigger('change');
+                    }
+                    return;
+                }
+
                 var added = addMediaToAlbum(pickerState.albumGrid, pickerState.albumInput, {
                     id: $item.data('media-id'),
                     name: $item.data('media-name'),
@@ -2646,11 +2772,76 @@ $(function() {
                     return xhr;
                 },
                 success: function(response) {
-                    setPickerUploadStatus($form, escapeHtml(response.message || 'Upload hoàn tất.'), 'success');
+                    var items = $.isArray(response.items) ? response.items : [];
+                    var imageItems = $.grep(items, function(it) { return it && it.isImage; });
+                    var autoSelect = $form.find('[data-media-picker-auto-select]').is(':checked');
+                    var $grid = $content.find('[data-media-picker-grid]');
+                    var autoAddedCount = 0;
 
-                    setTimeout(function() {
-                        loadPicker($form.data('picker-refresh-url'));
-                    }, 500);
+                    if (response.folder) {
+                        syncNewFolderOption(response.folder);
+                        $form.find('input[name*="[newFolder]"]').val('');
+                    }
+
+                    if ($grid.length && imageItems.length) {
+                        $grid.find('[data-media-picker-empty]').remove();
+                        for (var i = imageItems.length - 1; i >= 0; i--) {
+                            var item = imageItems[i];
+                            $grid.find('[data-media-picker-select][data-media-id="' + item.id + '"]').remove();
+                            $grid.prepend(buildPickerItemElement(item));
+                        }
+                    }
+
+                    if (pickerState.mode === 'multiple' && autoSelect && imageItems.length) {
+                        $.each(imageItems, function(idx, item) {
+                            if (addMediaToAlbum(pickerState.albumGrid, pickerState.albumInput, {
+                                id: item.id,
+                                name: item.name,
+                                thumb: item.thumb,
+                                url: item.url,
+                                alt: item.alt || item.name,
+                                caption: ''
+                            })) {
+                                autoAddedCount++;
+                            }
+                        });
+                        if (autoAddedCount > 0 && pickerState.albumInput && pickerState.albumInput.length) {
+                            pickerState.albumInput.trigger('change');
+                        }
+                    }
+
+                    // Reset file input & previews smoothly without reloading modal
+                    if (input) {
+                        input.value = '';
+                    }
+                    $form.find('[data-media-picker-upload-preview]').empty();
+                    markSelectedPickerItems();
+
+                    var statusMsg = escapeHtml(response.message || 'Upload hoàn tất.');
+                    if (autoAddedCount > 0) {
+                        statusMsg += ' Đã tự động thêm ' + autoAddedCount + ' ảnh vào album.';
+                    } else if (imageItems.length > 0) {
+                        statusMsg += ' Ảnh mới đã xuất hiện ở đầu danh sách bên dưới.';
+                    }
+                    if (response.errors && response.errors.length) {
+                        statusMsg += '<ul><li>' + $.map(response.errors, escapeHtml).join('</li><li>') + '</li></ul>';
+                    }
+                    setPickerUploadStatus($form, statusMsg, 'success');
+
+                    if (pickerState.mode === 'single' && autoSelect && imageItems.length === 1) {
+                        var singleItem = imageItems[0];
+                        if (pickerState.input && pickerState.input.length) {
+                            pickerState.input.val(singleItem.id);
+                        }
+                        if (pickerState.preview && pickerState.preview.length) {
+                            pickerState.preview.html(
+                                $('<img>')
+                                    .attr('src', singleItem.thumb)
+                                    .attr('alt', singleItem.alt || singleItem.name)
+                            );
+                        }
+                        $modal.modal('hide');
+                    }
                 },
                 error: function(xhr) {
                     var response = xhr.responseJSON || {};

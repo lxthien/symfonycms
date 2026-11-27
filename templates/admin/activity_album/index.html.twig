@@ -1,0 +1,147 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block body_id 'admin_activity_album_index' %}
+
+{% block main %}
+    <div class="content mt-3">
+        <div class="animated fadeIn">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="card add">
+                        <div class="card-body">
+                            <div class="stat-widget-one">
+                                <a href="{{ path('admin_activity_album_new') }}">
+                                    <div class="stat-icon dib">
+                                        <i class="ti-plus text-success border-success"></i>
+                                    </div>
+                                    <div class="stat-content dib">
+                                        <div class="stat-text text-success">Tạo album mới</div>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <strong class="card-title">Hình ảnh hoạt động</strong>
+                            <a href="{{ path('activity_gallery') }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                <i class="fa fa-external-link"></i> Xem trang công khai
+                            </a>
+                        </div>
+                        <div class="card-body">
+                            <form class="admin-list-filters" method="get" action="{{ path('admin_activity_album_index') }}">
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <input type="text" name="q" value="{{ filters.q }}" class="form-control" placeholder="Tìm theo tiêu đề, địa điểm, mô tả">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <select name="category" class="form-control">
+                                            <option value="">Tất cả nhóm hoạt động</option>
+                                            {% for key, label in categories %}
+                                                <option value="{{ key }}" {{ filters.category == key ? 'selected' : '' }}>{{ label }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <select name="published" class="form-control">
+                                            <option value="">Tất cả trạng thái</option>
+                                            <option value="1" {{ filters.published == '1' ? 'selected' : '' }}>Đang hiển thị</option>
+                                            <option value="0" {{ filters.published == '0' ? 'selected' : '' }}>Đang ẩn</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <button type="submit" class="btn btn-primary"><i class="fa fa-search"></i> Lọc</button>
+                                        <a href="{{ path('admin_activity_album_index') }}" class="btn btn-link">Xóa lọc</a>
+                                    </div>
+                                </div>
+                            </form>
+
+                            <table class="table table-striped table-bordered admin-list-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 96px;">Ảnh bìa</th>
+                                        <th>Tiêu đề &amp; thông tin</th>
+                                        <th style="width: 170px;">Nhóm</th>
+                                        <th style="width: 90px;" class="text-center">Số ảnh</th>
+                                        <th style="width: 85px;" class="text-center">Thứ tự</th>
+                                        <th style="width: 120px;" class="text-center">Trạng thái</th>
+                                        <th style="width: 145px;">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for album in pagination %}
+                                        {% set cover = album.effectiveCoverMedia %}
+                                        <tr>
+                                            <td>
+                                                {% if cover %}
+                                                    <img src="{{ asset(cover.thumbnailPath ?: cover.path) }}" alt="{{ album.title }}" style="width: 80px; height: 52px; object-fit: cover; border-radius: 3px;">
+                                                {% else %}
+                                                    <span class="text-muted small">Chưa có ảnh</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <a href="{{ path('admin_activity_album_edit', {id: album.id}) }}"><strong>{{ album.title }}</strong></a>
+                                                <div class="small text-muted" style="margin-top: 3px;">
+                                                    {% if album.location %}<span><i class="fa fa-map-marker"></i> {{ album.location }}</span>{% endif %}
+                                                    {% if album.eventDate %}<span style="margin-left: 8px;"><i class="fa fa-calendar"></i> {{ album.eventDate }}</span>{% endif %}
+                                                </div>
+                                                <div class="small text-muted">
+                                                    <a href="{{ path('activity_gallery') }}#album-{{ album.slug }}" target="_blank">/hinh-anh-hoat-dong#album-{{ album.slug }}</a>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="badge badge-info">{{ album.categoryLabel }}</span>
+                                            </td>
+                                            <td class="text-center">
+                                                <strong>{{ album.photoCount }}</strong>
+                                            </td>
+                                            <td class="text-center">{{ album.ordering }}</td>
+                                            <td class="text-center">
+                                                <form method="post" action="{{ path('admin_activity_album_toggle', {id: album.id}) }}" style="display: inline;">
+                                                    <input type="hidden" name="token" value="{{ csrf_token('toggle_activity_album_' ~ album.id) }}">
+                                                    <button type="submit" class="btn btn-xs {{ album.published ? 'btn-success' : 'btn-default' }}" title="Bấm để bật/tắt hiển thị">
+                                                        {{ album.published ? 'Hiển thị' : 'Đang ẩn' }}
+                                                    </button>
+                                                </form>
+                                            </td>
+                                            <td>
+                                                <a href="{{ path('admin_activity_album_edit', {id: album.id}) }}" class="btn btn-sm btn-primary" title="Chỉnh sửa">
+                                                    <i class="fa fa-edit"></i>
+                                                </a>
+                                                <a href="{{ path('activity_gallery') }}#album-{{ album.slug }}" target="_blank" class="btn btn-sm btn-default" title="Xem trên web">
+                                                    <i class="fa fa-eye"></i>
+                                                </a>
+                                                <form method="post" action="{{ path('admin_activity_album_delete', {id: album.id}) }}" style="display: inline;" onsubmit="return confirm('Bạn có chắc muốn xóa album này? (Ảnh gốc trong Media Library vẫn được giữ nguyên)');">
+                                                    <input type="hidden" name="token" value="{{ csrf_token('delete_activity_album_' ~ album.id) }}">
+                                                    <button type="submit" class="btn btn-sm btn-danger" title="Xóa album">
+                                                        <i class="fa fa-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    {% else %}
+                                        <tr>
+                                            <td colspan="7" class="text-center text-muted" style="padding: 28px;">
+                                                Chưa có album hình ảnh hoạt động nào.
+                                                <a href="{{ path('admin_activity_album_new') }}">Tạo album đầu tiên</a>.
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+
+                            <div class="admin-pagination">
+                                {{ knp_pagination_render(pagination, '@KnpPaginator/Pagination/twitter_bootstrap_v3_pagination.html.twig') }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

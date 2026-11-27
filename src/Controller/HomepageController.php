@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Controller\LegacyController as AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 
+use App\Entity\ActivityAlbum;
 use App\Entity\NewsCategory;
 use App\Entity\News;
 
@@ -62,8 +63,13 @@ class HomepageController extends AbstractController
             }
         }
 
+        $activityAlbums = $this->getDoctrine()
+            ->getRepository(ActivityAlbum::class)
+            ->findLatestPublished(4);
+
         return $this->render('homepage/index.html.twig', [
             'blocksOnHomepage' => $blocksOnHomepage,
+            'activityAlbums' => $activityAlbums,
             'showSlide' => true
         ]);
     }

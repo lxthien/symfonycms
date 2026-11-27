@@ -64,6 +64,12 @@ class MediaController extends AbstractController
             20
         );
 
+        if ($request->query->getBoolean('partial')) {
+            return $this->render('admin/media/_picker_results.html.twig', [
+                'pagination' => $pagination,
+            ]);
+        }
+
         return $this->render('admin/media/_picker.html.twig', [
             'pagination' => $pagination,
             'folders' => $mediaLibrary->getFolders(),
@@ -95,12 +101,39 @@ class MediaController extends AbstractController
             );
             $uploaded = $result['uploaded'];
             $errors = $result['errors'];
+            $createdItems = isset($result['items']) ? $result['items'] : [];
+            $resolvedFolder = isset($result['folder']) ? $result['folder'] : null;
 
             if ($request->isXmlHttpRequest()) {
+                $serializedItems = [];
+                foreach ($createdItems as $mediaItem) {
+                    if (!$mediaItem instanceof Media) {
+                        continue;
+                    }
+                    $path = '/' . ltrim((string) $mediaItem->getPath(), '/');
+                    $thumbPath = '/' . ltrim((string) ($mediaItem->getThumbnailPath() ?: $mediaItem->getPath()), '/');
+                    $serializedItems[] = [
+                        'id' => $mediaItem->getId(),
+                        'name' => $mediaItem->getOriginalName(),
+                        'url' => $path,
+                        'thumb' => $thumbPath,
+                        'alt' => $mediaItem->getAlt() ?: $mediaItem->getOriginalName(),
+                        'width' => $mediaItem->getWidth(),
+                        'height' => $mediaItem->getHeight(),
+                        'mimeType' => $mediaItem->getMimeType(),
+                        'isImage' => $mediaItem->isImage(),
+                    ];
+                }
+
                 return new JsonResponse([
                     'success' => $uploaded > 0,
                     'uploaded' => $uploaded,
                     'errors' => $errors,
+                    'items' => $serializedItems,
+                    'folder' => $resolvedFolder && $resolvedFolder->getId() ? [
+                        'id' => $resolvedFolder->getId(),
+                        'name' => $resolvedFolder->getName(),
+                    ] : null,
                     'message' => $uploaded > 0
                         ? 'Đã upload ' . $uploaded . ' file media.'
                         : 'Không upload được file nào.',

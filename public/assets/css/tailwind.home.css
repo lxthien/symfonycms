@@ -6,6 +6,7 @@
 @source "../../../templates/components/workflow_section.html.twig";
 @source "../../../templates/bundles/TwigBundle/Exception/_error_layout.html.twig";
 @source "../../../templates/homepage/index.html.twig";
+@source "../../../templates/activity/index.html.twig";
 @source "../../../templates/contact/index.html.twig";
 @source "../../../templates/form/caculatorcost/caculator.html.twig";
 @source "../../../templates/form/buildage/index.html.twig";
@@ -30,6 +31,7 @@
 @source "../js/front/mini-calc.js";
 @source "../js/front/landing.js";
 @source "../js/front/post.js";
+@source "../js/front/activity-gallery.js";
 
 /* Self-hosted Vietnamese-native typography: Be Vietnam Pro */
 @font-face {

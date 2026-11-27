@@ -22,6 +22,7 @@ const FRONT_JS_FILES = [
     'calculator.js',
     'build-age.js',
     'mini-calc.js',
+    'activity-gallery.js',
 ];
 
 const isProd = process.argv.includes('--prod');

@@ -1,0 +1,22 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block body_id 'admin_activity_album_new' %}
+
+{% block main %}
+    <div class="content mt-3">
+        <div class="animated fadeIn">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <strong class="card-title">Tạo album hình ảnh hoạt động mới</strong>
+                        </div>
+                        <div class="card-body">
+                            {% include 'admin/activity_album/_form.html.twig' with { button_label: 'Tạo album' } %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
