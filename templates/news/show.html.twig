@@ -376,33 +376,111 @@
                 </div>
 
                 {# RIGHT COLUMN: Slimmer Quiet Luxury Blog Sidebar #}
-                <aside aria-label="Bài viết mới nhất, dịch vụ nổi bật và liên hệ" class="space-y-5 lg:sticky lg:top-24">
-                    {# 1. Latest Blog Posts (16:9 safe thumbnails) #}
-                    {% if recentNews is defined and recentNews|length > 0 %}
-                        <section aria-labelledby="sidebar-recent-heading" class="rounded-[2px] border border-[#DCE4EE] bg-white p-4">
-                            <div class="border-b border-[#E3E8EF] pb-3">
-                                <span class="block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#7D5E26]">Cập nhật gần đây</span>
-                                <h2 id="sidebar-recent-heading" class="mt-0.5 font-display text-[17px] font-medium text-[#0E1724]">Bài Viết Mới Nhất</h2>
+                <aside aria-label="Bài viết đọc nhiều, mới nhất, dịch vụ nổi bật và liên hệ" class="space-y-5 lg:sticky lg:top-24">
+                    {# 1. Deduplicated 2-Tab Blog Discovery Widget (Popular Pillars + Fresh Updates) #}
+                    {% set hasPopular = popularNews is defined and popularNews|length > 0 %}
+                    {% set hasRecent = recentNews is defined and recentNews|length > 0 %}
+                    {% if hasPopular or hasRecent %}
+                        <section aria-labelledby="sidebar-discovery-heading" class="rounded-[2px] border border-[#DCE4EE] bg-white p-4" data-sidebar-tabs>
+                            <div class="flex items-center justify-between gap-2 border-b border-[#E3E8EF] pb-3">
+                                <h2 id="sidebar-discovery-heading" class="sr-only">Bài viết nổi bật và mới nhất</h2>
+                                <div role="tablist" aria-label="Chọn danh sách bài viết" class="grid w-full grid-cols-2 gap-1.5 rounded-[2px] bg-[#F1F5F9] p-1">
+                                    {% if hasPopular %}
+                                        <button
+                                            type="button"
+                                            role="tab"
+                                            id="sidebar-tab-popular"
+                                            aria-selected="true"
+                                            aria-controls="sidebar-panel-popular"
+                                            data-sidebar-tab="popular"
+                                            class="rounded-[2px] bg-[#0B1829] px-2.5 py-1.5 text-xs font-semibold text-white transition-colors cursor-pointer"
+                                        >
+                                            Đọc nhiều nhất
+                                        </button>
+                                    {% endif %}
+                                    {% if hasRecent %}
+                                        <button
+                                            type="button"
+                                            role="tab"
+                                            id="sidebar-tab-recent"
+                                            aria-selected="{{ hasPopular ? 'false' : 'true' }}"
+                                            aria-controls="sidebar-panel-recent"
+                                            data-sidebar-tab="recent"
+                                            class="rounded-[2px] px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer {{ hasPopular ? 'text-[#475569] hover:text-[#0B1829]' : 'bg-[#0B1829] text-white' }}"
+                                        >
+                                            Mới nhất
+                                        </button>
+                                    {% endif %}
+                                </div>
                             </div>
-                            <ul class="mt-3 divide-y divide-[#EEF2F7]">
-                                {% for item in recentNews %}
-                                    {% set nRaw = vich_uploader_asset(item, 'imageFile') ? vich_uploader_asset(item, 'imageFile') : asset('assets/images/no-image.png') %}
-                                    {% set nFiltered = nRaw | imagine_filter('news_480_270') %}
-                                    {% set nWebp = convert_images.fileExists(nRaw) ? convert_images.webpConvert(nFiltered, '', true) : false %}
-                                    {% set nSrc = nWebp != false ? asset(nWebp) : asset(nFiltered) %}
 
-                                    <li class="py-2.5 first:pt-0 last:pb-0">
-                                        <a href="{{ path('news_show', {'slug': item.getUrl()}) }}" class="group flex items-start gap-3" title="{{ item.getTitle() }}">
-                                            <div class="aspect-video w-[84px] shrink-0 overflow-hidden rounded-[1px] border border-[#E6ECF3] bg-[#EEF2F7]">
-                                                <img src="{{ nSrc }}" alt="{{ item.getTitle() }}" width="160" height="90" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]">
-                                            </div>
-                                            <span class="min-w-0 flex-1 line-clamp-2 text-[13px] font-medium leading-snug text-[#0E1724] transition-colors group-hover:text-[#1E3A5F]">
-                                                {{ item.getTitle() }}
-                                            </span>
-                                        </a>
-                                    </li>
-                                {% endfor %}
-                            </ul>
+                            {% if hasPopular %}
+                                <div id="sidebar-panel-popular" role="tabpanel" aria-labelledby="sidebar-tab-popular" data-sidebar-panel="popular" class="mt-3">
+                                    <ol class="divide-y divide-[#EEF2F7]">
+                                        {% for item in popularNews %}
+                                            {% set nRaw = vich_uploader_asset(item, 'imageFile') ? vich_uploader_asset(item, 'imageFile') : asset('assets/images/no-image.png') %}
+                                            {% set nFiltered = nRaw | imagine_filter('news_480_270') %}
+                                            {% set nWebp = convert_images.fileExists(nRaw) ? convert_images.webpConvert(nFiltered, '', true) : false %}
+                                            {% set nSrc = nWebp != false ? asset(nWebp) : asset(nFiltered) %}
+                                            {% set itemCat = item.getCategory()|first %}
+
+                                            <li class="py-2.5 first:pt-0 last:pb-0">
+                                                <a href="{{ path('news_show', {'slug': item.getUrl()}) }}" class="group flex items-start gap-3" title="{{ item.getTitle() }}">
+                                                    <div class="relative aspect-video w-[84px] shrink-0 overflow-hidden rounded-[1px] border border-[#E6ECF3] bg-[#EEF2F7]">
+                                                        <img src="{{ nSrc }}" alt="{{ item.getTitle() }}" width="160" height="90" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]">
+                                                        <span class="absolute left-1 top-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-[1px] bg-[#0B1829]/85 px-1 text-[10px] font-bold tabular-nums text-[#EADBC0]">{{ loop.index }}</span>
+                                                    </div>
+                                                    <div class="min-w-0 flex-1">
+                                                        {% if itemCat %}
+                                                            <span class="block truncate text-[10px] font-semibold uppercase tracking-[0.12em] text-[#7D5E26]">{{ itemCat.getName() }}</span>
+                                                        {% endif %}
+                                                        <span class="mt-0.5 block line-clamp-2 text-[13px] font-medium leading-snug text-[#0E1724] transition-colors group-hover:text-[#1E3A5F]">
+                                                            {{ item.getTitle() }}
+                                                        </span>
+                                                    </div>
+                                                </a>
+                                            </li>
+                                        {% endfor %}
+                                    </ol>
+                                </div>
+                            {% endif %}
+
+                            {% if hasRecent %}
+                                <div id="sidebar-panel-recent" role="tabpanel" aria-labelledby="sidebar-tab-recent" data-sidebar-panel="recent" class="mt-3 {{ hasPopular ? 'hidden' : '' }}">
+                                    <ul class="divide-y divide-[#EEF2F7]">
+                                        {% for item in recentNews %}
+                                            {% set nRaw = vich_uploader_asset(item, 'imageFile') ? vich_uploader_asset(item, 'imageFile') : asset('assets/images/no-image.png') %}
+                                            {% set nFiltered = nRaw | imagine_filter('news_480_270') %}
+                                            {% set nWebp = convert_images.fileExists(nRaw) ? convert_images.webpConvert(nFiltered, '', true) : false %}
+                                            {% set nSrc = nWebp != false ? asset(nWebp) : asset(nFiltered) %}
+                                            {% set itemCat = item.getCategory()|first %}
+                                            {% set itemDate = item.getPublishedAt() ?: item.getCreatedAt() %}
+
+                                            <li class="py-2.5 first:pt-0 last:pb-0">
+                                                <a href="{{ path('news_show', {'slug': item.getUrl()}) }}" class="group flex items-start gap-3" title="{{ item.getTitle() }}">
+                                                    <div class="aspect-video w-[84px] shrink-0 overflow-hidden rounded-[1px] border border-[#E6ECF3] bg-[#EEF2F7]">
+                                                        <img src="{{ nSrc }}" alt="{{ item.getTitle() }}" width="160" height="90" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]">
+                                                    </div>
+                                                    <div class="min-w-0 flex-1">
+                                                        <div class="flex items-center gap-1.5 text-[10px]">
+                                                            {% if itemCat %}
+                                                                <span class="truncate font-semibold uppercase tracking-[0.1em] text-[#7D5E26]">{{ itemCat.getName() }}</span>
+                                                            {% endif %}
+                                                            {% if itemDate %}
+                                                                {% if itemCat %}<span class="text-[#CBD5E1]" aria-hidden="true">·</span>{% endif %}
+                                                                <time datetime="{{ itemDate|date('Y-m-d') }}" class="shrink-0 tabular-nums text-[#64748B]">{{ itemDate|date('d/m/Y') }}</time>
+                                                            {% endif %}
+                                                        </div>
+                                                        <span class="mt-0.5 block line-clamp-2 text-[13px] font-medium leading-snug text-[#0E1724] transition-colors group-hover:text-[#1E3A5F]">
+                                                            {{ item.getTitle() }}
+                                                        </span>
+                                                    </div>
+                                                </a>
+                                            </li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                            {% endif %}
                         </section>
                     {% endif %}
 

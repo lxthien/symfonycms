@@ -357,7 +357,7 @@ class NewsController extends AbstractController
 
         $category = $this->resolvePrimaryCategory($post, $request->query->get('cat'));
         $categoryPrimary = $category ? $category->getId() : 0;
-        $relatedNews = $category ? $this->findRelatedNews($post, $categoryPrimary, 16) : array();
+        $relatedNews = $category ? $this->findRelatedNews($post, $category, 6) : array();
 
         // Get the list comment for post
         $comments = $this->findApprovedComments($post);
@@ -435,17 +435,13 @@ class NewsController extends AbstractController
             $parameters['category'] = $category;
 
             if ($template === 'news/show.html.twig') {
-                $parameters['recentNews'] = $postRepository->createQueryBuilder('r')
-                    ->where('r.postType = :postType')
-                    ->andWhere('r.status = :status')
-                    ->andWhere('r.id != :currentId')
-                    ->setParameter('postType', 'post')
-                    ->setParameter('status', News::STATUS_PUBLISHED)
-                    ->setParameter('currentId', $post->getId())
-                    ->orderBy('r.createdAt', 'DESC')
-                    ->setMaxResults(5)
-                    ->getQuery()
-                    ->getResult();
+                $excludeIds = array($post->getId());
+                foreach ($relatedNews as $relPost) {
+                    $excludeIds[] = $relPost->getId();
+                }
+
+                $parameters['popularNews'] = $this->findSidebarNews($excludeIds, 'popular', 5);
+                $parameters['recentNews'] = $this->findSidebarNews($excludeIds, 'recent', 5);
             }
         }
 
@@ -492,24 +488,329 @@ class NewsController extends AbstractController
         return null;
     }
 
-    private function findRelatedNews(News $post, $categoryPrimary, $limit)
+    private function findRelatedNews(News $post, $category, $limit = 6)
     {
-        return $this->getDoctrine()
-            ->getRepository(News::class)
-            ->createQueryBuilder('r')
-            ->leftJoin('r.category', 't')
-            ->where('t.id = :newscategory_id')
-            ->andWhere('r.id <> :id')
+        if (!$category instanceof NewsCategory) {
+            return array();
+        }
+
+        $repo = $this->getDoctrine()->getRepository(News::class);
+        $currentId = (int) $post->getId();
+        $postType = $post->getPostType();
+
+        // 1. Lightweight scalar fetch of indexed sibling posts in primary category
+        $rows = $repo->createQueryBuilder('r')
+            ->select('r.id, r.title, r.viewCounts, r.publishedAt, r.createdAt')
+            ->innerJoin('r.category', 't')
+            ->where('t.id = :catId')
+            ->andWhere('r.id <> :currentId')
             ->andWhere('r.postType = :postType')
             ->andWhere('r.status = :status')
-            ->setParameter('newscategory_id', $categoryPrimary)
-            ->setParameter('id', $post->getId())
-            ->setParameter('postType', $post->getPostType())
+            ->andWhere('r.isIndex = :isIndex')
+            ->setParameter('catId', $category->getId())
+            ->setParameter('currentId', $currentId)
+            ->setParameter('postType', $postType)
             ->setParameter('status', News::STATUS_PUBLISHED)
-            ->setMaxResults($limit)
-            ->orderBy('r.createdAt', 'DESC')
+            ->setParameter('isIndex', true)
+            ->orderBy('r.id', 'ASC')
+            ->getQuery()
+            ->getArrayResult();
+
+        $selectedIds = array();
+        $selectedMap = array();
+        $addId = function ($id) use (&$selectedIds, &$selectedMap, $limit) {
+            $id = (int) $id;
+            if ($id > 0 && !isset($selectedMap[$id]) && count($selectedIds) < $limit) {
+                $selectedMap[$id] = true;
+                $selectedIds[] = $id;
+                return true;
+            }
+            return false;
+        };
+
+        if (!empty($rows)) {
+            $prevRows = array();
+            $nextRows = array();
+            foreach ($rows as $row) {
+                if ((int) $row['id'] < $currentId) {
+                    $prevRows[] = $row;
+                } else {
+                    $nextRows[] = $row;
+                }
+            }
+            // Nearest previous first
+            $prevNearest = array_reverse($prevRows);
+
+            // A. Ring Internal Linking (3 deterministic slots: 2 nearest prev + 1 nearest next, with wrap-around)
+            $ringTarget = min(3, $limit);
+            $prevPicked = 0;
+            foreach ($prevNearest as $row) {
+                if ($prevPicked >= 2) {
+                    break;
+                }
+                if ($addId($row['id'])) {
+                    $prevPicked++;
+                }
+            }
+            if (!empty($nextRows)) {
+                $addId($nextRows[0]['id']);
+            }
+            // Wrap-around if near start/end of category so every post has 3 ring neighbors
+            if (count($selectedIds) < $ringTarget) {
+                foreach (array_reverse($nextRows) as $row) {
+                    if (count($selectedIds) >= $ringTarget) {
+                        break;
+                    }
+                    $addId($row['id']);
+                }
+            }
+            if (count($selectedIds) < $ringTarget) {
+                foreach ($prevRows as $row) {
+                    if (count($selectedIds) >= $ringTarget) {
+                        break;
+                    }
+                    $addId($row['id']);
+                }
+            }
+
+            // B. Semantic Title Relevance + Popularity (2 deterministic slots for GEO / Topic Cluster coherence)
+            $postTokens = $this->extractVietnameseTokens($post->getTitle());
+            $scored = array();
+            foreach ($rows as $row) {
+                $rid = (int) $row['id'];
+                if (isset($selectedMap[$rid])) {
+                    continue;
+                }
+                $candTokens = $this->extractVietnameseTokens($row['title']);
+                $overlap = !empty($postTokens) && !empty($candTokens)
+                    ? count(array_intersect($postTokens, $candTokens))
+                    : 0;
+                $views = max(0, (int) $row['viewCounts']);
+                $score = ($overlap * 10.0) + (log10(max(1, $views)) * 2.0);
+                $scored[] = array(
+                    'id' => $rid,
+                    'score' => $score,
+                    'views' => $views,
+                    'ts' => $this->resolvePostTimestamp($row),
+                );
+            }
+
+            usort($scored, function ($a, $b) {
+                if ($a['score'] !== $b['score']) {
+                    return $b['score'] <=> $a['score'];
+                }
+                if ($a['views'] !== $b['views']) {
+                    return $b['views'] <=> $a['views'];
+                }
+                return $b['id'] <=> $a['id'];
+            });
+
+            $semanticPicked = 0;
+            $semanticTarget = max(0, $limit - 1 - count($selectedIds));
+            foreach ($scored as $item) {
+                if ($semanticPicked >= $semanticTarget) {
+                    break;
+                }
+                if ($addId($item['id'])) {
+                    $semanticPicked++;
+                }
+            }
+
+            // C. Freshness slot (1 newest remaining post in category)
+            if (count($selectedIds) < $limit && !empty($scored)) {
+                usort($scored, function ($a, $b) {
+                    if ($a['ts'] !== $b['ts']) {
+                        return $b['ts'] <=> $a['ts'];
+                    }
+                    return $b['id'] <=> $a['id'];
+                });
+                foreach ($scored as $item) {
+                    if (count($selectedIds) >= $limit) {
+                        break;
+                    }
+                    $addId($item['id']);
+                }
+            }
+        }
+
+        // D. Cluster Fallback: sibling categories sharing same parentcat if primary category has < $limit posts
+        if (count($selectedIds) < $limit) {
+            $fallbackCatIds = array();
+            $parentCat = $category->getParentcat();
+            if ($parentCat instanceof NewsCategory) {
+                $siblingRows = $this->getDoctrine()->getRepository(NewsCategory::class)->createQueryBuilder('c')
+                    ->select('c.id')
+                    ->where('c.parentcat = :parent')
+                    ->andWhere('c.enable = :enabled')
+                    ->andWhere('c.id <> :selfCat')
+                    ->setParameter('parent', $parentCat)
+                    ->setParameter('enabled', true)
+                    ->setParameter('selfCat', $category->getId())
+                    ->getQuery()
+                    ->getArrayResult();
+                foreach ($siblingRows as $sRow) {
+                    $fallbackCatIds[] = (int) $sRow['id'];
+                }
+            }
+            foreach ($post->getCategory() as $postCat) {
+                if ($postCat instanceof NewsCategory && $postCat->getId() !== $category->getId()) {
+                    $fallbackCatIds[] = (int) $postCat->getId();
+                }
+            }
+            $fallbackCatIds = array_values(array_unique($fallbackCatIds));
+
+            if (!empty($fallbackCatIds)) {
+                $exclude = array_merge(array($currentId), $selectedIds);
+                $fallbackRows = $repo->createQueryBuilder('r')
+                    ->select('DISTINCT r.id, r.viewCounts')
+                    ->innerJoin('r.category', 't')
+                    ->where('t.id IN (:catIds)')
+                    ->andWhere('r.id NOT IN (:excludeIds)')
+                    ->andWhere('r.postType = :postType')
+                    ->andWhere('r.status = :status')
+                    ->andWhere('r.isIndex = :isIndex')
+                    ->setParameter('catIds', $fallbackCatIds)
+                    ->setParameter('excludeIds', $exclude)
+                    ->setParameter('postType', $postType)
+                    ->setParameter('status', News::STATUS_PUBLISHED)
+                    ->setParameter('isIndex', true)
+                    ->orderBy('r.viewCounts', 'DESC')
+                    ->addOrderBy('r.id', 'DESC')
+                    ->setMaxResults($limit - count($selectedIds))
+                    ->getQuery()
+                    ->getArrayResult();
+
+                foreach ($fallbackRows as $fRow) {
+                    $addId($fRow['id']);
+                }
+            }
+        }
+
+        if (empty($selectedIds)) {
+            return array();
+        }
+
+        // 2. Hydrate only the final 6 entities in 1 query with eager category join, preserving exact slot order
+        $hydrated = $repo->createQueryBuilder('r')
+            ->leftJoin('r.category', 'c')->addSelect('c')
+            ->where('r.id IN (:ids)')
+            ->setParameter('ids', $selectedIds)
             ->getQuery()
             ->getResult();
+
+        $byId = array();
+        foreach ($hydrated as $entity) {
+            $byId[$entity->getId()] = $entity;
+        }
+
+        $ordered = array();
+        foreach ($selectedIds as $id) {
+            if (isset($byId[$id])) {
+                $ordered[] = $byId[$id];
+            }
+        }
+
+        return $ordered;
+    }
+
+    private function findSidebarNews(array $excludeIds, $mode = 'recent', $limit = 5)
+    {
+        $repo = $this->getDoctrine()->getRepository(News::class);
+        $qb = $repo->createQueryBuilder('r')
+            ->select('r.id')
+            ->where('r.postType = :postType')
+            ->andWhere('r.status = :status')
+            ->andWhere('r.isIndex = :isIndex')
+            ->setParameter('postType', 'post')
+            ->setParameter('status', News::STATUS_PUBLISHED)
+            ->setParameter('isIndex', true)
+            ->setMaxResults($limit);
+
+        $excludeIds = array_values(array_unique(array_filter(array_map('intval', $excludeIds))));
+        if (!empty($excludeIds)) {
+            $qb->andWhere('r.id NOT IN (:excludeIds)')
+                ->setParameter('excludeIds', $excludeIds);
+        }
+
+        if ($mode === 'popular') {
+            $qb->orderBy('r.viewCounts', 'DESC')
+                ->addOrderBy('r.id', 'DESC');
+        } else {
+            $qb->addSelect('COALESCE(r.publishedAt, r.createdAt) AS HIDDEN sortDate')
+                ->orderBy('sortDate', 'DESC')
+                ->addOrderBy('r.id', 'DESC');
+        }
+
+        $idRows = $qb->getQuery()->getArrayResult();
+        $ids = array();
+        foreach ($idRows as $row) {
+            $ids[] = (int) $row['id'];
+        }
+
+        if (empty($ids)) {
+            return array();
+        }
+
+        $hydrated = $repo->createQueryBuilder('r')
+            ->leftJoin('r.category', 'c')->addSelect('c')
+            ->where('r.id IN (:ids)')
+            ->setParameter('ids', $ids)
+            ->getQuery()
+            ->getResult();
+
+        $byId = array();
+        foreach ($hydrated as $entity) {
+            $byId[$entity->getId()] = $entity;
+        }
+
+        $ordered = array();
+        foreach ($ids as $id) {
+            if (isset($byId[$id])) {
+                $ordered[] = $byId[$id];
+            }
+        }
+
+        return $ordered;
+    }
+
+    private function extractVietnameseTokens($text)
+    {
+        $text = mb_strtolower((string) $text, 'UTF-8');
+        $text = preg_replace('/[^\p{L}\p{N}\s]+/u', ' ', $text);
+        $parts = preg_split('/\s+/u', trim((string) $text));
+        if (!$parts) {
+            return array();
+        }
+
+        static $stopWords = array(
+            'là' => true, 'của' => true, 'và' => true, 'cho' => true, 'với' => true,
+            'tại' => true, 'các' => true, 'những' => true, 'một' => true, 'khi' => true,
+            'cần' => true, 'nên' => true, 'để' => true, 'trong' => true, 'về' => true,
+            'có' => true, 'không' => true, 'được' => true, 'hay' => true, 'theo' => true,
+            'từ' => true, 'bạn' => true, 'như' => true, 'thế' => true, 'nào' => true,
+            'tốt' => true, 'nhất' => true, 'mới' => true, 'chi' => true, 'tiết' => true,
+            '2022' => true, '2023' => true, '2024' => true, '2025' => true, '2026' => true,
+            '2027' => true, 'tp' => true, 'hcm' => true, 'tphcm' => true,
+        );
+
+        $tokens = array();
+        foreach ($parts as $word) {
+            if (mb_strlen($word, 'UTF-8') < 2 || isset($stopWords[$word])) {
+                continue;
+            }
+            $tokens[$word] = $word;
+        }
+
+        return array_values($tokens);
+    }
+
+    private function resolvePostTimestamp(array $row)
+    {
+        $dt = isset($row['publishedAt']) && $row['publishedAt'] instanceof \DateTimeInterface
+            ? $row['publishedAt']
+            : (isset($row['createdAt']) && $row['createdAt'] instanceof \DateTimeInterface ? $row['createdAt'] : null);
+
+        return $dt ? $dt->getTimestamp() : 0;
     }
 
     private function findApprovedComments(News $post)

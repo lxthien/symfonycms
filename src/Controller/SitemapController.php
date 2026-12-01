@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Entity\ActivityAlbum;
 use App\Entity\News;
 use App\Entity\NewsCategory;
 use App\Entity\Tag;
@@ -30,14 +31,29 @@ class SitemapController extends AbstractController
             ->getQuery()
             ->getSingleScalarResult();
 
+        $latestActivityUpdate = $em->getRepository(ActivityAlbum::class)->createQueryBuilder('a')
+            ->select('MAX(a.updatedAt)')
+            ->where('a.published = :published')
+            ->setParameter('published', true)
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        $homepageLastmodDate = $latestContentUpdate ? new \DateTime($latestContentUpdate) : new \DateTime();
+        if ($latestActivityUpdate) {
+            $activityLastmodDate = new \DateTime($latestActivityUpdate);
+            if ($activityLastmodDate > $homepageLastmodDate) {
+                $homepageLastmodDate = $activityLastmodDate;
+            }
+        }
+
         $urls[] = [
             'loc' => $this->generateUrl('homepage', [], UrlGeneratorInterface::ABSOLUTE_URL),
-            'lastmod' => $latestContentUpdate ? new \DateTime($latestContentUpdate) : new \DateTime(),
+            'lastmod' => $homepageLastmodDate,
             'priority' => '1.0',
             'changefreq' => 'daily',
         ];
 
-        $urls = array_merge($urls, $this->getStaticRouteUrls($latestContentUpdate));
+        $urls = array_merge($urls, $this->getStaticRouteUrls($latestContentUpdate, $latestActivityUpdate));
 
         $categories = $em->getRepository(NewsCategory::class)->createQueryBuilder('c')
             ->where('c.enable = :enable')
@@ -66,7 +82,7 @@ class SitemapController extends AbstractController
             ->getQuery()
             ->getResult();
 
-        $staticSlugs = ['lien-he', 'chi-phi-xay-dung', 'xem-tuoi-xay-nha'];
+        $staticSlugs = ['lien-he', 'chi-phi-xay-dung', 'xem-tuoi-xay-nha', 'hinh-anh-hoat-dong'];
         foreach ($posts as $post) {
             if (in_array($post->getUrl(), $staticSlugs, true)) {
                 continue;
@@ -104,13 +120,20 @@ class SitemapController extends AbstractController
         ], UrlGeneratorInterface::ABSOLUTE_URL);
     }
 
-    private function getStaticRouteUrls($latestContentUpdate)
+    private function getStaticRouteUrls($latestContentUpdate, $latestActivityUpdate = null)
     {
         $fallbackLastmod = $latestContentUpdate ? new \DateTime($latestContentUpdate) : new \DateTime();
         $urls = [];
         $contactPage = $this->getPublishedPostByUrl('lien-he');
         $calculatorPage = $this->getPublishedPostByUrl('chi-phi-xay-dung');
         $buildAgePage = $this->getPublishedPostByUrl('xem-tuoi-xay-nha');
+
+        $urls[] = [
+            'loc' => $this->generateUrl('activity_gallery', [], UrlGeneratorInterface::ABSOLUTE_URL),
+            'lastmod' => $latestActivityUpdate ? new \DateTime($latestActivityUpdate) : $fallbackLastmod,
+            'priority' => '0.8',
+            'changefreq' => 'weekly',
+        ];
 
         $urls[] = [
             'loc' => $this->generateUrl('contact', [], UrlGeneratorInterface::ABSOLUTE_URL),

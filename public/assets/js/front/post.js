@@ -197,9 +197,47 @@
             responseEl.classList.remove('hidden');
           }
         })
-        .finally(function () {
-          if (submitBtn) submitBtn.disabled = false;
-        });
-    });
+          .finally(function () {
+            if (submitBtn) submitBtn.disabled = false;
+          });
+      });
   }
+
+  // 3. Sidebar 2-Tab Discovery Widget (Popular / Recent)
+  document.querySelectorAll('[data-sidebar-tabs]').forEach(function (widget) {
+    var tabs = Array.prototype.slice.call(widget.querySelectorAll('[data-sidebar-tab]'));
+    var panels = Array.prototype.slice.call(widget.querySelectorAll('[data-sidebar-panel]'));
+    if (tabs.length < 2) return;
+
+    function activateTab(key) {
+      tabs.forEach(function (tab) {
+        var active = tab.getAttribute('data-sidebar-tab') === key;
+        tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        tab.classList.toggle('bg-[#0B1829]', active);
+        tab.classList.toggle('text-white', active);
+        tab.classList.toggle('text-[#475569]', !active);
+        tab.classList.toggle('hover:text-[#0B1829]', !active);
+      });
+      panels.forEach(function (panel) {
+        var active = panel.getAttribute('data-sidebar-panel') === key;
+        panel.classList.toggle('hidden', !active);
+      });
+    }
+
+    tabs.forEach(function (tab, idx) {
+      tab.addEventListener('click', function () {
+        activateTab(tab.getAttribute('data-sidebar-tab'));
+      });
+      tab.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          var nextIdx = e.key === 'ArrowRight'
+            ? (idx + 1) % tabs.length
+            : (idx - 1 + tabs.length) % tabs.length;
+          tabs[nextIdx].focus();
+          activateTab(tabs[nextIdx].getAttribute('data-sidebar-tab'));
+        }
+      });
+    });
+  });
 })();
