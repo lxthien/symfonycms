@@ -219,6 +219,35 @@ $(function() {
 
             checkDuplicate();
         });
+
+        // Generic fallback: forms without the slug helper (NewsCategory, Page, BannerCategory...)
+        // build the url from the ".sluggable" field into the ".slug-field" of the same form.
+        $('input.sluggable').each(function() {
+            var $source = $(this);
+            var $form = $source.closest('form');
+            var $slug = $form.find('input.slug-field').first();
+
+            if (!$slug.length || $form.find('[data-slug-helper]').length) {
+                return;
+            }
+
+            // Only auto-generate while the url is empty (new item), never overwrite an existing url.
+            var autoSync = normalizeSlug($slug.val()) === '';
+
+            $source.on('keyup input change', function() {
+                if (autoSync) {
+                    $slug.val(normalizeSlug($source.val()));
+                }
+            });
+
+            $slug.on('input', function() {
+                autoSync = false;
+            });
+
+            if (autoSync && $source.val()) {
+                $slug.val(normalizeSlug($source.val()));
+            }
+        });
     }
 
     function normalizeSlug(value) {

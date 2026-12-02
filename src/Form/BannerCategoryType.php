@@ -23,7 +23,7 @@ class BannerCategoryType extends AbstractType
                 'label' => 'label.name',
             ])
             ->add('url', TextType::class, [
-                'attr' => ['class' => 'url', 'readonly' => 'readonly'],
+                'attr' => ['class' => 'url slug-field', 'readonly' => 'readonly'],
                 'label' => 'label.url',
             ])
         ;

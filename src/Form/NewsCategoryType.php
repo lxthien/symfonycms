@@ -41,7 +41,7 @@ class NewsCategoryType extends AbstractType
                 'label' => 'Tiêu đề trang Landing',
             ])
             ->add('url', TextType::class, [
-                'attr' => ['class' => 'url', 'readonly' => 'readonly'],
+                'attr' => ['class' => 'url slug-field'],
                 'label' => 'label.url',
             ])
             ->add('imageFile', VichFileType::class, [

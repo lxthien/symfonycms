@@ -29,7 +29,7 @@ class SchemaBuilder
         $siteUrl = $this->siteUrl();
         $siteName = $this->setting('siteName', 'Xây Dựng Minh Duy');
         $phone = $this->setting('hotLine2', '0982969379');
-        $email = $this->setting('emailContact', 'ldminh1988@gmail.com');
+        $email = $this->setting('emailContact', 'xaydungminhduy@gmail.com');
         $address = $this->setting('companyAddress', '95/121 Đường Lê Văn Lương, P. Tân Hưng, TP.HCM');
         $customLocalBusiness = $this->setting('localBusiness');
 
@@ -159,6 +159,8 @@ class SchemaBuilder
         $image = isset($context['image']) ? $context['image'] : $this->imageUrl($post, 'imageFile');
         $siteUrl = $this->siteUrl();
 
+        $founderRef = array('@id' => $this->routeUrl('author', array('slug' => 'webmaster')) . '#person');
+
         $webPage = array(
             '@type' => 'WebPage',
             '@id' => $url . '#webpage',
@@ -167,6 +169,7 @@ class SchemaBuilder
             'description' => $this->clean($description),
             'datePublished' => $this->date($this->firstDate($post->getPublishedAt(), $post->getCreatedAt())),
             'dateModified' => $this->date($post->getUpdatedAt()),
+            'reviewedBy' => $founderRef,
             'isPartOf' => array('@id' => $siteUrl . '/#website'),
             'inLanguage' => 'vi-VN',
         );
@@ -188,15 +191,22 @@ class SchemaBuilder
                 'datePublished' => $this->date($this->firstDate($post->getPublishedAt(), $post->getCreatedAt())),
                 'dateModified' => $this->date($post->getUpdatedAt()),
                 'author' => $this->author($post),
+                'reviewedBy' => $founderRef,
                 'publisher' => array('@id' => $siteUrl . '/#organization'),
                 'url' => $url,
                 'inLanguage' => 'vi-VN',
-                'wordCount' => isset($context['wordCount']) ? (int) $context['wordCount'] : $this->wordCount($post->getContents()),
+                'wordCount' => isset($context['wordCount']) && (int) $context['wordCount'] > 0
+                    ? (int) $context['wordCount']
+                    : $this->wordCount($post->getContents()),
                 'commentCount' => isset($context['comments']) ? count($context['comments']) : 0,
             );
 
-            if (isset($context['category']) && $context['category'] instanceof NewsCategory) {
-                $article['articleSection'] = $context['category']->getName();
+            $primaryCat = isset($context['category']) && $context['category'] instanceof NewsCategory
+                ? $context['category']
+                : null;
+
+            if ($primaryCat) {
+                $article['articleSection'] = $primaryCat->getName();
             }
 
             if ($image) {
@@ -213,9 +223,58 @@ class SchemaBuilder
             }
 
             $graph[] = $article;
+
+            // Emit local/specialized Service entity for 1_column Landing Pages (GEO Hub & Spoke signal)
+            if ($post->getTemplate() === '1_column') {
+                $localService = array(
+                    '@type' => 'Service',
+                    '@id' => $url . '#service',
+                    'name' => $this->clean($post->getTitle()),
+                    'url' => $url,
+                    'mainEntityOfPage' => array('@id' => $url . '#webpage'),
+                    'description' => $this->clean($description),
+                    'serviceType' => $primaryCat ? $primaryCat->getName() : $this->clean($post->getTitle()),
+                    'provider' => array('@id' => $siteUrl . '/#business'),
+                    'brand' => array('@id' => $siteUrl . '/#organization'),
+                    'areaServed' => $this->resolveAreaServedFromTitle($post->getTitle()),
+                );
+
+                if ($image) {
+                    $localService['image'] = array($image);
+                }
+
+                if ($primaryCat && trim((string) $primaryCat->getContent()) !== '') {
+                    $localService['isRelatedTo'] = array(
+                        '@id' => $this->categoryUrl($primaryCat) . '#service',
+                    );
+                }
+
+                if (!empty($context['ratingCount']) && (int) $context['ratingCount'] > 0 && !empty($context['ratingValue'])) {
+                    $localService['aggregateRating'] = array(
+                        '@type' => 'AggregateRating',
+                        'ratingValue' => (string) $context['ratingValue'],
+                        'ratingCount' => (string) (int) $context['ratingCount'],
+                        'bestRating' => '5',
+                        'worstRating' => '1',
+                    );
+                }
+
+                $graph[] = $localService;
+            }
         }
 
-        return $this->renderGraph($graph) . $this->renderRawJsonLd($post->getQa());
+        $faqNode = $this->buildFaqNodeFromRawQa($post->getQa(), $url . '#faq');
+        if ($faqNode) {
+            $graph[] = $faqNode;
+            return $this->renderGraph($graph);
+        }
+
+        // Preserve custom JSON-LD only when $post->getQa() is already a valid @type schema object
+        $rawQa = trim((string) $post->getQa());
+        $decodedQa = $rawQa !== '' ? json_decode($rawQa, true) : null;
+        $hasCustomSchemaType = is_array($decodedQa) && (isset($decodedQa['@type']) || isset($decodedQa['@graph']));
+
+        return $this->renderGraph($graph) . ($hasCustomSchemaType ? $this->renderRawJsonLd($rawQa) : '');
     }
 
     public function renderCalculator(?News $post = null, array $faqs = array())
@@ -464,6 +523,34 @@ class SchemaBuilder
             'inLanguage' => 'vi-VN',
         );
 
+        if ($isLanding) {
+            $collection['datePublished'] = $this->date($category->getCreatedAt());
+            $collection['dateModified'] = $this->date($category->getUpdatedAt());
+            $collection['reviewedBy'] = array(
+                '@id' => $this->routeUrl('author', array('slug' => 'webmaster')) . '#person',
+            );
+            $collection['about'] = array('@id' => $url . '#service');
+
+            if (!empty($context['subPages']) && is_array($context['subPages'])) {
+                $parts = array();
+                foreach ($context['subPages'] as $subPost) {
+                    if (!$subPost instanceof News) {
+                        continue;
+                    }
+                    $subUrl = $this->routeUrl('news_show', array('slug' => $subPost->getUrl()));
+                    $parts[] = array(
+                        '@type' => 'WebPage',
+                        '@id' => $subUrl . '#webpage',
+                        'url' => $subUrl,
+                        'name' => $this->clean($subPost->getTitle()),
+                    );
+                }
+                if (!empty($parts)) {
+                    $collection['hasPart'] = $parts;
+                }
+            }
+        }
+
         if ($image) {
             $collection['primaryImageOfPage'] = array('@id' => $image);
         }
@@ -497,7 +584,17 @@ class SchemaBuilder
         $graph = array($collection);
 
         if ($isLanding) {
-            $graph[] = $this->serviceForCategory($category, $url, $image);
+            $serviceNode = $this->serviceForCategory($category, $url, $image);
+            if (!empty($context['ratingCount']) && (int) $context['ratingCount'] > 0 && !empty($context['ratingValue'])) {
+                $serviceNode['aggregateRating'] = array(
+                    '@type' => 'AggregateRating',
+                    'ratingValue' => (string) $context['ratingValue'],
+                    'ratingCount' => (string) (int) $context['ratingCount'],
+                    'bestRating' => '5',
+                    'worstRating' => '1',
+                );
+            }
+            $graph[] = $serviceNode;
         }
 
         return $this->renderGraph($graph);
@@ -731,7 +828,70 @@ class SchemaBuilder
     private function wordCount($value)
     {
         $clean = $this->clean($value);
-        return $clean === '' ? 0 : str_word_count($clean);
+        if ($clean === '') {
+            return 0;
+        }
+        $words = preg_split('/\s+/u', $clean, -1, PREG_SPLIT_NO_EMPTY);
+
+        return is_array($words) ? count($words) : 0;
+    }
+
+    private function buildFaqNodeFromRawQa($rawQa, $faqId)
+    {
+        $rawQa = trim((string) $rawQa);
+        if ($rawQa === '') {
+            return null;
+        }
+
+        $decoded = json_decode($rawQa, true);
+        if (!is_array($decoded) || isset($decoded['@type']) || isset($decoded['@graph'])) {
+            return null;
+        }
+
+        $entities = array();
+        foreach ($decoded as $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+            $q = isset($item['question']) ? $this->clean($item['question']) : '';
+            $a = isset($item['answer']) ? $this->clean($item['answer']) : '';
+            if ($q === '' || $a === '') {
+                continue;
+            }
+            $entities[] = array(
+                '@type' => 'Question',
+                'name' => $q,
+                'acceptedAnswer' => array(
+                    '@type' => 'Answer',
+                    'text' => $a,
+                ),
+            );
+        }
+
+        if (empty($entities)) {
+            return null;
+        }
+
+        return array(
+            '@type' => 'FAQPage',
+            '@id' => $faqId,
+            'mainEntity' => $entities,
+        );
+    }
+
+    private function resolveAreaServedFromTitle($title)
+    {
+        if ($title && preg_match('/\b(TP\.?\s*Thủ\s*Đức|Quận\s*\d+|Quận\s+(?:Tân\s*Phú|Tân\s*Bình|Bình\s*Tân|Bình\s*Thạnh|Gò\s*Vấp|Phú\s*Nhuận)|Huyện\s+(?:Hóc\s*Môn|Củ\s*Chi|Nhà\s*Bè|Bình\s*Chánh|Cần\s*Giờ))\b/iu', (string) $title, $m)) {
+            return array(
+                array('@type' => 'AdministrativeArea', 'name' => trim($m[1]) . ', TP.HCM'),
+                array('@type' => 'City', 'name' => 'Thành phố Hồ Chí Minh'),
+            );
+        }
+
+        return array(
+            array('@type' => 'City', 'name' => 'Thành phố Hồ Chí Minh'),
+            array('@type' => 'Country', 'name' => 'Vietnam'),
+        );
     }
 
     private function date(\DateTime $date = null)

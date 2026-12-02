@@ -1,5 +1,5 @@
 {#
-    Unified Quiet Luxury Architectural Studio Card (16:9 Safe-Zone Precision)
+    Unified Quiet Luxury Architectural Studio Card (16:9 Safe-Zone Precision + Stretched-Link Pure SEO Anchor)
     Shared across: Homepage Projects & Journal, Category Listing, Search, Tag, Author, Related Posts & [bai_viet] Shortcode.
 
     Params:
@@ -10,9 +10,11 @@
       - project_cat: optional data-project-cat attribute value (for homepage project filter)
       - highlight: optional { title, description } safe HTML with <mark> from Search
       - eager: optional boolean for above-the-fold first row images
+      - show_date: optional boolean to render <time datetime="YYYY-MM-DD">
 #}
 {% set hTag = heading_tag|default('h2') %}
 {% set ctaText = cta_label|default('Xem chi tiết') %}
+{% set postHref = path('news_show', {'slug': row.getUrl()}) %}
 {% set rawImg = vich_uploader_asset(row, 'imageFile') ? vich_uploader_asset(row, 'imageFile') : asset('assets/images/no-image.png') %}
 {% set filteredImg = rawImg | imagine_filter('news_480_270') %}
 {% set webpImg = convert_images.fileExists(rawImg) ? convert_images.webpConvert(filteredImg, '', true) : false %}
@@ -39,71 +41,71 @@
 
 <article
     {% if project_cat is defined and project_cat %}data-project-cat="{{ project_cat }}"{% endif %}
-    class="md-card group flex h-full flex-col overflow-hidden rounded-[2px] border border-[#DCE4EE] bg-white shadow-[0_2px_10px_rgba(11,24,41,0.035)] transition-all duration-300 hover:-translate-y-1 hover:border-[#C9A96E] hover:shadow-[0_18px_38px_rgba(11,24,41,0.10)]"
+    class="md-card relative group flex h-full flex-col overflow-hidden rounded-[2px] border border-[#DCE4EE] bg-white shadow-[0_2px_10px_rgba(11,24,41,0.035)] transition-all duration-300 hover:-translate-y-1 hover:border-[#C9A96E] hover:shadow-[0_18px_38px_rgba(11,24,41,0.10)]"
 >
-    <a href="{{ path('news_show', {'slug': row.getUrl()}) }}" class="md-card-link flex h-full flex-col no-underline" title="{{ row.getTitle() }}">
-        {# Recessed Studio Matte 16:9 Image Frame — zero double-crop for 1920x1080 thumbnails #}
-        <div class="p-2 pb-0">
-            <div class="md-card-media relative aspect-video w-full overflow-hidden rounded-[1px] border border-[#E6ECF3] bg-[#EEF2F7]">
-                <img
-                    src="{{ cardSrc }}"
-                    alt="{{ row.getTitle() }}"
-                    width="480"
-                    height="270"
-                    loading="{{ eager|default(false) ? 'eager' : 'lazy' }}"
-                    decoding="async"
-                    class="md-card-img h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                >
-                <span class="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 bg-[#C9A96E] transition-transform duration-300 ease-out group-hover:scale-x-100" aria-hidden="true"></span>
+    {# Recessed Studio Matte 16:9 Image Frame — zero double-crop for 1920x1080 thumbnails #}
+    <div class="p-2 pb-0">
+        <div class="md-card-media relative aspect-video w-full overflow-hidden rounded-[1px] border border-[#E6ECF3] bg-[#EEF2F7]">
+            <img
+                src="{{ cardSrc }}"
+                alt="{{ row.getTitle() }}"
+                width="480"
+                height="270"
+                loading="{{ eager|default(false) ? 'eager' : 'lazy' }}"
+                decoding="async"
+                class="md-card-img h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+            >
+            <span class="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 bg-[#C9A96E] transition-transform duration-300 ease-out group-hover:scale-x-100" aria-hidden="true"></span>
+        </div>
+    </div>
+
+    {# Structured Editorial Content Plate — Stretched-Link keeps 100% pure Title Anchor Text for SEO/GEO #}
+    <div class="md-card-body flex flex-1 flex-col px-4 pt-3.5 pb-4">
+        {% set cardDate = show_date|default(false) ? (row.getUpdatedAt() ?: (row.getPublishedAt() ?: row.getCreatedAt())) : null %}
+        {% if cardEyebrow is not empty or cardDate %}
+            <div class="md-card-eyebrow flex items-center justify-between gap-2">
+                {% if cardEyebrow is not empty %}
+                    <div class="flex min-w-0 items-center gap-2">
+                        <span class="h-px w-3 shrink-0 bg-[#C9A96E]" aria-hidden="true"></span>
+                        <span class="truncate text-[10px] font-semibold uppercase tracking-[0.16em] text-[#7D5E26]">
+                            {{ cardEyebrow }}
+                        </span>
+                    </div>
+                {% endif %}
+                {% if cardDate %}
+                    <time datetime="{{ cardDate|date('Y-m-d') }}" class="shrink-0 text-[10.5px] tabular-nums text-[#64748B]">{{ cardDate|date('d/m/Y') }}</time>
+                {% endif %}
             </div>
-        </div>
+        {% endif %}
 
-        {# Structured Editorial Content Plate #}
-        <div class="md-card-body flex flex-1 flex-col px-4 pt-3.5 pb-4">
-            {% set cardDate = show_date|default(false) ? (row.getUpdatedAt() ?: (row.getPublishedAt() ?: row.getCreatedAt())) : null %}
-            {% if cardEyebrow is not empty or cardDate %}
-                <div class="md-card-eyebrow flex items-center justify-between gap-2">
-                    {% if cardEyebrow is not empty %}
-                        <div class="flex min-w-0 items-center gap-2">
-                            <span class="h-px w-3 shrink-0 bg-[#C9A96E]" aria-hidden="true"></span>
-                            <span class="truncate text-[10px] font-semibold uppercase tracking-[0.16em] text-[#7D5E26]">
-                                {{ cardEyebrow }}
-                            </span>
-                        </div>
-                    {% endif %}
-                    {% if cardDate %}
-                        <time datetime="{{ cardDate|date('Y-m-d') }}" class="shrink-0 text-[10.5px] tabular-nums text-[#64748B]">{{ cardDate|date('d/m/Y') }}</time>
-                    {% endif %}
-                </div>
-            {% endif %}
-
-            {% if highlight is defined and highlight %}
-                <{{ hTag }} class="md-card-title {{ cardEyebrow is not empty ? 'mt-2' : '' }} line-clamp-2 text-[15px] font-semibold leading-[1.45] tracking-[-0.01em] text-[#0E1724] transition-colors group-hover:text-[#1E3A5F]">
+        <{{ hTag }} class="md-card-title {{ (cardEyebrow is not empty or cardDate) ? 'mt-2' : '' }} line-clamp-2 text-[15px] font-semibold leading-[1.45] tracking-[-0.01em] text-[#0E1724] transition-colors group-hover:text-[#1E3A5F]">
+            <a href="{{ postHref }}" class="md-card-link no-underline after:content-[''] after:absolute after:inset-0 after:z-10 focus:outline-none" title="{{ row.getTitle() }}">
+                {%- if highlight is defined and highlight -%}
                     {{ highlight.title|raw }}
-                </{{ hTag }}>
-                {% if highlight.description %}
-                    <p class="md-card-desc mt-2 line-clamp-2 text-[13px] leading-[1.6] text-[#526071]">
-                        {{ highlight.description|raw }}
-                    </p>
-                {% endif %}
-            {% else %}
-                <{{ hTag }} class="md-card-title {{ cardEyebrow is not empty ? 'mt-2' : '' }} line-clamp-2 text-[15px] font-semibold leading-[1.45] tracking-[-0.01em] text-[#0E1724] transition-colors group-hover:text-[#1E3A5F]">
+                {%- else -%}
                     {{ row.getTitle() }}
-                </{{ hTag }}>
-                {% if row.getDescription() %}
-                    <p class="md-card-desc mt-2 line-clamp-2 text-[13px] leading-[1.6] text-[#526071]">
-                        {{ row.getDescription()|striptags|slice(0, 120) }}
-                    </p>
-                {% endif %}
-            {% endif %}
-        </div>
+                {%- endif -%}
+            </a>
+        </{{ hTag }}>
 
-        {# Precision Studio Footer Bar with Tactile Arrow Medallion #}
-        <div class="md-card-footer mt-auto flex items-center justify-between border-t border-[#EAEFF5] bg-[#FAFCFE] px-4 py-2.5 text-[12px] font-semibold tracking-[0.01em] text-[#1E3A5F] transition-colors duration-200 group-hover:bg-[#F5F8FC]">
-            <span>{{ ctaText }}</span>
-            <span class="inline-flex h-6 w-6 items-center justify-center rounded-[2px] border border-[#DCE4EE] bg-white text-[#7D5E26] transition-all duration-200 group-hover:border-[#0B1829] group-hover:bg-[#0B1829] group-hover:text-[#EADBC0]" aria-hidden="true">
-                <svg class="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
-            </span>
-        </div>
-    </a>
+        {% if highlight is defined and highlight %}
+            {% if highlight.description %}
+                <p class="md-card-desc mt-2 line-clamp-2 text-[13px] leading-[1.6] text-[#526071]">
+                    {{ highlight.description|raw }}
+                </p>
+            {% endif %}
+        {% elseif row.getDescription() %}
+            <p class="md-card-desc mt-2 line-clamp-2 text-[13px] leading-[1.6] text-[#526071]">
+                {{ row.getDescription()|striptags|slice(0, 120) }}
+            </p>
+        {% endif %}
+    </div>
+
+    {# Precision Studio Footer Bar (Visual Affordance Only — No Diluted Anchor Text) #}
+    <div class="md-card-footer mt-auto flex items-center justify-between border-t border-[#EAEFF5] bg-[#FAFCFE] px-4 py-2.5 text-[12px] font-semibold tracking-[0.01em] text-[#1E3A5F] transition-colors duration-200 group-hover:bg-[#F5F8FC]" aria-hidden="true">
+        <span>{{ ctaText }}</span>
+        <span class="inline-flex h-6 w-6 items-center justify-center rounded-[2px] border border-[#DCE4EE] bg-white text-[#7D5E26] transition-all duration-200 group-hover:border-[#0B1829] group-hover:bg-[#0B1829] group-hover:text-[#EADBC0]">
+            <svg class="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+        </span>
+    </div>
 </article>

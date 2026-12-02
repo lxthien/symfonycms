@@ -2,7 +2,7 @@ User-agent: *
 
 Disallow: /admin
 Disallow: /cdn-cgi
-Disallow: /search?=*
+Disallow: /search?*
 Disallow: /*?filter_by=*
 Disallow: /*?cat=*
 Disallow: /*.pdf$

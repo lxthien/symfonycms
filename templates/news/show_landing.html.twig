@@ -84,7 +84,9 @@
         category: category|default(null),
         wordCount: wordCount|default(0),
         comments: comments|default([]),
-        image: ogImageUrl
+        image: ogImageUrl,
+        ratingValue: rating|default(null),
+        ratingCount: ratingCount|default(0)
     }) }}
     {{ schema_breadcrumb(breadcrumbItems) }}
     {% if ratingCount is defined and ratingCount > 0 %}
@@ -100,26 +102,6 @@
                 "bestRating": "5",
                 "worstRating": "1"
             }
-        }
-        </script>
-    {% endif %}
-    {% if qAs is not null and qAs|length > 0 %}
-        <script type="application/ld+json">
-        {
-            "@context": "https://schema.org",
-            "@type": "FAQPage",
-            "mainEntity": [
-                {% for qA in qAs %}
-                {
-                    "@type": "Question",
-                    "name": {{ qA.question|json_encode(constant('JSON_UNESCAPED_UNICODE'))|raw }},
-                    "acceptedAnswer": {
-                        "@type": "Answer",
-                        "text": {{ qA.answer|json_encode(constant('JSON_UNESCAPED_UNICODE'))|raw }}
-                    }
-                }{{ loop.last ? '' : ',' }}
-                {% endfor %}
-            ]
         }
         </script>
     {% endif %}
@@ -415,7 +397,7 @@
                                 </div>
                                 {% if primaryCatArchiveUrl %}
                                     <a href="{{ primaryCatArchiveUrl }}" class="shrink-0 border-b border-[#C9A96E] pb-0.5 text-xs font-semibold text-[#1E3A5F] transition-colors hover:border-[#0B1829] hover:text-[#0B1829]">
-                                        Xem tất cả &rarr;
+                                        Xem tất cả{{ primaryCat ? ' ' ~ primaryCat.getName() : '' }} &rarr;
                                     </a>
                                 {% endif %}
                             </div>

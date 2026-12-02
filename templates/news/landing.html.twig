@@ -69,7 +69,10 @@
     {{ schema_category(category, {
         baseUrl: baseUrl,
         image: ogImageUrl,
-        isLanding: true
+        isLanding: true,
+        ratingValue: rating|default(null),
+        ratingCount: ratingCount|default(0),
+        subPages: (localAreaPosts is defined and localAreaPosts|length > 0) ? localAreaPosts : (clusterFeaturedPosts|default([]))
     }) }}
     {{ schema_breadcrumb(breadcrumbItems) }}
     {% if ratingCount is defined and ratingCount > 0 %}
@@ -195,8 +198,14 @@
                     </span>
                 </div>
                 <div>
-                    <span class="block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#C9A96E]">Cam kết</span>
-                    <span class="mt-1 block text-[13px] font-medium text-white">Vật tư chính hãng · Hợp đồng minh bạch</span>
+                    <span class="block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#C9A96E]">{{ category.getUpdatedAt() ? 'Cập nhật mới nhất' : 'Cam kết' }}</span>
+                    <span class="mt-1 block text-[13px] font-medium text-white">
+                        {% if category.getUpdatedAt() %}
+                            <time datetime="{{ category.getUpdatedAt()|date('Y-m-d') }}">Ngày {{ category.getUpdatedAt()|date('d/m/Y') }}</time>
+                        {% else %}
+                            Vật tư chính hãng · Hợp đồng minh bạch
+                        {% endif %}
+                    </span>
                 </div>
                 <div class="lg:text-right">
                     <span class="block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#C9A96E]">Liên hệ trực tiếp</span>

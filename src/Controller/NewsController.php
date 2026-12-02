@@ -447,8 +447,9 @@ class NewsController extends AbstractController
             }
             $parameters['pageAncestors'] = array_reverse($pageAncestors);
         } else {
+            $cleanWords = preg_split('/\s+/u', trim((string) $articleBody), -1, PREG_SPLIT_NO_EMPTY);
             $parameters['articleBody'] = $articleBody;
-            $parameters['wordCount'] = str_word_count($articleBody);
+            $parameters['wordCount'] = is_array($cleanWords) ? count($cleanWords) : 0;
             $parameters['relatedNews'] = !empty($relatedNews) ? $relatedNews : NULL;
             $parameters['category'] = $category;
 

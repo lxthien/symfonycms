@@ -10,6 +10,7 @@ DirectoryIndex index.php
     RewriteRule ^(?:app|index)\.php(/(.*)|$) %{ENV:BASE}/$2 [R=301,L]
 
     RewriteRule ^sitemap\.xml$ %{ENV:BASE}/index.php [L]
+    RewriteRule ^llms\.txt$ %{ENV:BASE}/index.php [L]
 
     RewriteCond %{REQUEST_FILENAME} -f
     RewriteRule .? - [L]
