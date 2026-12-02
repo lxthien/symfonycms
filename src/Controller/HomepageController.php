@@ -11,6 +11,8 @@ use App\Entity\News;
 
 class HomepageController extends AbstractController
 {
+    private const PROJECT_CATEGORY_IDS = array(10, 11, 12);
+
     public function indexAction(Request $request)
     {
         $listCategoriesOnHomepage = $this->get('settings_manager')->get('listCategoryOnHomepage');
@@ -28,6 +30,8 @@ class HomepageController extends AbstractController
                 }
             }
 
+            $usedJournalPostIds = array();
+
             foreach ($items as $item) {
                 if (!isset($categories[$item['id']])) {
                     continue;
@@ -39,25 +43,31 @@ class HomepageController extends AbstractController
                 if (isset($childCategoryIds[$category->getId()])) {
                     $categoryIds = array_merge($categoryIds, $childCategoryIds[$category->getId()]);
                 }
+                $uniqueCategoryIds = array_values(array_unique($categoryIds));
+                $isProjectBlock = in_array((int) $category->getId(), self::PROJECT_CATEGORY_IDS, true);
 
-                $posts = $em->getRepository(News::class)
-                    ->createQueryBuilder('n')
-                    ->select('DISTINCT n')
-                    ->innerJoin('n.category', 't')
-                    ->where('t.id IN (:categoryIds)')
-                    ->andWhere('n.status = :status')
-                    ->andWhere('n.postType = :postType')
-                    ->setParameter('categoryIds', array_values(array_unique($categoryIds)))
-                    ->setParameter('status', News::STATUS_PUBLISHED)
-                    ->setParameter('postType', 'post')
-                    ->setMaxResults($item['items'])
-                    ->orderBy('n.createdAt', 'DESC')
-                    ->getQuery()
-                    ->getResult();
+                if ($isProjectBlock) {
+                    $posts = $this->findProjectBlockPosts($em, $uniqueCategoryIds, (int) $item['items']);
+                    $totalPosts = count($posts);
+                } else {
+                    $selection = $this->selectJournalClusterPosts(
+                        $em,
+                        $uniqueCategoryIds,
+                        $usedJournalPostIds,
+                        (int) $item['items']
+                    );
+                    $posts = $selection['posts'];
+                    $totalPosts = $selection['total'];
+
+                    foreach ($posts as $selectedPost) {
+                        $usedJournalPostIds[$selectedPost->getId()] = true;
+                    }
+                }
 
                 $blocksOnHomepage[] = (object) array(
                     'category' => $category,
                     'posts' => $posts,
+                    'totalPosts' => $totalPosts,
                     'description' => $item['description'],
                 );
             }
@@ -72,6 +82,200 @@ class HomepageController extends AbstractController
             'activityAlbums' => $activityAlbums,
             'showSlide' => true
         ]);
+    }
+
+    private function findProjectBlockPosts($em, array $categoryIds, $limit)
+    {
+        $idRows = $em->getRepository(News::class)
+            ->createQueryBuilder('n')
+            ->select('DISTINCT n.id, n.createdAt')
+            ->innerJoin('n.category', 't')
+            ->where('t.id IN (:categoryIds)')
+            ->andWhere('n.status = :status')
+            ->andWhere('n.postType = :postType')
+            ->andWhere('n.isIndex = :isIndex')
+            ->setParameter('categoryIds', $categoryIds)
+            ->setParameter('status', News::STATUS_PUBLISHED)
+            ->setParameter('postType', 'post')
+            ->setParameter('isIndex', true)
+            ->orderBy('n.createdAt', 'DESC')
+            ->addOrderBy('n.id', 'DESC')
+            ->setMaxResults(max(1, (int) $limit))
+            ->getQuery()
+            ->getArrayResult();
+
+        $ids = array();
+        foreach ($idRows as $row) {
+            $ids[] = (int) $row['id'];
+        }
+
+        return $this->hydrateNewsOrdered($em, $ids);
+    }
+
+    /**
+     * Select optimal Homepage Journal posts per tab:
+     *  - Filters strictly to published + postType='post' + isIndex=true
+     *  - Deduplicates across all Homepage Journal tabs ($usedPostIds)
+     *  - Slots 1..(N-1): Universal Evergreen Pillar guides (highest viewCounts, excluding narrow 1-district posts)
+     *  - Slot N (4th):   1 newest published post in the category for fast Googlebot crawl discovery
+     */
+    private function selectJournalClusterPosts($em, array $categoryIds, array $usedPostIds, $limit = 4)
+    {
+        $limit = max(1, min(12, (int) $limit));
+
+        $rows = $em->getRepository(News::class)
+            ->createQueryBuilder('n')
+            ->select('DISTINCT n.id, n.title, n.viewCounts, n.publishedAt, n.createdAt, n.template')
+            ->innerJoin('n.category', 't')
+            ->where('t.id IN (:categoryIds)')
+            ->andWhere('n.status = :status')
+            ->andWhere('n.postType = :postType')
+            ->andWhere('n.isIndex = :isIndex')
+            ->setParameter('categoryIds', $categoryIds)
+            ->setParameter('status', News::STATUS_PUBLISHED)
+            ->setParameter('postType', 'post')
+            ->setParameter('isIndex', true)
+            ->getQuery()
+            ->getArrayResult();
+
+        // Deduplicate candidate rows within category (if post has multiple child categories)
+        $allById = array();
+        foreach ($rows as $row) {
+            $allById[(int) $row['id']] = $row;
+        }
+        $totalInCluster = count($allById);
+
+        // Exclude posts already shown in an earlier Homepage tab
+        $candidates = array();
+        foreach ($allById as $id => $row) {
+            if (!isset($usedPostIds[$id])) {
+                $candidates[] = $row;
+            }
+        }
+
+        if (empty($candidates)) {
+            return array('posts' => array(), 'total' => $totalInCluster);
+        }
+
+        $selectedIds = array();
+        $selectedMap = array();
+        $addId = function ($id) use (&$selectedIds, &$selectedMap, $limit) {
+            $id = (int) $id;
+            if ($id > 0 && !isset($selectedMap[$id]) && count($selectedIds) < $limit) {
+                $selectedMap[$id] = true;
+                $selectedIds[] = $id;
+                return true;
+            }
+            return false;
+        };
+
+        $pillarQuota = max(0, $limit - 1); // 3 pillar slots when limit = 4
+
+        // 1. Universal Evergreen Pillars (not 1_column local landing & not narrow single-district post)
+        $universalCandidates = array();
+        $otherCandidates = array();
+        foreach ($candidates as $row) {
+            $isLocalLanding = isset($row['template']) && $row['template'] === '1_column';
+            if (!$isLocalLanding && !$this->isNarrowDistrictTitle($row['title'])) {
+                $universalCandidates[] = $row;
+            } else {
+                $otherCandidates[] = $row;
+            }
+        }
+
+        $sortByPopularity = function (array $a, array $b) {
+            $vDiff = (int) $b['viewCounts'] <=> (int) $a['viewCounts'];
+            return $vDiff !== 0 ? $vDiff : ((int) $b['id'] <=> (int) $a['id']);
+        };
+        usort($universalCandidates, $sortByPopularity);
+        usort($otherCandidates, $sortByPopularity);
+
+        foreach ($universalCandidates as $row) {
+            if (count($selectedIds) >= $pillarQuota) {
+                break;
+            }
+            $addId($row['id']);
+        }
+
+        // Fallback if category has fewer than 3 universal guides
+        if (count($selectedIds) < $pillarQuota) {
+            foreach ($otherCandidates as $row) {
+                if (count($selectedIds) >= $pillarQuota) {
+                    break;
+                }
+                $addId($row['id']);
+            }
+        }
+
+        // 2. Final Slot (Freshness Signal): 1 newest published post in this category
+        $byFreshness = $candidates;
+        usort($byFreshness, function (array $a, array $b) {
+            $tsA = $this->resolveRowTimestamp($a);
+            $tsB = $this->resolveRowTimestamp($b);
+            return ($tsB <=> $tsA) ?: ((int) $b['id'] <=> (int) $a['id']);
+        });
+
+        foreach ($byFreshness as $row) {
+            if (count($selectedIds) >= $limit) {
+                break;
+            }
+            $addId($row['id']);
+        }
+
+        return array(
+            'posts' => $this->hydrateNewsOrdered($em, $selectedIds),
+            'total' => $totalInCluster,
+        );
+    }
+
+    private function isNarrowDistrictTitle($title)
+    {
+        if (!$title) {
+            return false;
+        }
+
+        return preg_match(
+            '/\b(quận\s*\d+|quận\s+(?:tân\s*phú|tân\s*bình|bình\s*tân|bình\s*thạnh|gò\s*vấp|phú\s*nhuận)|huyện\s+(?:hóc\s*môn|củ\s*chi|nhà\s*bè|bình\s*chánh|cần\s*giờ)|tp\.?\s*thủ\s*đức|hóc\s*môn|củ\s*chi|nhà\s*bè|bình\s*chánh)\b/iu',
+            (string) $title
+        ) === 1;
+    }
+
+    private function resolveRowTimestamp(array $row)
+    {
+        $dt = isset($row['publishedAt']) && $row['publishedAt'] instanceof \DateTimeInterface
+            ? $row['publishedAt']
+            : (isset($row['createdAt']) && $row['createdAt'] instanceof \DateTimeInterface ? $row['createdAt'] : null);
+
+        return $dt ? $dt->getTimestamp() : 0;
+    }
+
+    private function hydrateNewsOrdered($em, array $orderedIds)
+    {
+        if (empty($orderedIds)) {
+            return array();
+        }
+
+        $hydrated = $em->getRepository(News::class)
+            ->createQueryBuilder('n')
+            ->leftJoin('n.category', 'c')->addSelect('c')
+            ->where('n.id IN (:ids)')
+            ->setParameter('ids', $orderedIds)
+            ->getQuery()
+            ->getResult();
+
+        $byId = array();
+        foreach ($hydrated as $entity) {
+            $byId[$entity->getId()] = $entity;
+        }
+
+        $ordered = array();
+        foreach ($orderedIds as $id) {
+            if (isset($byId[$id])) {
+                $ordered[] = $byId[$id];
+            }
+        }
+
+        return $ordered;
     }
 
     private function normalizeHomepageCategoryConfig($rawConfig)

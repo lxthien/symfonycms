@@ -124,13 +124,30 @@ class NewsController extends AbstractController
                 ? $this->generateUrl('list_category_articles', array('level1' => $level1, 'level2' => $level2))
                 : $this->generateUrl('news_category_articles', array('level1' => $level1));
 
+            $rawLandingContent = (string) $currentCategory->getContent();
+            $hasEmbeddedShortcode = $this->hasEmbeddedPostShortcode($rawLandingContent);
+            $embeddedPostIds = $this->extractEmbeddedPostIds($rawLandingContent);
+            $uniqueCatIds = array_values(array_unique($listCategoriesIds));
+
+            // Always surface local/pricing 1_column sub-landings directly from Pillar Hub (excluding shortcode duplicates)
+            $localAreaPosts = $this->findCategoryLocalLandingPosts($uniqueCatIds, $embeddedPostIds, 12);
+            // Only render automatic 6-card cluster grid when editor has not curated [bai_viet] in body
+            $clusterFeaturedPosts = $hasEmbeddedShortcode
+                ? array()
+                : $this->findCategoryFeaturedClusterPosts($uniqueCatIds, $embeddedPostIds, 6);
+            $siblingLandingCategories = $this->findSiblingOrChildLandingCategories($currentCategory, 6);
+
             return $this->render('news/landing.html.twig', [
                 'baseUrl' => $baseUrl,
                 'archiveUrl' => $archiveUrl,
                 'clusterPostCount' => $clusterPostCount,
+                'hasEmbeddedShortcode' => $hasEmbeddedShortcode,
+                'localAreaPosts' => $localAreaPosts,
+                'clusterFeaturedPosts' => $clusterFeaturedPosts,
+                'siblingLandingCategories' => $siblingLandingCategories,
                 'category' => $currentCategory,
                 'contentsLazy' => $this->lazyloadHtmlContent(
-                    (string) $currentCategory->getContent(),
+                    $rawLandingContent,
                     (string) ($currentCategory->getTitleLandingPage() ?: $currentCategory->getName())
                 ),
                 'rating' => $rating['display'],
@@ -357,7 +374,8 @@ class NewsController extends AbstractController
 
         $category = $this->resolvePrimaryCategory($post, $request->query->get('cat'));
         $categoryPrimary = $category ? $category->getId() : 0;
-        $relatedNews = $category ? $this->findRelatedNews($post, $category, 6) : array();
+        $embeddedPostIds = $this->extractEmbeddedPostIds($post->getContents());
+        $relatedNews = $category ? $this->findRelatedNews($post, $category, 6, $embeddedPostIds) : array();
 
         // Get the list comment for post
         $comments = $this->findApprovedComments($post);
@@ -488,7 +506,7 @@ class NewsController extends AbstractController
         return null;
     }
 
-    private function findRelatedNews(News $post, $category, $limit = 6)
+    private function findRelatedNews(News $post, $category, $limit = 6, array $extraExcludeIds = array())
     {
         if (!$category instanceof NewsCategory) {
             return array();
@@ -497,18 +515,24 @@ class NewsController extends AbstractController
         $repo = $this->getDoctrine()->getRepository(News::class);
         $currentId = (int) $post->getId();
         $postType = $post->getPostType();
+        $isOneColumnLanding = ($post->getTemplate() === '1_column');
+
+        $excludeIds = array_values(array_unique(array_merge(
+            array($currentId),
+            array_filter(array_map('intval', $extraExcludeIds))
+        )));
 
         // 1. Lightweight scalar fetch of indexed sibling posts in primary category
         $rows = $repo->createQueryBuilder('r')
-            ->select('r.id, r.title, r.viewCounts, r.publishedAt, r.createdAt')
+            ->select('r.id, r.title, r.viewCounts, r.publishedAt, r.createdAt, r.template')
             ->innerJoin('r.category', 't')
             ->where('t.id = :catId')
-            ->andWhere('r.id <> :currentId')
+            ->andWhere('r.id NOT IN (:excludeIds)')
             ->andWhere('r.postType = :postType')
             ->andWhere('r.status = :status')
             ->andWhere('r.isIndex = :isIndex')
             ->setParameter('catId', $category->getId())
-            ->setParameter('currentId', $currentId)
+            ->setParameter('excludeIds', $excludeIds)
             ->setParameter('postType', $postType)
             ->setParameter('status', News::STATUS_PUBLISHED)
             ->setParameter('isIndex', true)
@@ -529,9 +553,20 @@ class NewsController extends AbstractController
         };
 
         if (!empty($rows)) {
+            // For 1_column Local/Pricing Landing Pages, ring-link peer 1_column landing pages first
+            $ringPool = $rows;
+            if ($isOneColumnLanding) {
+                $peerLandings = array_values(array_filter($rows, function ($row) {
+                    return isset($row['template']) && $row['template'] === '1_column';
+                }));
+                if (!empty($peerLandings)) {
+                    $ringPool = $peerLandings;
+                }
+            }
+
             $prevRows = array();
             $nextRows = array();
-            foreach ($rows as $row) {
+            foreach ($ringPool as $row) {
                 if ((int) $row['id'] < $currentId) {
                     $prevRows[] = $row;
                 } else {
@@ -660,7 +695,7 @@ class NewsController extends AbstractController
             $fallbackCatIds = array_values(array_unique($fallbackCatIds));
 
             if (!empty($fallbackCatIds)) {
-                $exclude = array_merge(array($currentId), $selectedIds);
+                $exclude = array_values(array_unique(array_merge($excludeIds, $selectedIds)));
                 $fallbackRows = $repo->createQueryBuilder('r')
                     ->select('DISTINCT r.id, r.viewCounts')
                     ->innerJoin('r.category', 't')
@@ -691,10 +726,178 @@ class NewsController extends AbstractController
         }
 
         // 2. Hydrate only the final 6 entities in 1 query with eager category join, preserving exact slot order
-        $hydrated = $repo->createQueryBuilder('r')
+        return $this->hydrateNewsByOrderedIds($selectedIds);
+    }
+
+    private function findCategoryLocalLandingPosts(array $categoryIds, array $excludeIds = array(), $limit = 12)
+    {
+        if (empty($categoryIds)) {
+            return array();
+        }
+
+        $qb = $this->getDoctrine()->getRepository(News::class)->createQueryBuilder('r')
+            ->select('DISTINCT r.id')
+            ->innerJoin('r.category', 't')
+            ->where('t.id IN (:catIds)')
+            ->andWhere('r.postType = :postType')
+            ->andWhere('r.status = :status')
+            ->andWhere('r.isIndex = :isIndex')
+            ->andWhere('r.template = :tpl')
+            ->setParameter('catIds', $categoryIds)
+            ->setParameter('postType', 'post')
+            ->setParameter('status', News::STATUS_PUBLISHED)
+            ->setParameter('isIndex', true)
+            ->setParameter('tpl', '1_column')
+            ->orderBy('r.viewCounts', 'DESC')
+            ->addOrderBy('r.id', 'DESC')
+            ->setMaxResults($limit);
+
+        $excludeIds = array_values(array_unique(array_filter(array_map('intval', $excludeIds))));
+        if (!empty($excludeIds)) {
+            $qb->andWhere('r.id NOT IN (:excludeIds)')
+                ->setParameter('excludeIds', $excludeIds);
+        }
+
+        $ids = array_map(function ($row) {
+            return (int) $row['id'];
+        }, $qb->getQuery()->getArrayResult());
+
+        return $this->hydrateNewsByOrderedIds($ids);
+    }
+
+    private function findCategoryFeaturedClusterPosts(array $categoryIds, array $excludeIds = array(), $limit = 6)
+    {
+        if (empty($categoryIds)) {
+            return array();
+        }
+
+        $qb = $this->getDoctrine()->getRepository(News::class)->createQueryBuilder('r')
+            ->select('DISTINCT r.id, r.viewCounts, r.publishedAt, r.createdAt, r.template')
+            ->innerJoin('r.category', 't')
+            ->where('t.id IN (:catIds)')
+            ->andWhere('r.postType = :postType')
+            ->andWhere('r.status = :status')
+            ->andWhere('r.isIndex = :isIndex')
+            ->setParameter('catIds', $categoryIds)
+            ->setParameter('postType', 'post')
+            ->setParameter('status', News::STATUS_PUBLISHED)
+            ->setParameter('isIndex', true);
+
+        $excludeIds = array_values(array_unique(array_filter(array_map('intval', $excludeIds))));
+        if (!empty($excludeIds)) {
+            $qb->andWhere('r.id NOT IN (:excludeIds)')
+                ->setParameter('excludeIds', $excludeIds);
+        }
+
+        $rows = $qb->getQuery()->getArrayResult();
+        if (empty($rows)) {
+            return array();
+        }
+
+        // Deduplicate rows by ID (in case post belongs to multiple categories in $categoryIds)
+        $byId = array();
+        foreach ($rows as $row) {
+            $byId[(int) $row['id']] = $row;
+        }
+        $candidates = array_values($byId);
+
+        $selectedIds = array();
+        $selectedMap = array();
+        $addId = function ($id) use (&$selectedIds, &$selectedMap, $limit) {
+            $id = (int) $id;
+            if ($id > 0 && !isset($selectedMap[$id]) && count($selectedIds) < $limit) {
+                $selectedMap[$id] = true;
+                $selectedIds[] = $id;
+                return true;
+            }
+            return false;
+        };
+
+        // 1. Prioritize up to 3 sub-landing pages (1_column) by viewCounts DESC
+        $localRows = array_values(array_filter($candidates, function ($r) {
+            return isset($r['template']) && $r['template'] === '1_column';
+        }));
+        usort($localRows, function ($a, $b) {
+            return ((int) $b['viewCounts'] <=> (int) $a['viewCounts']) ?: ((int) $b['id'] <=> (int) $a['id']);
+        });
+        $localPicked = 0;
+        foreach ($localRows as $r) {
+            if ($localPicked >= 3) {
+                break;
+            }
+            if ($addId($r['id'])) {
+                $localPicked++;
+            }
+        }
+
+        // 2. Reserve 1 freshness slot, fill remaining slots with highest viewCounts guides
+        usort($candidates, function ($a, $b) {
+            return ((int) $b['viewCounts'] <=> (int) $a['viewCounts']) ?: ((int) $b['id'] <=> (int) $a['id']);
+        });
+        $popularTarget = max(0, $limit - 1);
+        foreach ($candidates as $r) {
+            if (count($selectedIds) >= $popularTarget) {
+                break;
+            }
+            $addId($r['id']);
+        }
+
+        // 3. Last slot: newest remaining post in cluster
+        usort($candidates, function ($a, $b) {
+            $tsDiff = $this->resolvePostTimestamp($b) <=> $this->resolvePostTimestamp($a);
+            return $tsDiff !== 0 ? $tsDiff : ((int) $b['id'] <=> (int) $a['id']);
+        });
+        foreach ($candidates as $r) {
+            if (count($selectedIds) >= $limit) {
+                break;
+            }
+            $addId($r['id']);
+        }
+
+        return $this->hydrateNewsByOrderedIds($selectedIds);
+    }
+
+    private function findSiblingOrChildLandingCategories(NewsCategory $category, $limit = 6)
+    {
+        $repo = $this->getDoctrine()->getRepository(NewsCategory::class);
+        $parent = $category->getParentcat();
+
+        $qb = $repo->createQueryBuilder('c')
+            ->leftJoin('c.parentcat', 'p')->addSelect('p')
+            ->where('c.enable = :enabled')
+            ->andWhere('c.isIndex = :isIndex')
+            ->andWhere('c.id <> :selfId')
+            ->andWhere('c.content IS NOT NULL')
+            ->andWhere("TRIM(c.content) <> ''")
+            ->setParameter('enabled', true)
+            ->setParameter('isIndex', true)
+            ->setParameter('selfId', $category->getId())
+            ->orderBy('c.id', 'ASC')
+            ->setMaxResults($limit);
+
+        if ($parent instanceof NewsCategory) {
+            // Child landing page: link horizontally to sibling service landing pages
+            $qb->andWhere('c.parentcat = :parent')
+                ->setParameter('parent', $parent);
+        } else {
+            // Root landing page (e.g. /xay-dung, /sua-chua-nha): link down to child service landing pages
+            $qb->andWhere('c.parentcat = :selfParent')
+                ->setParameter('selfParent', $category);
+        }
+
+        return $qb->getQuery()->getResult();
+    }
+
+    private function hydrateNewsByOrderedIds(array $orderedIds)
+    {
+        if (empty($orderedIds)) {
+            return array();
+        }
+
+        $hydrated = $this->getDoctrine()->getRepository(News::class)->createQueryBuilder('r')
             ->leftJoin('r.category', 'c')->addSelect('c')
             ->where('r.id IN (:ids)')
-            ->setParameter('ids', $selectedIds)
+            ->setParameter('ids', $orderedIds)
             ->getQuery()
             ->getResult();
 
@@ -704,13 +907,45 @@ class NewsController extends AbstractController
         }
 
         $ordered = array();
-        foreach ($selectedIds as $id) {
+        foreach ($orderedIds as $id) {
             if (isset($byId[$id])) {
                 $ordered[] = $byId[$id];
             }
         }
 
         return $ordered;
+    }
+
+    private function hasEmbeddedPostShortcode($content)
+    {
+        if (!$content) {
+            return false;
+        }
+
+        return preg_match('/\[bai_viet(?:\s[^\]]*)?\]/iu', (string) $content) === 1;
+    }
+
+    private function extractEmbeddedPostIds($content)
+    {
+        if (!$content || !preg_match_all('/\[bai_viet(?:\s[^\]]*)?\]/iu', (string) $content, $matches)) {
+            return array();
+        }
+
+        $ids = array();
+        foreach ($matches[0] as $shortcode) {
+            if (preg_match_all('/\b(?:bai_viet|ids?)\s*=\s*["\']([^"\']+)["\']/iu', $shortcode, $attrMatches)) {
+                foreach ($attrMatches[1] as $raw) {
+                    foreach (preg_split('/[\s,]+/', trim($raw)) as $part) {
+                        $val = (int) $part;
+                        if ($val > 0) {
+                            $ids[$val] = $val;
+                        }
+                    }
+                }
+            }
+        }
+
+        return array_values($ids);
     }
 
     private function findSidebarNews(array $excludeIds, $mode = 'recent', $limit = 5)

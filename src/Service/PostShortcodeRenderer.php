@@ -42,12 +42,49 @@ class PostShortcodeRenderer
         );
     }
 
+    public function hasPostShortcode(?string $content): bool
+    {
+        if ($content === null || $content === '') {
+            return false;
+        }
+
+        return preg_match('/\[bai_viet(?:\s[^\]]*)?\]/iu', $content) === 1;
+    }
+
+    /**
+     * Extract explicit post IDs referenced in [bai_viet bai_viet="..."|id="..."|ids="..."] shortcodes.
+     *
+     * @return list<int>
+     */
+    public function extractExplicitPostIds(?string $content): array
+    {
+        if ($content === null || $content === '') {
+            return [];
+        }
+
+        if (!preg_match_all('/\[bai_viet(?:\s[^\]]*)?\]/iu', $content, $matches)) {
+            return [];
+        }
+
+        $ids = [];
+        foreach ($matches[0] as $shortcode) {
+            $params = Shortcode::attributes($shortcode);
+            $raw = $params['bai_viet'] ?? ($params['id'] ?? ($params['ids'] ?? ''));
+            foreach ($this->parseIds($raw) as $id) {
+                $ids[$id] = $id;
+            }
+        }
+
+        return array_values($ids);
+    }
+
     private function renderPostList(string $shortcode, ?int $excludePostId): string
     {
         $params = Shortcode::attributes($shortcode);
 
         $categoryIds = $this->parseIds($params['danh_muc'] ?? '');
         $postIds = $this->parseIds($params['bai_viet'] ?? ($params['id'] ?? ($params['ids'] ?? '')));
+        $sortMode = strtolower(trim((string) ($params['sap_xep'] ?? 'moi_nhat')));
 
         $hasExplicitLimit = isset($params['so_luong']) && (int) $params['so_luong'] > 0;
         if ($hasExplicitLimit) {
@@ -65,12 +102,24 @@ class PostShortcodeRenderer
             ->andWhere('n.postType = :postType')
             ->setParameter('status', News::STATUS_PUBLISHED)
             ->setParameter('postType', 'post')
-            ->orderBy('n.createdAt', 'DESC')
             ->setMaxResults($limit);
 
         if ($postIds !== []) {
             $qb->andWhere('n.id IN (:postIds)')
                 ->setParameter('postIds', $postIds);
+        } else {
+            // Dynamic mode: only surface indexable posts to preserve crawl & link equity
+            $qb->andWhere('n.isIndex = :isIndex')
+                ->setParameter('isIndex', true);
+        }
+
+        if ($sortMode === 'xem_nhieu' || $sortMode === 'popular') {
+            $qb->orderBy('n.viewCounts', 'DESC')
+                ->addOrderBy('n.id', 'DESC');
+        } else {
+            $qb->addSelect('COALESCE(n.publishedAt, n.createdAt) AS HIDDEN sortDate')
+                ->orderBy('sortDate', 'DESC')
+                ->addOrderBy('n.id', 'DESC');
         }
 
         if ($categoryIds !== []) {
