@@ -1358,16 +1358,36 @@
   margin: 1.75rem 0 2rem;
 }
 
+.md-prose .post-list-shortcode ul,
+.md-prose .post-list-shortcode .post-list-shortcode-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.md-prose .post-list-shortcode li {
+  margin: 0;
+}
+
+.md-prose .post-list-shortcode .md-sc-heading,
+.md-prose .post-list-shortcode .md-sc-item-title {
+  margin: 0;
+  color: #0E1724;
+}
+
+.md-prose .post-list-shortcode .md-card-link,
 .md-prose .md-card-grid .md-card-link {
   color: inherit;
   text-decoration: none;
   font-weight: inherit;
 }
 
+.md-prose .post-list-shortcode .md-card-link:hover,
 .md-prose .md-card-grid .md-card-link:hover {
   text-decoration: none;
 }
 
+.md-prose .post-list-shortcode .md-card-img,
 .md-prose .md-card-grid .md-card-img {
   margin: 0;
   border-radius: 0;

@@ -27,6 +27,7 @@ use App\Entity\Rating;
 use App\Form\Type\RatingType;
 use Vich\UploaderBundle\Templating\Helper\UploaderHelper;
 
+use App\Service\PostShortcodeRenderer;
 use App\Utils\ConvertImages;
 use Symfony\Component\Mailer\MailerInterface;
 
@@ -34,11 +35,16 @@ class NewsController extends AbstractController
 {
     private $helper;
     private $convertImages;
+    private $shortcodeRenderer;
 
-    public function __construct(UploaderHelper $helper, ConvertImages $convertImages)
-    {
+    public function __construct(
+        UploaderHelper $helper,
+        ConvertImages $convertImages,
+        ?PostShortcodeRenderer $shortcodeRenderer = null
+    ) {
         $this->helper = $helper;
         $this->convertImages = $convertImages;
+        $this->shortcodeRenderer = $shortcodeRenderer;
     }
 
     /**
@@ -126,7 +132,20 @@ class NewsController extends AbstractController
 
             $rawLandingContent = (string) $currentCategory->getContent();
             $hasEmbeddedShortcode = $this->hasEmbeddedPostShortcode($rawLandingContent);
+            $lazyLandingHtml = $this->lazyloadHtmlContent(
+                $rawLandingContent,
+                (string) ($currentCategory->getTitleLandingPage() ?: $currentCategory->getName())
+            );
             $embeddedPostIds = $this->extractEmbeddedPostIds($rawLandingContent);
+            if ($hasEmbeddedShortcode && $this->shortcodeRenderer) {
+                $renderedSc = $this->shortcodeRenderer->renderWithTracking(
+                    $lazyLandingHtml,
+                    null,
+                    (int) $currentCategory->getId()
+                );
+                $lazyLandingHtml = $renderedSc['html'];
+                $embeddedPostIds = array_values(array_unique(array_merge($embeddedPostIds, $renderedSc['postIds'])));
+            }
             $uniqueCatIds = array_values(array_unique($listCategoriesIds));
 
             // Always surface local/pricing 1_column sub-landings directly from Pillar Hub (excluding shortcode duplicates)
@@ -146,10 +165,7 @@ class NewsController extends AbstractController
                 'clusterFeaturedPosts' => $clusterFeaturedPosts,
                 'siblingLandingCategories' => $siblingLandingCategories,
                 'category' => $currentCategory,
-                'contentsLazy' => $this->lazyloadHtmlContent(
-                    $rawLandingContent,
-                    (string) ($currentCategory->getTitleLandingPage() ?: $currentCategory->getName())
-                ),
+                'contentsLazy' => $lazyLandingHtml,
                 'rating' => $rating['display'],
                 'ratingPercent' => $rating['percent'],
                 'ratingValue' => $rating['value'],
@@ -374,8 +390,6 @@ class NewsController extends AbstractController
 
         $category = $this->resolvePrimaryCategory($post, $request->query->get('cat'));
         $categoryPrimary = $category ? $category->getId() : 0;
-        $embeddedPostIds = $this->extractEmbeddedPostIds($post->getContents());
-        $relatedNews = $category ? $this->findRelatedNews($post, $category, 6, $embeddedPostIds) : array();
 
         // Get the list comment for post
         $comments = $this->findApprovedComments($post);
@@ -397,8 +411,19 @@ class NewsController extends AbstractController
         // Init breadcrum for the post
         $breadcrumbs = $this->buildBreadcrums(null, $post, null, $categoryPrimary);
 
-        // Filter content to support Lazy Loading
+        // Filter content to support Lazy Loading, SSR heading IDs, and tracked shortcode deduplication
         $contentsLazy = $this->lazyloadContent($post);
+        $embeddedPostIds = $this->extractEmbeddedPostIds($post->getContents());
+        if ($this->shortcodeRenderer && $this->hasEmbeddedPostShortcode($contentsLazy)) {
+            $renderedSc = $this->shortcodeRenderer->renderWithTracking(
+                $contentsLazy,
+                (int) $post->getId(),
+                $category ? (int) $category->getId() : null
+            );
+            $contentsLazy = $renderedSc['html'];
+            $embeddedPostIds = array_values(array_unique(array_merge($embeddedPostIds, $renderedSc['postIds'])));
+        }
+        $relatedNews = $category ? $this->findRelatedNews($post, $category, 6, $embeddedPostIds) : array();
         $articleBody = $this->strip_tags_content($contentsLazy);
 
         $qAs = $post->getQa();
@@ -454,7 +479,7 @@ class NewsController extends AbstractController
             $parameters['category'] = $category;
 
             if ($template === 'news/show.html.twig') {
-                $excludeIds = array($post->getId());
+                $excludeIds = array_merge(array($post->getId()), $embeddedPostIds);
                 foreach ($relatedNews as $relPost) {
                     $excludeIds[] = $relPost->getId();
                 }

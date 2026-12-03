@@ -4,8 +4,9 @@
 
     Params:
       - row: News entity (required)
-      - heading_tag: 'h2' | 'h3' (default 'h2')
+      - heading_tag: 'h2' | 'h3' | 'p' (default 'h2')
       - eyebrow: optional string override (defaults to primary category name)
+      - show_eyebrow: optional boolean (default true)
       - cta_label: optional string (default 'Xem chi tiết')
       - project_cat: optional data-project-cat attribute value (for homepage project filter)
       - highlight: optional { title, description } safe HTML with <mark> from Search
@@ -13,6 +14,7 @@
       - show_date: optional boolean to render <time datetime="YYYY-MM-DD">
 #}
 {% set hTag = heading_tag|default('h2') %}
+{% set showEyebrow = show_eyebrow is defined ? show_eyebrow : true %}
 {% set ctaText = cta_label|default('Xem chi tiết') %}
 {% set postHref = path('news_show', {'slug': row.getUrl()}) %}
 {% set rawImg = vich_uploader_asset(row, 'imageFile') ? vich_uploader_asset(row, 'imageFile') : asset('assets/images/no-image.png') %}
@@ -20,22 +22,25 @@
 {% set webpImg = convert_images.fileExists(rawImg) ? convert_images.webpConvert(filteredImg, '', true) : false %}
 {% set cardSrc = webpImg != false ? asset(webpImg) : asset(filteredImg) %}
 
-{% set cardEyebrow = eyebrow|default('') %}
-{% if cardEyebrow is empty and row.getCategory() is not null and row.getCategory()|length > 0 %}
-    {% set primaryId = row.getCategoryPrimary()|default(0) %}
-    {% set resolvedCat = null %}
-    {% if primaryId > 0 %}
-        {% for cat in row.getCategory() %}
-            {% if cat.getId() == primaryId %}
-                {% set resolvedCat = cat %}
-            {% endif %}
-        {% endfor %}
-    {% endif %}
-    {% if resolvedCat is null %}
-        {% set resolvedCat = row.getCategory()|first %}
-    {% endif %}
-    {% if resolvedCat %}
-        {% set cardEyebrow = resolvedCat.getName() %}
+{% set cardEyebrow = '' %}
+{% if showEyebrow %}
+    {% set cardEyebrow = eyebrow|default('') %}
+    {% if cardEyebrow is empty and row.getCategory() is not null and row.getCategory()|length > 0 %}
+        {% set primaryId = row.getCategoryPrimary()|default(0) %}
+        {% set resolvedCat = null %}
+        {% if primaryId > 0 %}
+            {% for cat in row.getCategory() %}
+                {% if cat.getId() == primaryId %}
+                    {% set resolvedCat = cat %}
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+        {% if resolvedCat is null %}
+            {% set resolvedCat = row.getCategory()|first %}
+        {% endif %}
+        {% if resolvedCat %}
+            {% set cardEyebrow = resolvedCat.getName() %}
+        {% endif %}
     {% endif %}
 {% endif %}
 

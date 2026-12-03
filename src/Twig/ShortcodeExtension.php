@@ -22,9 +22,9 @@ class ShortcodeExtension extends AbstractExtension
         ];
     }
 
-    public function renderShortcodes(?string $content, ?int $excludePostId = null): string
+    public function renderShortcodes(?string $content, ?int $excludePostId = null, ?int $contextCategoryId = null): string
     {
-        return $this->renderer->render($content, $excludePostId);
+        return $this->renderer->render($content, $excludePostId, $contextCategoryId);
     }
 }
 

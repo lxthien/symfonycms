@@ -230,7 +230,7 @@
                     {# Main Pillar Editorial & Pricing Article Card #}
                     <article class="rounded-[2px] border border-[#E3E8EF] bg-white p-4 sm:p-6 lg:p-7">
                         <div id="md-landing-content" class="md-prose md-landing-prose text-[16.5px]">
-                            {{ contentsLazy|default(category.getContent())|render_shortcodes|raw }}
+                            {{ contentsLazy|default(category.getContent())|render_shortcodes(null, category.getId())|raw }}
                         </div>
 
                         {# Inline Star Rating & Share Strip #}
