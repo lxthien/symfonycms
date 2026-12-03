@@ -108,11 +108,6 @@
       return null;
     }
 
-    // Clear legacy accented IDs on headings before assigning clean slugs
-    headings.forEach(function (h) {
-      h.removeAttribute('id');
-    });
-
     var usedIds = {};
     document.querySelectorAll('[id]').forEach(function (el) {
       usedIds[el.id] = true;
@@ -126,16 +121,20 @@
     headings.forEach(function (heading, index) {
       var tag = heading.tagName.toLowerCase();
       var text = (heading.textContent || '').replace(/\s+/g, ' ').trim();
-      var baseSlug = slugifyHeading(text, index + 1);
-      var id = baseSlug;
-      var suffix = 2;
+      var id = (heading.getAttribute('id') || '').trim();
 
-      while (usedIds[id]) {
-        id = baseSlug + '-' + suffix;
-        suffix++;
+      // Ưu tiên giữ nguyên id đã tạo từ Server hoặc Admin; chỉ tự sinh khi chưa có id
+      if (!id) {
+        var baseSlug = slugifyHeading(text, index + 1);
+        id = baseSlug;
+        var suffix = 2;
+        while (usedIds[id]) {
+          id = baseSlug + '-' + suffix;
+          suffix++;
+        }
+        heading.setAttribute('id', id);
       }
       usedIds[id] = true;
-      heading.setAttribute('id', id);
 
       if (tag === 'h2' && !firstH2) {
         firstH2 = heading;

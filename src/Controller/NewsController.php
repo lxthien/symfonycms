@@ -1250,6 +1250,10 @@ class NewsController extends AbstractController
             $img->setAttribute('height', !empty($height) ? ($width > 900 ? round(($height * 900) / $width) : $height) : 500);
         }
 
+        // Gắn thuộc tính id tĩnh cho các thẻ heading (h2, h3, h4) chưa có id từ Admin
+        // giúp Googlebot / AI Crawlers đọc đúng cấu trúc & neo nhảy (#anchor) ngay trên HTML SSR.
+        $this->assignHeadingIds($dom, $placeholder);
+
         // Xuất từng node con của div bọc ngoài bằng saveHTML($node) để giữ nguyên UTF-8,
         // tránh DOMDocument::saveHTML() mã hóa tiếng Việt có dấu thành &oacute; / &#7855;...
         $wrapper = (new \DOMXPath($dom))->query('//div[@id="lazyload-wrapper"]')->item(0);
@@ -1270,6 +1274,101 @@ class NewsController extends AbstractController
         $newContent = str_replace($placeholder, '<', $newContent);
         
         return trim($newContent);
+    }
+
+    /**
+     * Gắn id slug không dấu phía server cho các heading (h2, h3, h4) nếu chưa có id.
+     * Nếu biên tập viên đã chèn sẵn id trong Admin/CKEditor thì giữ nguyên, bỏ qua.
+     */
+    private function assignHeadingIds(\DOMDocument $dom, string $ltPlaceholder): void
+    {
+        $xpath = new \DOMXPath($dom);
+        $usedIds = ['lazyload-wrapper' => true];
+
+        foreach ($xpath->query('//*[@id]') as $withId) {
+            if ($withId instanceof \DOMElement) {
+                $existing = trim($withId->getAttribute('id'));
+                if ($existing !== '') {
+                    $usedIds[$existing] = true;
+                }
+            }
+        }
+
+        $headings = $xpath->query('//div[@id="lazyload-wrapper"]//*[self::h2 or self::h3 or self::h4]');
+        if ($headings === false) {
+            return;
+        }
+
+        $index = 0;
+        foreach ($headings as $heading) {
+            if (!$heading instanceof \DOMElement) {
+                continue;
+            }
+
+            if ($this->isInsideIgnoredHeadingContainer($heading)) {
+                continue;
+            }
+
+            // Đã có id chèn từ Admin -> bỏ qua, giữ nguyên id gốc
+            $existingId = trim($heading->getAttribute('id'));
+            if ($existingId !== '') {
+                $index++;
+                continue;
+            }
+
+            $rawText = str_replace($ltPlaceholder, '<', $heading->textContent);
+            $text = trim((string) preg_replace('/\s+/u', ' ', $rawText));
+            if ($text === '') {
+                continue;
+            }
+
+            $baseId = $this->slugifyHeading($text, $index);
+            $id = $baseId;
+            $suffix = 2;
+            while (isset($usedIds[$id])) {
+                $id = $baseId . '-' . $suffix++;
+            }
+
+            $heading->setAttribute('id', $id);
+            $usedIds[$id] = true;
+            $index++;
+        }
+    }
+
+    private function isInsideIgnoredHeadingContainer(\DOMElement $element): bool
+    {
+        $cursor = $element->parentNode;
+        while ($cursor instanceof \DOMElement) {
+            if ($cursor->getAttribute('id') === 'lazyload-wrapper') {
+                return false;
+            }
+            $classAttr = ' ' . $cursor->getAttribute('class') . ' ';
+            if (preg_match('/\s(?:table-of-contents|key-takeaways|post-list-shortcode|cta-box)\s/i', $classAttr) === 1) {
+                return true;
+            }
+            $cursor = $cursor->parentNode;
+        }
+
+        return false;
+    }
+
+    private function slugifyHeading(string $text, int $index = 0): string
+    {
+        $lower = mb_strtolower($text, 'UTF-8');
+        $map = [
+            '/[àáạảãâầấậẩẫăằắặẳẵ]/u' => 'a',
+            '/[èéẹẻẽêềếệểễ]/u' => 'e',
+            '/[ìíịỉĩ]/u' => 'i',
+            '/[òóọỏõôồốộổỗơờớợởỡ]/u' => 'o',
+            '/[ùúụủũưừứựửữ]/u' => 'u',
+            '/[ỳýỵỷỹ]/u' => 'y',
+            '/đ/u' => 'd',
+        ];
+        $ascii = preg_replace(array_keys($map), array_values($map), $lower) ?? $lower;
+        $slug = preg_replace('/[^a-z0-9]+/', '-', $ascii) ?? '';
+        $slug = trim($slug, '-');
+
+        return $slug !== '' ? $slug : 'muc-' . ($index + 1);
     }
 
     /**
