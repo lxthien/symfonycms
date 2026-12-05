@@ -249,16 +249,7 @@ class SchemaBuilder
                     );
                 }
 
-                if (!empty($context['ratingCount']) && (int) $context['ratingCount'] > 0 && !empty($context['ratingValue'])) {
-                    $localService['aggregateRating'] = array(
-                        '@type' => 'AggregateRating',
-                        'ratingValue' => (string) $context['ratingValue'],
-                        'ratingCount' => (string) (int) $context['ratingCount'],
-                        'bestRating' => '5',
-                        'worstRating' => '1',
-                    );
-                }
-
+                // Review Snippet (Google Rich Results) rejects aggregateRating on Service; rendered on CreativeWorkSeries in Twig.
                 $graph[] = $localService;
             }
         }
@@ -584,17 +575,8 @@ class SchemaBuilder
         $graph = array($collection);
 
         if ($isLanding) {
-            $serviceNode = $this->serviceForCategory($category, $url, $image);
-            if (!empty($context['ratingCount']) && (int) $context['ratingCount'] > 0 && !empty($context['ratingValue'])) {
-                $serviceNode['aggregateRating'] = array(
-                    '@type' => 'AggregateRating',
-                    'ratingValue' => (string) $context['ratingValue'],
-                    'ratingCount' => (string) (int) $context['ratingCount'],
-                    'bestRating' => '5',
-                    'worstRating' => '1',
-                );
-            }
-            $graph[] = $serviceNode;
+            // Review Snippet (Google Rich Results) rejects aggregateRating on Service; rendered on CreativeWorkSeries in Twig.
+            $graph[] = $this->serviceForCategory($category, $url, $image);
         }
 
         return $this->renderGraph($graph);

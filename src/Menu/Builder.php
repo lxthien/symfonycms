@@ -125,8 +125,8 @@ class Builder implements ContainerAwareInterface
         ]);
 
         $menu['Xây dựng']->addChild('Dịch vụ xin giấy phép xây dựng', [
-            'route' => 'news_show',
-            'routeParameters' => ['slug' => 'dich-vu-xin-giay-phep-xay-dung']
+            'route' => 'news_category',
+            'routeParameters' => ['level1' => 'xin-giay-phep-xay-dung']
         ]);
 
         $menu['Xây dựng']->addChild('Tính chi phí xây dựng online', [
@@ -142,38 +142,43 @@ class Builder implements ContainerAwareInterface
             'routeParameters' => ['slug' => 'chinh-sach-bao-hanh']
         ]);
 
-        $menu->addChild('Sửa chữa nhà', [
-            'route' => 'news_category',
-            'routeParameters' => ['level1' => 'sua-chua-nha']
+        $menu->addChild('Sửa chữa cải tạo', [
+            'route' => 'list_category',
+            'routeParameters' => ['level1' => 'sua-chua-nha', 'level2' => 'sua-nha-tron-goi']
         ])
         ->setAttribute('class', 'dropdown')
         ->setLinkAttribute('class', 'dropdown-toggle')
         ->setLinkAttribute('data-toggle', 'dropdown')
         ->setChildrenAttribute('class', 'dropdown-menu');
 
-        $menu['Sửa chữa nhà']->addChild('Sửa nhà trọn gói', [
-            'route' => 'list_category',
-            'routeParameters' => ['level1' => 'sua-chua-nha', 'level2' => 'sua-nha-tron-goi']
-        ]);
-
-        $menu['Sửa chữa nhà']->addChild('Sửa nhà chung cư', [
-            'route' => 'list_category',
-            'routeParameters' => ['level1' => 'sua-chua-nha', 'level2' => 'sua-nha-chung-cu']
-        ]);
-
-        $menu['Sửa chữa nhà']->addChild('Sửa nhà nâng tầng', [
+        $menu['Sửa chữa cải tạo']->addChild('Sửa nhà nâng tầng', [
             'route' => 'list_category',
             'routeParameters' => ['level1' => 'sua-chua-nha', 'level2' => 'sua-nha-nang-tang']
         ]);
 
-        $menu['Sửa chữa nhà']->addChild('Sửa nhà cấp 4', [
+        $menu['Sửa chữa cải tạo']->addChild('Sửa nhà cấp 4', [
             'route' => 'list_category',
             'routeParameters' => ['level1' => 'sua-chua-nha', 'level2' => 'sua-nha-cap-4']
         ]);
 
-        $menu['Sửa chữa nhà']->addChild('Dự án sửa chữa nhà', [
+        $menu['Sửa chữa cải tạo']->addChild('Sửa nhà chung cư', [
             'route' => 'list_category',
-            'routeParameters' => ['level1' => 'sua-chua-nha', 'level2' => 'sua-chua']
+            'routeParameters' => ['level1' => 'sua-chua-nha', 'level2' => 'sua-nha-chung-cu']
+        ]);
+
+        $menu['Sửa chữa cải tạo']->addChild('Chống thấm', [
+            'route' => 'news_category',
+            'routeParameters' => ['level1' => 'dich-vu-chong-tham']
+        ]);
+
+        $menu['Sửa chữa cải tạo']->addChild('Sơn nhà trọn gói', [
+            'route' => 'news_category',
+            'routeParameters' => ['level1' => 'dich-vu-son-nha-tron-goi']
+        ]);
+
+        $menu['Sửa chữa cải tạo']->addChild('Tháo dỡ nhà cũ', [
+            'route' => 'news_category',
+            'routeParameters' => ['level1' => 'bao-gia-dich-vu-pha-do-nha-cu']
         ]);
 
         $menu->addChild('Thiết kế', [
@@ -188,29 +193,6 @@ class Builder implements ContainerAwareInterface
         $menu['Thiết kế']->addChild('Thiết kế nhà phố', [
             'route' => 'list_category',
             'routeParameters' => ['level1' => 'thiet-ke', 'level2' => 'thiet-ke-nha-pho']
-        ]);
-
-        $menu->addChild('Dịch vụ khác', [
-            'uri' => '#'
-        ])
-        ->setAttribute('class', 'dropdown')
-        ->setLinkAttribute('class', 'dropdown-toggle')
-        ->setLinkAttribute('data-toggle', 'dropdown')
-        ->setChildrenAttribute('class', 'dropdown-menu');
-
-        $menu['Dịch vụ khác']->addChild('Sơn nhà trọn gói', [
-            'route' => 'news_category',
-            'routeParameters' => ['level1' => 'dich-vu-son-nha-tron-goi']
-        ]);
-
-        $menu['Dịch vụ khác']->addChild('Phá dỡ nhà cũ', [
-            'route' => 'news_category',
-            'routeParameters' => ['level1' => 'bao-gia-dich-vu-pha-do-nha-cu']
-        ]);
-
-        $menu['Dịch vụ khác']->addChild('Chống thấm', [
-            'route' => 'news_category',
-            'routeParameters' => ['level1' => 'dich-vu-chong-tham']
         ]);
 
         $menu->addChild('Dự án thi công', [
