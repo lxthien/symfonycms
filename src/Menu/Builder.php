@@ -133,6 +133,10 @@ class Builder implements ContainerAwareInterface
             'route' => 'caculator_cost_construction'
         ]);
 
+        $menu['Xây dựng']->addChild('Tính mật độ xây dựng', [
+            'route' => 'build_density_calculator'
+        ]);
+
         $menu['Xây dựng']->addChild('Xem tuổi xây nhà', [
             'route' => 'xem_tuoi_xay_nha'
         ]);

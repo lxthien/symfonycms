@@ -21,6 +21,7 @@ const FRONT_JS_FILES = [
     'post.js',
     'calculator.js',
     'build-age.js',
+    'build-density.js',
     'mini-calc.js',
     'activity-gallery.js',
 ];

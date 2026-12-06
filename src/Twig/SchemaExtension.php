@@ -25,6 +25,7 @@ class SchemaExtension extends AbstractExtension
             new TwigFunction('schema_category', array($this, 'category'), array('is_safe' => array('html'))),
             new TwigFunction('schema_calculator', array($this, 'calculator'), array('is_safe' => array('html'))),
             new TwigFunction('schema_build_age', array($this, 'buildAge'), array('is_safe' => array('html'))),
+            new TwigFunction('schema_build_density', array($this, 'buildDensity'), array('is_safe' => array('html'))),
             new TwigFunction('schema_breadcrumb', array($this, 'breadcrumb'), array('is_safe' => array('html'))),
             new TwigFunction('schema_url', array($this, 'url')),
         );
@@ -53,6 +54,11 @@ class SchemaExtension extends AbstractExtension
     public function buildAge(?News $post = null, array $faqs = array())
     {
         return $this->schemaBuilder->renderBuildAge($post, $faqs);
+    }
+
+    public function buildDensity($title, $description, array $faqs = array())
+    {
+        return $this->schemaBuilder->renderBuildDensity($title, $description, $faqs);
     }
 
     public function breadcrumb(array $items)

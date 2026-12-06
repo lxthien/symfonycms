@@ -156,6 +156,13 @@ class SitemapController extends AbstractController
             'changefreq' => 'monthly',
         ];
 
+        $urls[] = [
+            'loc' => $this->generateUrl('build_density_calculator', [], UrlGeneratorInterface::ABSOLUTE_URL),
+            'lastmod' => $fallbackLastmod,
+            'priority' => '0.8',
+            'changefreq' => 'monthly',
+        ];
+
         return $urls;
     }
 

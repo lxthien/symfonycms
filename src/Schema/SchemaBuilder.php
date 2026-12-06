@@ -454,6 +454,69 @@ class SchemaBuilder
         return $this->renderGraph($graph);
     }
 
+    public function renderBuildDensity($title, $description, array $faqs = array())
+    {
+        $siteUrl = $this->siteUrl();
+        $url = $this->routeUrl('build_density_calculator');
+        $description = $this->clean($description);
+
+        $graph = array(
+            array(
+                '@type' => 'WebPage',
+                '@id' => $url . '#webpage',
+                'url' => $url,
+                'name' => $this->clean($title),
+                'description' => $description,
+                'isPartOf' => array('@id' => $siteUrl . '/#website'),
+                'about' => array('@id' => $url . '#webapp'),
+                'breadcrumb' => array('@id' => $url . '#breadcrumb'),
+                'inLanguage' => 'vi-VN',
+            ),
+            array(
+                '@type' => 'WebApplication',
+                '@id' => $url . '#webapp',
+                'name' => 'Công cụ Tính Mật Độ Xây Dựng — Xây Dựng Minh Duy',
+                'url' => $url,
+                'description' => $description,
+                'applicationCategory' => 'UtilitiesApplication',
+                'operatingSystem' => 'All',
+                'inLanguage' => 'vi-VN',
+                'isAccessibleForFree' => true,
+                'offers' => array(
+                    '@type' => 'Offer',
+                    'price' => '0',
+                    'priceCurrency' => 'VND',
+                ),
+                'provider' => array('@id' => $siteUrl . '/#organization'),
+            ),
+            array(
+                '@type' => 'BreadcrumbList',
+                '@id' => $url . '#breadcrumb',
+                'itemListElement' => array(
+                    array('@type' => 'ListItem', 'position' => 1, 'name' => 'Trang chủ', 'item' => $siteUrl . '/'),
+                    array('@type' => 'ListItem', 'position' => 2, 'name' => 'Tính mật độ xây dựng', 'item' => $url),
+                ),
+            ),
+        );
+
+        $entities = array();
+        foreach ($faqs as $faq) {
+            if (empty($faq['q']) || empty($faq['a'])) {
+                continue;
+            }
+            $entities[] = array(
+                '@type' => 'Question',
+                'name' => $this->clean($faq['q']),
+                'acceptedAnswer' => array('@type' => 'Answer', 'text' => $this->clean($faq['a'])),
+            );
+        }
+        if (!empty($entities)) {
+            $graph[] = array('@type' => 'FAQPage', '@id' => $url . '#faq', 'mainEntity' => $entities);
+        }
+
+        return $this->renderGraph($graph);
+    }
+
     public function renderBreadcrumb(array $items)
     {
         if (empty($items)) {

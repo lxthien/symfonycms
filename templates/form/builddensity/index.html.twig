@@ -1,0 +1,574 @@
+{% extends 'layout_home.html.twig' %}
+
+{% set pageTitle = 'Tính mật độ xây dựng nhà ở riêng lẻ online | Xây Dựng Minh Duy' %}
+{% set pageHeading = 'Tính Mật Độ Xây Dựng Nhà Ở Riêng Lẻ' %}
+{% set pageDescription = 'Nhập diện tích hoặc kích thước lô đất để biết mật độ xây dựng tối đa tham chiếu và diện tích được phép chiếm đất cho nhà phố, biệt thự theo QCVN đang có hiệu lực. Có thể nhập thêm diện tích dự kiến để đối chiếu.' %}
+{% set standardLabel = isQcvn2026 ? 'QCVN 01:2026/BXD' : 'QCVN 01:2021/BXD' %}
+{% set standardTable = isQcvn2026 ? 'Bảng 8' : 'Bảng 2.8' %}
+
+{% set densityFaqs = [
+    {
+        'q': 'Mật độ xây dựng nhà ở riêng lẻ được tính như thế nào?',
+        'a': 'Mật độ xây dựng thuần bằng diện tích chiếm đất của công trình chia cho diện tích lô đất, nhân 100%. Diện tích chiếm đất là diện tích hình chiếu bằng của công trình trên lô đất, không phải tổng diện tích sàn các tầng. Ví dụ lô đất 100 m², khối nhà chiếm 80 m² mặt bằng thì mật độ xây dựng là 80%.'
+    },
+    {
+        'q': 'Lô đất 100 m² được xây tối đa bao nhiêu mét vuông?',
+        'a': 'Theo bảng mật độ tối đa cho nhà ở riêng lẻ trong QCVN 01:2021/BXD (Bảng 2.8) và QCVN 01:2026/BXD (Bảng 8), lô đất 100 m² có mật độ tối đa 90%, tương ứng khoảng 90 m² diện tích chiếm đất. Lô đất từ 90 m² trở xuống có mốc 100%, lô từ 1.000 m² trở lên có mốc 40%. Chỉ tiêu trong quy hoạch chi tiết hoặc quy chế quản lý kiến trúc của khu vực có thể chặt hơn mốc này.'
+    },
+    {
+        'q': 'Mật độ xây dựng khác gì với tổng diện tích sàn hay số tầng được xây?',
+        'a': 'Mật độ xây dựng chỉ giới hạn phần mặt bằng mà công trình chiếm trên lô đất. Tổng diện tích sàn, số tầng và chiều cao công trình được kiểm soát bởi các chỉ tiêu khác như hệ số sử dụng đất, tầng cao và chiều cao tối đa ghi trong quy hoạch được duyệt. Vì vậy cần đối chiếu đồng thời các chỉ tiêu này khi lên phương án thiết kế.'
+    },
+    {
+        'q': 'Ban công nhô ra có tính vào diện tích chiếm đất không?',
+        'a': 'Theo Công văn 17110/BXD-QHKT ngày 26/10/2026 của Bộ Xây dựng, khi thẩm định và cấp phép nhà ở riêng lẻ theo QCVN 01:2021/BXD, hình chiếu bằng của ban công nhô ra không được loại trừ khỏi diện tích chiếm đất. Công văn là hướng dẫn cho trường hợp cụ thể, cần đối chiếu thêm yêu cầu của cơ quan cấp phép tại địa phương.'
+    },
+    {
+        'q': 'Khi nào lô đất nhỏ được xây đến 100% mật độ?',
+        'a': 'Ngoài mốc 100% cho lô đất từ 90 m² trở xuống, quy chuẩn có ngoại lệ cho khu vực đô thị hiện hữu: lô đất không quá 100 m² và công trình cao không quá 25 m có thể được xét mật độ đến 100% nếu đáp ứng điều kiện khu vực theo quy hoạch, đồng thời vẫn phải tuân thủ khoảng lùi, khoảng cách và các quy định liên quan.'
+    }
+] %}
+
+{% set heroBgRaw = asset('/assets/images/xay-nha-tron-goi-nha-pho-3-tang.jpg') %}
+{% set heroBgWebp = convert_images.webpConvert2(heroBgRaw, '') %}
+{% set heroBgSrc = heroBgWebp ? asset(heroBgWebp) : heroBgRaw %}
+{% set share = share_image(heroBgRaw) %}
+{% set ogImageUrl = share ? absolute_url(share.url) : absolute_url(heroBgRaw) %}
+
+{% set fieldClass = 'h-11 w-full rounded-[2px] border border-[#CBD5E1] bg-white px-3.5 text-sm font-semibold tabular-nums text-[#0E1724] placeholder:font-normal placeholder:text-[#64748B] transition-colors focus:border-[#1E3A5F] focus:outline-none focus:ring-2 focus:ring-[#1E3A5F]/15 aria-invalid:border-[#B91C1C] aria-invalid:focus:ring-[#B91C1C]/15' %}
+{% set labelClass = 'mb-1.5 block text-xs font-semibold text-[#334155]' %}
+{% set hintClass = 'mt-1.5 text-xs leading-5 text-[#526071]' %}
+{% set errorClass = 'mt-1 hidden text-xs font-medium text-[#B91C1C]' %}
+{% set unitClass = 'pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-[#526071]' %}
+
+{% block title %}{{ pageTitle }}{% endblock %}
+{% block description %}{{ pageDescription }}{% endblock %}
+{% block keyword %}tính mật độ xây dựng, cách tính mật độ xây dựng, mật độ xây dựng nhà ở riêng lẻ, mật độ xây dựng nhà phố{% endblock %}
+
+{% block canonical %}
+    <link rel="canonical" href="{{ schema_url(path('build_density_calculator')) }}" />
+{% endblock %}
+
+{% block robots %}
+    <meta name="robots" content="{{ hasCalculationQuery ? 'noindex, follow' : 'index, follow' }}">
+{% endblock %}
+
+{% block structuredOpenGraph %}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="{{ pageTitle }}" />
+    <meta property="og:description" content="{{ pageDescription }}" />
+    {% if share %}
+        <meta property="og:image" content="{{ absolute_url(share.url) }}" />
+        <meta property="og:image:type" content="{{ share.type }}" />
+        <meta property="og:image:width" content="{{ share.width }}" />
+        <meta property="og:image:height" content="{{ share.height }}" />
+    {% else %}
+        <meta property="og:image" content="{{ absolute_url(heroBgRaw) }}" />
+    {% endif %}
+    <meta property="og:image:alt" content="{{ pageHeading }}" />
+{% endblock %}
+
+{% block twitterImage %}
+    <meta property="twitter:image" content="{{ ogImageUrl }}" />
+{% endblock %}
+
+{% block lcpPreload %}
+    <link rel="preload" as="image" href="{{ heroBgSrc }}" fetchpriority="high">
+{% endblock %}
+
+{% block structuredWebSite %}
+    {{ schema_site() }}
+    {{ schema_build_density(pageTitle, pageDescription, densityFaqs) }}
+{% endblock %}
+
+{% block site_header %}
+    {% include 'layout/site_header.html.twig' with { header_overlay: false } %}
+{% endblock %}
+
+{% block page_scripts %}
+    <script defer src="{{ asset('assets/js/front/build-density.js') }}"></script>
+{% endblock %}
+
+{% block body %}
+    {# ================================================================
+       1. HERO & BREADCRUMB (shared shell with /chi-phi-xay-dung)
+       ================================================================ #}
+    <section class="relative overflow-hidden bg-[#071120] py-12 text-white lg:py-16">
+        <div class="pointer-events-none absolute inset-0" aria-hidden="true">
+            <img
+                src="{{ heroBgSrc }}"
+                alt=""
+                width="1600"
+                height="900"
+                fetchpriority="high"
+                decoding="async"
+                class="h-full w-full object-cover object-[68%_22%]"
+            >
+            <div class="absolute inset-0 bg-gradient-to-r from-[#071120]/96 via-[#0E2038]/88 to-[#163052]/62"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#071120]/92 via-transparent to-[#071120]/45"></div>
+        </div>
+
+        <div class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <nav aria-label="Breadcrumb" class="mb-5">
+                <ol class="inline-flex flex-wrap items-center gap-2 rounded-[2px] border border-white/15 bg-[#071120]/65 px-3.5 py-1.5 text-xs text-[#D2DFEE]">
+                    <li>
+                        <a href="{{ path('homepage') }}" class="inline-flex items-center gap-1.5 transition-colors hover:text-white">
+                            <svg class="h-3.5 w-3.5 text-[#C9A96E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+                            <span>Trang chủ</span>
+                        </a>
+                    </li>
+                    <li class="text-white/35" aria-hidden="true">/</li>
+                    <li aria-current="page" class="font-semibold text-[#EADBC0]">Tính mật độ xây dựng</li>
+                </ol>
+            </nav>
+
+            <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+                <div class="max-w-3xl">
+                    <h1 class="font-display text-3xl font-medium leading-[1.15] tracking-[-0.015em] text-white sm:text-4xl lg:text-[44px]">
+                        {{ pageHeading }}
+                    </h1>
+                    <p class="mt-4 max-w-2xl text-[15px] leading-[1.75] text-[#D2DFEE] sm:text-[16px]">
+                        {{ pageDescription }}
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-white/15 pt-4 text-xs font-medium text-[#D2DFEE] lg:max-w-[18rem] lg:shrink-0 lg:flex-col lg:items-start lg:border-t-0 lg:pt-0">
+                    <span class="inline-flex items-center gap-2">
+                        <span class="h-1.5 w-1.5 rounded-full bg-[#C9A96E]" aria-hidden="true"></span>
+                        <span>Căn cứ: {{ standardLabel }}{{ isQcvn2026 ? ' (hiệu lực từ 01/01/2027)' : ' (áp dụng đến 31/12/2026)' }}</span>
+                    </span>
+                    <span class="inline-flex items-center gap-2">
+                        <span class="h-1.5 w-1.5 rounded-full bg-[#C9A96E]" aria-hidden="true"></span>
+                        <span>Khảo sát hiện trạng miễn phí</span>
+                    </span>
+                    <span class="inline-flex items-center gap-2">
+                        <span class="h-1.5 w-1.5 rounded-full bg-[#C9A96E]" aria-hidden="true"></span>
+                        <span>Trực tiếp thi công · Không bán thầu</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {# ================================================================
+       2. WORKSPACE: FORM (left) · STICKY RESULT (right) · PLAN + TABLE
+       ================================================================ #}
+    <section class="bg-[#F7F9FB] py-8 lg:py-10">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start lg:gap-6">
+
+                {# ---------- FORM ---------- #}
+                <form
+                    id="md-density-form"
+                    data-qcvn-2026="{{ isQcvn2026 ? 'true' : 'false' }}"
+                    data-cost-url="{{ path('caculator_cost_construction') }}"
+                    action="{{ path('build_density_calculator') }}"
+                    method="get"
+                    novalidate
+                    class="overflow-hidden rounded-[2px] border border-[#DCE4EE] bg-white lg:col-span-8"
+                >
+                    <div class="flex flex-col justify-between gap-2 border-b border-[#E3E8EF] px-4 py-4 sm:flex-row sm:items-center sm:px-6">
+                        <div>
+                            <h2 class="font-display text-2xl font-medium tracking-[-0.015em] text-[#0E1724]">Thông Số Lô Đất</h2>
+                            <p class="mt-0.5 text-xs text-[#526071]">Kết quả cập nhật ngay khi bạn nhập. Dành cho nhà ở riêng lẻ: nhà phố, biệt thự, nhà độc lập.</p>
+                        </div>
+                        <span id="md-land-hint" class="inline-flex shrink-0 self-start sm:self-auto items-center rounded-[2px] border border-[#DCE4EE] bg-[#F7F9FB] px-3 py-1.5 text-xs font-semibold tabular-nums text-[#0B1829]">
+                            Diện tích lô: — m²
+                        </span>
+                    </div>
+
+                    {# GROUP: Lot size #}
+                    <fieldset class="border-b border-[#E3E8EF] px-4 py-5 sm:px-6">
+                        <legend class="sr-only">Diện tích lô đất</legend>
+                        <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                            <h3 class="font-display text-lg font-medium text-[#0E1724]" aria-hidden="true">Diện tích lô đất</h3>
+                            <div class="inline-grid grid-cols-2 rounded-[2px] border border-[#CBD5E1] bg-[#F7F9FB] p-0.5 text-xs font-semibold" role="radiogroup" aria-label="Cách nhập diện tích lô đất">
+                                <label class="relative cursor-pointer">
+                                    <input type="radio" name="cach_nhap" value="area" class="peer sr-only" form="md-density-mode" {{ queryValues.inputMode == 'area' ? 'checked' : '' }}>
+                                    <span class="block rounded-[2px] px-3.5 py-2 text-center text-[#526071] transition-colors peer-checked:bg-[#0B1829] peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-[#1E3A5F]/40">Nhập diện tích</span>
+                                </label>
+                                <label class="relative cursor-pointer">
+                                    <input type="radio" name="cach_nhap" value="dims" class="peer sr-only" form="md-density-mode" {{ queryValues.inputMode == 'dims' ? 'checked' : '' }}>
+                                    <span class="block rounded-[2px] px-3.5 py-2 text-center text-[#526071] transition-colors peer-checked:bg-[#0B1829] peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-[#1E3A5F]/40">Rộng × Dài</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div data-mode-panel="area" {{ queryValues.inputMode == 'dims' ? 'hidden' : '' }}>
+                            <label for="md-land-area" class="{{ labelClass }}">Diện tích lô đất theo sổ (m²)</label>
+                            <div class="relative sm:max-w-xs">
+                                <input
+                                    id="md-land-area"
+                                    name="dien_tich_lo"
+                                    type="number"
+                                    inputmode="decimal"
+                                    min="0.01"
+                                    step="any"
+                                    value="{{ queryValues.landArea }}"
+                                    placeholder="VD: 100"
+                                    autocomplete="off"
+                                    class="{{ fieldClass }} pr-10"
+                                    aria-describedby="md-land-help md-land-error"
+                                >
+                                <span class="{{ unitClass }}" aria-hidden="true">m²</span>
+                            </div>
+                            <p id="md-land-help" class="{{ hintClass }}">Dùng diện tích thửa đất ghi trên giấy chứng nhận hoặc hồ sơ đo đạc.</p>
+                            <p id="md-land-error" class="{{ errorClass }}"></p>
+                        </div>
+
+                        <div data-mode-panel="dims" {{ queryValues.inputMode == 'area' ? 'hidden' : '' }}>
+                            <div class="grid grid-cols-2 gap-4 sm:max-w-md sm:gap-5">
+                                <div>
+                                    <label for="md-land-width" class="{{ labelClass }}">Chiều rộng (m)</label>
+                                    <div class="relative">
+                                        <input id="md-land-width" name="rong" type="number" inputmode="decimal" min="0.01" step="any" value="{{ queryValues.width }}" placeholder="VD: 5" autocomplete="off" class="{{ fieldClass }} pr-8" aria-describedby="md-width-error">
+                                        <span class="{{ unitClass }}" aria-hidden="true">m</span>
+                                    </div>
+                                    <p id="md-width-error" class="{{ errorClass }}"></p>
+                                </div>
+                                <div>
+                                    <label for="md-land-length" class="{{ labelClass }}">Chiều dài (m)</label>
+                                    <div class="relative">
+                                        <input id="md-land-length" name="dai" type="number" inputmode="decimal" min="0.01" step="any" value="{{ queryValues.length }}" placeholder="VD: 20" autocomplete="off" class="{{ fieldClass }} pr-8" aria-describedby="md-length-error">
+                                        <span class="{{ unitClass }}" aria-hidden="true">m</span>
+                                    </div>
+                                    <p id="md-length-error" class="{{ errorClass }}"></p>
+                                </div>
+                            </div>
+                            <p class="{{ hintClass }}">Áp dụng cho lô đất gần hình chữ nhật. Lô méo hoặc vát góc nên nhập diện tích theo sổ.</p>
+                        </div>
+
+                        <div class="mt-4 flex flex-wrap items-center gap-2">
+                            <span class="mr-1 text-xs text-[#526071]">Kích thước thường gặp:</span>
+                            {% for preset in [[4, 15], [4, 20], [5, 20], [6, 20], [8, 20], [10, 25]] %}
+                                <button
+                                    type="button"
+                                    data-preset-width="{{ preset[0] }}"
+                                    data-preset-length="{{ preset[1] }}"
+                                    class="inline-flex h-8 cursor-pointer items-center rounded-[2px] border border-[#DCE4EE] bg-white px-2.5 text-xs font-medium tabular-nums text-[#334155] transition-colors hover:border-[#C9A96E] hover:text-[#0B1829] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3A5F] aria-pressed:border-[#0B1829] aria-pressed:bg-[#0B1829] aria-pressed:text-white"
+                                    aria-pressed="false"
+                                >{{ preset[0] }} × {{ preset[1] }} m</button>
+                            {% endfor %}
+                        </div>
+                    </fieldset>
+
+                    {# GROUP: Planned footprint #}
+                    <div class="border-b border-[#E3E8EF] px-4 py-5 sm:px-6">
+                        <h3 class="mb-4 font-display text-lg font-medium text-[#0E1724]">Đối chiếu phương án dự kiến <span class="font-sans text-xs font-normal text-[#526071]">(không bắt buộc)</span></h3>
+                        <label for="md-footprint-area" class="{{ labelClass }}">Diện tích chiếm đất dự kiến (m²)</label>
+                        <div class="relative sm:max-w-xs">
+                            <input
+                                id="md-footprint-area"
+                                name="dien_tich_chiem_dat"
+                                type="number"
+                                inputmode="decimal"
+                                min="0"
+                                step="any"
+                                value="{{ queryValues.footprintArea }}"
+                                placeholder="Để trống nếu chưa có"
+                                autocomplete="off"
+                                class="{{ fieldClass }} pr-10"
+                                aria-describedby="md-footprint-help md-footprint-error"
+                            >
+                            <span class="{{ unitClass }}" aria-hidden="true">m²</span>
+                        </div>
+                        <p id="md-footprint-help" class="{{ hintClass }} max-w-[68ch]">Diện tích hình chiếu bằng của khối nhà trên mặt đất, tính cả phần ban công nhô ra khi đối chiếu cấp phép. Không phải tổng diện tích sàn các tầng.</p>
+                        <p id="md-footprint-error" class="{{ errorClass }}"></p>
+                    </div>
+
+                    {# GROUP: Existing urban area exception #}
+                    <fieldset class="border-b border-[#E3E8EF] px-4 py-5 sm:px-6">
+                        <legend class="sr-only">Ngoại lệ khu vực đô thị hiện hữu</legend>
+                        <label for="md-existing-area" class="flex cursor-pointer items-start gap-3">
+                            <input
+                                id="md-existing-area"
+                                name="khu_vuc_hien_huu"
+                                type="checkbox"
+                                value="1"
+                                {% if queryValues.existingUrbanArea %}checked{% endif %}
+                                class="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[#0B1829]"
+                                aria-describedby="md-existing-help"
+                            >
+                            <span>
+                                <span class="block text-sm font-semibold text-[#0E1724]">Lô đất thuộc khu vực đô thị hiện hữu theo quy hoạch</span>
+                                <span id="md-existing-help" class="mt-0.5 block text-xs leading-5 text-[#526071]">Ngoại lệ đến 100% chỉ được xét khi lô đất không quá 100 m² và công trình cao không quá 25 m.</span>
+                            </span>
+                        </label>
+                        <div id="md-height-group" class="mt-4 pl-7" {{ queryValues.existingUrbanArea ? '' : 'hidden' }}>
+                            <label for="md-building-height" class="{{ labelClass }}">Chiều cao công trình dự kiến (m)</label>
+                            <div class="relative sm:max-w-[14rem]">
+                                <input
+                                    id="md-building-height"
+                                    name="chieu_cao"
+                                    type="number"
+                                    inputmode="decimal"
+                                    min="0"
+                                    step="any"
+                                    value="{{ queryValues.buildingHeight }}"
+                                    placeholder="VD: 18"
+                                    autocomplete="off"
+                                    class="{{ fieldClass }} pr-8"
+                                    aria-describedby="md-height-error"
+                                >
+                                <span class="{{ unitClass }}" aria-hidden="true">m</span>
+                            </div>
+                            <p id="md-height-error" class="{{ errorClass }}"></p>
+                        </div>
+                    </fieldset>
+
+                    {# Action bar #}
+                    <div class="flex flex-col gap-3 bg-[#F7F9FB] px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <button id="md-btn-reset" type="button" class="inline-flex h-11 cursor-pointer items-center justify-center rounded-[2px] border border-[#CBD5E1] bg-white px-4 text-sm font-medium text-[#526071] transition-colors hover:border-[#0B1829] hover:text-[#0B1829]">
+                                Nhập lại
+                            </button>
+                            <button id="md-btn-copy" type="button" class="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-[2px] border border-[#CBD5E1] bg-white px-4 text-sm font-medium text-[#0E1724] transition-colors hover:border-[#C9A96E] hover:text-[#0B1829]">
+                                <svg class="h-4 w-4 text-[#7D5E26]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                                <span data-copy-label>Sao chép link kết quả</span>
+                            </button>
+                        </div>
+                        <button type="submit" class="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-[2px] bg-[#0B1829] px-6 text-sm font-semibold text-white transition-colors duration-200 hover:bg-[#1E3A5F]">
+                            <span>Tính mật độ xây dựng</span>
+                            <svg class="h-4 w-4 text-[#EADBC0]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+                        </button>
+                    </div>
+                    <noscript><p class="px-4 pb-4 text-sm text-[#B91C1C] sm:px-6">Cần bật JavaScript trên trình duyệt để tính kết quả.</p></noscript>
+                </form>
+                {# Detached form owner so the mode radios are not submitted as a query parameter #}
+                <form id="md-density-mode" hidden aria-hidden="true"></form>
+
+                {# ---------- STICKY RESULT ---------- #}
+                <aside id="ket-qua-mat-do" class="scroll-mt-24 space-y-5 lg:col-span-4 lg:col-start-9 lg:row-span-2 lg:row-start-1 lg:sticky lg:top-24 lg:self-start" aria-labelledby="md-result-title">
+                    <div class="overflow-hidden rounded-[2px] border border-[#1E3A5F] bg-gradient-to-b from-[#071120] via-[#0E2038] to-[#163052] p-5 text-white shadow-lg sm:p-6">
+                        <div class="flex items-center justify-between gap-2 border-b border-white/12 pb-4">
+                            <h2 id="md-result-title" class="font-display text-lg font-medium text-white">Kết Quả Mật Độ</h2>
+                            <span class="rounded-[2px] border border-[#C9A96E]/35 bg-white/[0.06] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#EADBC0]">Tham khảo</span>
+                        </div>
+
+                        <p id="md-result-empty" class="mt-5 text-sm leading-6 text-[#C2D2E4]">
+                            Nhập diện tích hoặc kích thước lô đất để xem mật độ tối đa và diện tích được phép chiếm đất.
+                        </p>
+
+                        <div id="md-result-content" hidden>
+                            <div class="mt-5">
+                                <span id="md-result-label" class="block text-[11px] uppercase tracking-[0.14em] text-[#96AAC2]">Mật độ tối đa tham chiếu</span>
+                                <strong id="md-result-density" class="mt-1 block text-4xl font-bold leading-tight tabular-nums tracking-tight text-white sm:text-[42px]"></strong>
+                                <p id="md-result-meta" class="mt-2 text-xs leading-relaxed text-[#C2D2E4]"></p>
+                            </div>
+
+                            <dl class="mt-5 grid grid-cols-2 gap-4 border-y border-white/12 py-4">
+                                <div>
+                                    <dt class="text-[11px] font-semibold text-[#C9A96E]">Chiếm đất tối đa</dt>
+                                    <dd id="md-result-max-area" class="mt-1 text-lg font-semibold tabular-nums text-white"></dd>
+                                </div>
+                                <div>
+                                    <dt class="text-[11px] font-semibold text-[#C9A96E]">Đất để trống tối thiểu</dt>
+                                    <dd id="md-result-open-area" class="mt-1 text-lg font-semibold tabular-nums text-white"></dd>
+                                </div>
+                            </dl>
+
+                            <div id="md-result-planned" class="mt-4 rounded-[2px] border border-white/12 bg-white/[0.04] p-3.5" hidden>
+                                <p id="md-result-status" class="flex items-start gap-2 text-sm font-semibold leading-snug">
+                                    <svg id="md-status-icon-ok" class="mt-0.5 h-4 w-4 shrink-0 text-[#8FD3B0]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                                    <svg id="md-status-icon-over" class="mt-0.5 hidden h-4 w-4 shrink-0 text-[#F5A3A3]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+                                    <svg id="md-status-icon-info" class="mt-0.5 hidden h-4 w-4 shrink-0 text-[#EADBC0]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4m0-4h.01"/></svg>
+                                    <span id="md-result-status-text"></span>
+                                </p>
+                                <dl class="mt-3 space-y-1.5 text-xs">
+                                    <div class="flex items-center justify-between gap-3">
+                                        <dt class="text-[#C2D2E4]">Mật độ dự kiến</dt>
+                                        <dd id="md-result-actual" class="font-semibold tabular-nums text-white"></dd>
+                                    </div>
+                                    <div class="flex items-center justify-between gap-3">
+                                        <dt class="text-[#C2D2E4]">So với mức tối đa</dt>
+                                        <dd id="md-result-difference" class="text-right font-semibold tabular-nums text-white"></dd>
+                                    </div>
+                                </dl>
+                            </div>
+
+                            <p id="md-result-note" class="mt-4 text-xs leading-relaxed text-[#C2D2E4]"></p>
+                        </div>
+
+                        <p id="md-result-announce" class="sr-only" aria-live="polite" aria-atomic="true"></p>
+
+                        <div class="mt-6 space-y-2.5">
+                            <a href="{{ path('contact') }}" class="flex h-12 w-full items-center justify-center gap-2 rounded-[2px] bg-white px-5 text-sm font-semibold text-[#0B1829] transition-colors hover:bg-[#F5EFE4]">
+                                <span>Đăng ký khảo sát lô đất miễn phí</span>
+                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+                            </a>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <a href="tel:{{ get_setting('hotLine2') }}" class="flex h-11 items-center justify-center rounded-[2px] border border-white/25 bg-white/5 text-xs font-semibold tabular-nums text-white transition-colors hover:border-[#C9A96E] hover:bg-white/10 hover:text-[#EADBC0]">
+                                    {{ get_setting('hotLine1') }}
+                                </a>
+                                <a href="https://zalo.me/{{ get_setting('hotLine1')|replace({'.': ''}) }}" target="_blank" rel="nofollow noreferrer" class="flex h-11 items-center justify-center rounded-[2px] border border-white/25 bg-white/5 text-xs font-semibold text-white transition-colors hover:border-[#C9A96E] hover:bg-white/10 hover:text-[#EADBC0]">
+                                    Nhắn Zalo kỹ sư
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="rounded-[2px] border border-[#DCE4EE] bg-white p-5">
+                        <h3 class="font-display text-lg font-medium text-[#0E1724]">Bước tiếp theo</h3>
+                        <div class="mt-3 flex flex-col text-sm font-semibold text-[#1E3A5F]">
+                            <a id="md-cost-link" href="{{ path('caculator_cost_construction') }}" class="flex items-center justify-between gap-3 border-b border-[#E3E8EF] py-2.5 transition-colors hover:text-[#0B1829]">
+                                <span>Dự toán chi phí xây dựng cho lô đất này</span>
+                                <span class="text-[#7D5E26]" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <a href="{{ path('xem_tuoi_xay_nha') }}" class="flex items-center justify-between gap-3 py-2.5 transition-colors hover:text-[#0B1829]">
+                                <span>Xem tuổi xây nhà theo năm khởi công</span>
+                                <span class="text-[#7D5E26]" aria-hidden="true">&rarr;</span>
+                            </a>
+                        </div>
+                    </div>
+                </aside>
+
+                {# ---------- PLAN DIAGRAM + REFERENCE TABLE ---------- #}
+                <section class="overflow-hidden rounded-[2px] border border-[#DCE4EE] bg-white lg:col-span-8" aria-labelledby="md-plan-title">
+                    <div class="border-b-2 border-[#C9A96E] bg-[#0B1829] px-4 py-4 text-white sm:px-6">
+                        <h2 id="md-plan-title" class="font-display text-xl font-medium text-white">Mặt Bằng Minh Họa &amp; Bảng Mốc Mật Độ</h2>
+                        <p class="mt-0.5 text-xs text-[#C2D2E4]">Phần tô đậm là diện tích chiếm đất tối đa, đặt sát mặt tiền để dễ hình dung khoảng sân còn lại.</p>
+                    </div>
+
+                    <div class="grid gap-6 px-4 py-5 sm:px-6 md:grid-cols-[17rem_minmax(0,1fr)] md:items-start">
+                        <figure class="mx-auto w-full max-w-[17rem]">
+                            <svg id="md-plan" viewBox="0 0 300 320" class="h-auto w-full" role="img" aria-labelledby="md-plan-caption">
+                                <defs>
+                                    <pattern id="md-plan-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                                        <line x1="0" y1="0" x2="0" y2="6" stroke="#1E3A5F" stroke-opacity="0.35" stroke-width="2"/>
+                                    </pattern>
+                                </defs>
+                                <rect id="md-plan-lot" x="30" y="14" width="170" height="272" fill="#F7F9FB" stroke="#94A3B8" stroke-width="1.5"/>
+                                <rect id="md-plan-range" x="30" y="286" width="170" height="0" fill="url(#md-plan-hatch)"/>
+                                <rect id="md-plan-max" x="30" y="286" width="170" height="0" fill="#1E3A5F"/>
+                                <text id="md-plan-max-label" x="115" y="270" text-anchor="middle" class="fill-white text-[11px] font-semibold tabular-nums"></text>
+                                <text id="md-plan-open-label" x="208" y="40" class="fill-[#526071] text-[10px] tabular-nums"></text>
+                                <line id="md-plan-planned" x1="24" y1="0" x2="206" y2="0" stroke="#C9A96E" stroke-width="2" stroke-dasharray="5 4" visibility="hidden"/>
+                                <text id="md-plan-planned-label" x="208" y="0" class="fill-[#7D5E26] text-[10px] font-semibold tabular-nums" visibility="hidden"></text>
+                                <text id="md-plan-width-label" x="115" y="306" text-anchor="middle" class="fill-[#334155] text-[10px] font-medium tabular-nums">Mặt tiền</text>
+                                <text id="md-plan-length-label" x="0" y="0" text-anchor="middle" transform="translate(18 150) rotate(-90)" class="fill-[#334155] text-[10px] font-medium tabular-nums"></text>
+                                <text id="md-plan-empty" x="115" y="150" text-anchor="middle" class="fill-[#64748B] text-[11px]">Chưa có số liệu</text>
+                            </svg>
+                            <figcaption id="md-plan-caption" class="mt-3 text-center text-xs leading-5 text-[#526071]">Mặt bằng lô đất, tỷ lệ minh họa</figcaption>
+                        </figure>
+
+                        <div>
+                            <ul class="flex flex-wrap gap-x-5 gap-y-2 text-xs text-[#334155]">
+                                <li class="inline-flex items-center gap-2"><span class="h-3 w-3 bg-[#1E3A5F]" aria-hidden="true"></span>Chiếm đất tối đa</li>
+                                {% if isQcvn2026 %}<li class="inline-flex items-center gap-2"><span class="h-3 w-3 border border-[#1E3A5F]/40 bg-[repeating-linear-gradient(45deg,#1E3A5F55_0_2px,transparent_2px_5px)]" aria-hidden="true"></span>Khoảng giữa hai mốc</li>{% endif %}
+                                <li class="inline-flex items-center gap-2"><span class="h-0 w-4 border-t-2 border-dashed border-[#C9A96E]" aria-hidden="true"></span>Phương án dự kiến</li>
+                                <li class="inline-flex items-center gap-2"><span class="h-3 w-3 border border-[#94A3B8] bg-[#F7F9FB]" aria-hidden="true"></span>Đất để trống</li>
+                            </ul>
+
+                            <h3 class="mt-5 text-sm font-semibold text-[#0E1724]">{{ standardTable }} {{ standardLabel }} — nhà ở riêng lẻ</h3>
+                            <div class="mt-2 overflow-x-auto">
+                                <table class="w-full min-w-[24rem] border-collapse text-left text-sm tabular-nums">
+                                    <caption class="sr-only">Mật độ xây dựng thuần tối đa theo diện tích lô đất nhà ở riêng lẻ</caption>
+                                    <thead>
+                                        <tr class="border-b border-[#E3E8EF] bg-[#F7F9FB] text-xs font-semibold text-[#526071]">
+                                            <th scope="col" class="px-3 py-3">Diện tích lô đất</th>
+                                            <th scope="col" class="px-3 py-3 text-right">Mật độ tối đa</th>
+                                            <th scope="col" class="px-3 py-3 text-right">Chiếm đất tối đa</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for row in [
+                                            {'area': 90, 'label': '≤ 90 m²', 'density': 100, 'max': '≤ 90 m²'},
+                                            {'area': 100, 'label': '100 m²', 'density': 90, 'max': '90 m²'},
+                                            {'area': 200, 'label': '200 m²', 'density': 70, 'max': '140 m²'},
+                                            {'area': 300, 'label': '300 m²', 'density': 60, 'max': '180 m²'},
+                                            {'area': 500, 'label': '500 m²', 'density': 50, 'max': '250 m²'},
+                                            {'area': 1000, 'label': '≥ 1.000 m²', 'density': 40, 'max': '≥ 400 m²'}
+                                        ] %}
+                                            <tr data-ref-area="{{ row.area }}" data-active="false" class="border-b border-[#E3E8EF] text-[#0E1724] transition-colors last:border-b-0 data-[active=true]:bg-[#F5EFE4]">
+                                                <th scope="row" class="px-3 py-2.5 font-medium">{{ row.label }}</th>
+                                                <td class="px-3 py-2.5 text-right font-semibold">{{ row.density }}%</td>
+                                                <td class="px-3 py-2.5 text-right text-[#526071]">{{ row.max }}</td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            <p class="mt-3 text-xs leading-5 text-[#526071]">
+                                {% if isQcvn2026 %}
+                                    QCVN 01:2026/BXD không nêu riêng cách nội suy cho Bảng 8; diện tích nằm giữa hai mốc được hiển thị theo khoảng của hai mốc kề nhau (hàng tô nền).
+                                {% else %}
+                                    QCVN 01:2021/BXD cho phép nội suy giữa hai giá trị gần nhất khi diện tích không trùng mốc; công cụ nội suy tuyến tính theo quy định này. Hàng tô nền là các mốc đang dùng để tính.
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            {# ============================================================
+               3. METHOD & SCOPE
+               ============================================================ #}
+            <section aria-labelledby="md-method-title" class="mt-6 rounded-[2px] border border-[#DCE4EE] bg-white p-4 sm:p-6">
+                <h2 id="md-method-title" class="border-b border-[#E3E8EF] pb-4 font-display text-2xl font-medium tracking-[-0.015em] text-[#0E1724]">Cách Tính &amp; Phạm Vi Áp Dụng</h2>
+                <div class="mt-5 grid gap-6 lg:grid-cols-2 lg:gap-10">
+                    <div class="text-sm leading-7 text-[#526071]">
+                        <p class="max-w-[65ch]">Mật độ xây dựng thuần là tỷ lệ giữa diện tích chiếm đất của công trình và diện tích lô đất. Đây là chỉ tiêu mặt bằng, không phải tổng diện tích sàn các tầng.</p>
+                        <p class="mt-4 rounded-[2px] border border-[#E3E8EF] bg-[#F7F9FB] px-4 py-3 text-center font-semibold text-[#0E1724]">
+                            Mật độ (%) = Diện tích chiếm đất ÷ Diện tích lô đất × 100
+                        </p>
+                        <p class="mt-4 max-w-[65ch]">Ví dụ: lô 5 × 20 m = 100 m², mốc tối đa 90% → khối nhà được chiếm tối đa khoảng 90 m² mặt bằng, phần còn lại tối thiểu 10 m² dành cho sân, khoảng lùi hoặc giếng trời.</p>
+                    </div>
+                    <div class="text-sm leading-7 text-[#526071]">
+                        <p class="max-w-[65ch]">Công cụ dành cho nhà ở riêng lẻ như nhà phố, biệt thự và nhà độc lập. Chung cư, công trình thương mại, đất hỗn hợp hoặc lô đất có chỉ tiêu riêng cần đối chiếu theo hồ sơ quy hoạch được duyệt.</p>
+                        <p class="mt-3 max-w-[65ch]">Chỉ tiêu trong quy hoạch chi tiết, thiết kế đô thị, quy chế quản lý kiến trúc, khoảng lùi, phòng cháy chữa cháy và điều kiện thửa đất có thể chặt hơn mốc tham chiếu chung, và sẽ quyết định phương án được cấp phép.</p>
+                    </div>
+                </div>
+            </section>
+
+            {# ============================================================
+               4. SOURCES
+               ============================================================ #}
+            <section aria-labelledby="md-sources-title" class="mt-6 rounded-[2px] border border-[#DCE4EE] bg-white p-4 sm:p-6">
+                <div class="border-b border-[#E3E8EF] pb-4">
+                    <h2 id="md-sources-title" class="font-display text-2xl font-medium tracking-[-0.015em] text-[#0E1724]">Văn Bản &amp; Nguồn Tham Khảo</h2>
+                    <p class="mt-1.5 max-w-[75ch] text-sm text-[#526071]">Quy chuẩn áp dụng được xác định theo ngày có hiệu lực, không chỉ ngày ban hành. QCVN 01:2026/BXD ban hành kèm Thông tư 46/2026/TT-BXD, có hiệu lực từ 01/01/2027 và thay thế QCVN 01:2021/BXD.</p>
+                </div>
+                <ol class="mt-2 divide-y divide-[#E3E8EF]">
+                    <li class="py-4">
+                        <a class="font-semibold text-[#1E3A5F] underline decoration-[#B8C7DB] underline-offset-4 transition-colors hover:text-[#0B1829] hover:decoration-[#C9A96E]" href="https://congbao.chinhphu.vn/van-ban/thong-tu-so-01-2021-tt-bxd-33751/35832.htm" target="_blank" rel="noopener noreferrer">Thông tư 01/2021/TT-BXD và QCVN 01:2021/BXD — Công báo Chính phủ</a>
+                        <p class="mt-1 text-sm leading-6 text-[#526071]">Trang văn bản có bản PDF tải về; gồm mục 1.4.20, Bảng 2.8 và quy định nội suy.</p>
+                    </li>
+                    <li class="py-4">
+                        <a class="font-semibold text-[#1E3A5F] underline decoration-[#B8C7DB] underline-offset-4 transition-colors hover:text-[#0B1829] hover:decoration-[#C9A96E]" href="https://vanban.chinhphu.vn/?classid=1&amp;docid=218795&amp;pageid=27160" target="_blank" rel="noopener noreferrer">Thông tư 46/2026/TT-BXD — Cổng văn bản Chính phủ</a>
+                        <p class="mt-1 text-sm leading-6 text-[#526071]">Thông tư ban hành QCVN 01:2026/BXD; ngày ban hành 30/06/2026, ngày có hiệu lực 01/01/2027.</p>
+                    </li>
+                    <li class="py-4">
+                        <a class="font-semibold text-[#1E3A5F] underline decoration-[#B8C7DB] underline-offset-4 transition-colors hover:text-[#0B1829] hover:decoration-[#C9A96E]" href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/46-bxd-kem.pdf" target="_blank" rel="noopener noreferrer">Toàn văn QCVN 01:2026/BXD — Cổng văn bản Chính phủ</a>
+                        <p class="mt-1 text-sm leading-6 text-[#526071]">Mục 1.4.19–1.4.20 định nghĩa diện tích chiếm đất và mật độ xây dựng thuần; mục 2.5.3, Bảng 8 quy định mốc cho nhà ở riêng lẻ.</p>
+                    </li>
+                    <li class="py-4">
+                        <a class="font-semibold text-[#1E3A5F] underline decoration-[#B8C7DB] underline-offset-4 transition-colors hover:text-[#0B1829] hover:decoration-[#C9A96E]" href="https://thuvienphapluat.vn/cong-van/Bat-dong-san/Cong-van-17110-BXD-QHKT-2026-xac-dinh-mat-do-xay-dung-cho-nha-o-rieng-le-734762.aspx" target="_blank" rel="noopener noreferrer">Công văn 17110/BXD-QHKT ngày 26/10/2026 về phần ban công</a>
+                        <p class="mt-1 text-sm leading-6 text-[#526071]">Khi thẩm định, cấp phép nhà ở riêng lẻ theo QCVN 01:2021/BXD, không loại trừ hình chiếu bằng của ban công nhô ra theo cách tại TCVN 13967:2024. Công văn là tài liệu hướng dẫn, không phải quy chuẩn thay thế.</p>
+                    </li>
+                </ol>
+                <p class="mt-2 border-t border-[#E3E8EF] pt-4 text-xs leading-5 text-[#526071]">Kết quả chỉ mang tính tham khảo, không thay thế chỉ tiêu trong hồ sơ quy hoạch, thiết kế được duyệt hoặc ý kiến của cơ quan cấp phép. Hãy xác nhận chỉ tiêu áp dụng cho đúng thửa đất trước khi chốt phương án.</p>
+            </section>
+
+            {# ============================================================
+               5. FAQ (matched 1:1 with FAQPage JSON-LD)
+               ============================================================ #}
+            <section aria-labelledby="md-faq-title" class="mt-6 rounded-[2px] border border-[#DCE4EE] bg-white p-4 sm:p-6">
+                <div class="border-b border-[#E3E8EF] pb-4">
+                    <h2 id="md-faq-title" class="font-display text-2xl font-medium tracking-[-0.015em] text-[#0E1724]">Câu Hỏi Thường Gặp Về Mật Độ Xây Dựng</h2>
+                    <p class="mt-1.5 text-sm text-[#526071]">Giải đáp ngắn những thắc mắc phổ biến khi chủ nhà chuẩn bị xin phép và thiết kế nhà ở riêng lẻ.</p>
+                </div>
+                <div class="mt-5 divide-y divide-[#E3E8EF]">
+                    {% for faq in densityFaqs %}
+                        <details class="group py-4 first:pt-0 last:pb-0" {{ loop.first ? 'open' : '' }}>
+                            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-[15px] font-semibold text-[#0E1724] transition-colors hover:text-[#1E3A5F]">
+                                <span>{{ faq.q }}</span>
+                                <svg class="h-4 w-4 shrink-0 text-[#7D5E26] transition-transform duration-200 group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                            </summary>
+                            <p class="mt-3 max-w-[75ch] pr-8 text-sm leading-relaxed text-[#526071]">{{ faq.a }}</p>
+                        </details>
+                    {% endfor %}
+                </div>
+            </section>
+        </div>
+    </section>
+{% endblock %}

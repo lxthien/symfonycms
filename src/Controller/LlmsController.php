@@ -100,6 +100,7 @@ class LlmsController extends AbstractController
         $lines[] = '- [Trang chủ ' . $siteName . '](' . $siteUrl . '/): Tổng quan năng lực thiết kế, thi công trực tiếp và quy trình làm việc 6 bước.';
         $lines[] = '- [Công cụ Dự toán Chi phí Xây dựng](' . $this->generateUrl('caculator_cost_construction', [], UrlGeneratorInterface::ABSOLUTE_URL) . '): Tính nhanh diện tích sàn quy đổi (móng, tầng, mái) và dự toán ngân sách xây nhà phần thô / trọn gói miễn phí.';
         $lines[] = '- [Công cụ Xem Tuổi Xây Nhà](' . $this->generateUrl('xem_tuoi_xay_nha', [], UrlGeneratorInterface::ABSOLUTE_URL) . '): Tra cứu tuổi làm nhà theo Kim Lâu, Hoang Ốc, Tam Tai và gợi ý tuổi mượn khởi công.';
+        $lines[] = '- [Công cụ Tính Mật Độ Xây Dựng](' . $this->generateUrl('build_density_calculator', [], UrlGeneratorInterface::ABSOLUTE_URL) . '): Tính mật độ xây dựng thuần sơ bộ cho nhà ở riêng lẻ, kèm quy chuẩn đang hiệu lực và nguồn tham khảo.';
         $lines[] = '- [Hình Ảnh Hoạt Động Thực Tế](' . $this->generateUrl('activity_gallery', [], UrlGeneratorInterface::ABSOLUTE_URL) . '): Thư viện album ký kết hợp đồng, khởi công phần thô, hoàn thiện bàn giao và đội ngũ kỹ sư.';
         $lines[] = '- [Liên Hệ & Đặt Lịch Khảo Sát Miễn Phí](' . $this->generateUrl('contact', [], UrlGeneratorInterface::ABSOLUTE_URL) . '): Đăng ký khảo sát hiện trạng tận nơi và nhận bảng dự toán bóc tách miễn phí.';
         $lines[] = '';
