@@ -1,0 +1,514 @@
+/*===========================================================================
+ * Admin v2 — Trang tổng quan (/admin/)
+ ============================================================================*/
+
+body.adm-v2 .adm-dash {
+    --adm-series-a: #2f6fb8;
+
+    /* KPI chính */
+    .adm-kpis {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 15px;
+        margin: 0 0 12px;
+        padding: 0;
+        list-style: none;
+    }
+
+    .adm-kpi {
+        min-width: 0;
+    }
+
+    .adm-kpi-link {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        height: 100%;
+        padding: 15px 16px 14px;
+        border: 1px solid var(--adm-line);
+        border-radius: var(--adm-radius);
+        background: var(--adm-surface);
+        color: var(--adm-ink);
+        text-decoration: none;
+        transition: border-color .18s var(--adm-ease), box-shadow .18s var(--adm-ease);
+    }
+
+    a.adm-kpi-link:hover {
+        border-color: var(--adm-line-strong);
+        box-shadow: 0 2px 8px rgba(17, 35, 59, .06);
+        color: var(--adm-ink);
+        text-decoration: none;
+    }
+
+    a.adm-kpi-link:focus-visible {
+        outline: none;
+        box-shadow: var(--adm-focus);
+    }
+
+    .adm-kpi-label {
+        color: var(--adm-muted);
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .adm-kpi-value {
+        font-size: 30px;
+        font-weight: 700;
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+        font-variant-numeric: tabular-nums;
+
+        small {
+            margin-left: 2px;
+            color: var(--adm-subtle);
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: 0;
+        }
+    }
+
+    .adm-kpi-note {
+        color: var(--adm-subtle);
+        font-size: 12.5px;
+        line-height: 1.4;
+    }
+
+    .adm-kpi.is-attention {
+        .adm-kpi-link {
+            border-color: #ecd9ad;
+            background: #fffaf0;
+        }
+
+        .adm-kpi-note {
+            color: var(--adm-warn);
+            font-weight: 600;
+        }
+    }
+
+    .adm-meter {
+        display: block;
+        height: 6px;
+        margin: 4px 0 2px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: #e9eef4;
+
+        > span {
+            display: block;
+            height: 100%;
+            border-radius: inherit;
+            background: var(--adm-ok);
+        }
+    }
+
+    .adm-meter-warn > span { background: #c98a1b; }
+    .adm-meter-danger > span { background: var(--adm-danger); }
+
+    /* Dải số liệu phụ */
+    .adm-dash-strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 28px;
+        margin: 0 0 15px;
+        padding: 10px 16px;
+        border: 1px solid var(--adm-line);
+        border-radius: var(--adm-radius);
+        background: var(--adm-surface);
+
+        > div {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+
+        dt {
+            color: var(--adm-muted);
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        dd {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+    }
+
+    /* Lưới khối */
+    .adm-dash-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+        gap: 15px;
+        margin-bottom: 15px;
+    }
+
+    .adm-dash-grid-even {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .adm-section {
+        min-width: 0;
+    }
+
+    .adm-dash-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+
+        > div {
+            min-width: 0;
+        }
+
+        .adm-btn {
+            flex-shrink: 0;
+        }
+    }
+
+    .adm-count {
+        display: inline-block;
+        min-width: 22px;
+        margin-left: 4px;
+        padding: 0 7px;
+        border-radius: 999px;
+        background: var(--adm-navy-tint);
+        color: var(--adm-navy);
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 20px;
+        text-align: center;
+        vertical-align: 2px;
+    }
+
+    .adm-chart {
+        position: relative;
+        height: 240px;
+    }
+
+    .adm-dash-empty {
+        margin: 0;
+        color: var(--adm-subtle);
+        font-size: 13.5px;
+    }
+
+    /* Việc cần xử lý */
+    .adm-dash-todo {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .adm-dash-subhead {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin: 0 0 8px;
+        font-family: var(--adm-font);
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--adm-ink);
+
+        a {
+            margin-left: auto;
+            color: var(--adm-navy);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        &:not(:first-child) {
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid var(--adm-line);
+        }
+    }
+
+    .adm-dash-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        li {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 6px 0;
+            font-size: 13.5px;
+        }
+
+        a {
+            min-width: 0;
+            overflow: hidden;
+            color: var(--adm-ink);
+            font-weight: 500;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+
+            &:hover {
+                color: var(--adm-navy);
+            }
+        }
+
+        .adm-date {
+            flex-shrink: 0;
+            font-size: 12.5px;
+        }
+    }
+
+    /* Bài xem nhiều */
+    .adm-rank {
+        margin: 0;
+        padding: 6px 0;
+        list-style: none;
+
+        li {
+            display: grid;
+            grid-template-columns: 24px minmax(0, 1fr) auto 32px;
+            align-items: center;
+            gap: 10px;
+            padding: 7px 15px;
+        }
+
+        li + li {
+            border-top: 1px solid #eef2f6;
+        }
+    }
+
+    .adm-rank-no {
+        color: var(--adm-subtle);
+        font-size: 13px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        text-align: center;
+    }
+
+    .adm-rank-main {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        min-width: 0;
+    }
+
+    .adm-rank-title {
+        overflow: hidden;
+        color: var(--adm-ink);
+        font-size: 13.5px;
+        font-weight: 600;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+
+        &:hover {
+            color: var(--adm-navy);
+        }
+    }
+
+    .adm-rank-bar {
+        display: block;
+        height: 4px;
+        border-radius: 999px;
+        background: #eef2f6;
+
+        > span {
+            display: block;
+            min-width: 4px;
+            height: 100%;
+            border-radius: inherit;
+            background: var(--adm-series-a);
+        }
+    }
+
+    .adm-rank-value {
+        font-size: 13.5px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+
+        small {
+            color: var(--adm-subtle);
+            font-size: 12px;
+            font-weight: 500;
+        }
+    }
+
+    /* Liên hệ mới */
+    .adm-leads {
+        margin: 0;
+        padding: 6px 0;
+        list-style: none;
+
+        li {
+            display: grid;
+            grid-template-columns: 34px minmax(0, 1fr) auto;
+            align-items: start;
+            gap: 12px;
+            padding: 9px 15px;
+        }
+
+        li + li {
+            border-top: 1px solid #eef2f6;
+        }
+
+        .adm-date {
+            font-size: 12.5px;
+        }
+    }
+
+    .adm-lead-avatar {
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: var(--adm-navy-tint);
+        color: var(--adm-navy);
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .adm-lead-main {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+        font-size: 13.5px;
+
+        strong {
+            font-weight: 600;
+        }
+    }
+
+    .adm-lead-topic {
+        overflow: hidden;
+        color: var(--adm-muted);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .adm-lead-contact {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px 14px;
+        font-size: 13px;
+
+        a {
+            color: var(--adm-navy);
+        }
+
+        .fa {
+            width: 13px;
+            color: var(--adm-subtle);
+        }
+    }
+
+    /* Bảng SEO */
+    .adm-table-seo {
+        .col-score { width: 150px; }
+        .col-issues { width: 42%; }
+        .col-date { width: 110px; }
+
+        td {
+            vertical-align: top;
+        }
+
+        .adm-post-title {
+            display: block;
+            margin-bottom: 4px;
+        }
+    }
+
+    .adm-issue-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        li {
+            padding: 1px 8px;
+            border-radius: 4px;
+            background: var(--adm-warn-bg);
+            color: var(--adm-warn);
+            font-size: 12.5px;
+            line-height: 20px;
+        }
+
+        li.is-critical {
+            background: var(--adm-danger-bg);
+            color: var(--adm-danger);
+            font-weight: 600;
+        }
+    }
+
+    @media (max-width: 1199px) {
+        .adm-kpis {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .adm-dash-grid,
+        .adm-dash-grid-even {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    @media (max-width: 767px) {
+        .adm-kpis {
+            gap: 10px;
+        }
+
+        .adm-kpi-link {
+            padding: 12px;
+        }
+
+        .adm-kpi-value {
+            font-size: 24px;
+        }
+
+        .adm-dash-strip {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px 12px;
+            padding: 10px 12px;
+
+            > div {
+                flex-direction: column;
+                gap: 0;
+            }
+
+            dt {
+                font-size: 12px;
+            }
+        }
+
+        .adm-chart {
+            height: 200px;
+        }
+
+        .adm-rank li {
+            grid-template-columns: 20px minmax(0, 1fr) auto;
+            padding: 8px 12px;
+
+            .adm-icon-btn {
+                display: none;
+            }
+        }
+
+        .adm-leads li {
+            grid-template-columns: 30px minmax(0, 1fr);
+            padding: 9px 12px;
+
+            .adm-date {
+                grid-column: 2;
+            }
+        }
+
+        .adm-lead-avatar {
+            width: 30px;
+            height: 30px;
+        }
+
+        .adm-table-seo {
+            min-width: 640px;
+        }
+    }
+}

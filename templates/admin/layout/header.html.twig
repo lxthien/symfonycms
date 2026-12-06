@@ -1,32 +1,34 @@
-<!-- Header-->
-<header id="header" class="header">
-
-    <div class="header-menu">
-
-        <div class="col-sm-7">
-            <a id="menuToggle" class="menutoggle pull-left">
-                <i class="fa fa fa-tasks"></i>
-            </a>
-        </div>
-
-        <div class="col-sm-5">
-            <div class="user-area dropdown float-right">
-                <a href="#" class="dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                    <img class="user-avatar rounded-circle" src="{{ asset('assets/sufeeadmin/images/admin.jpg') }}" alt="User Avatar">
-                </a>
-
-                <div class="user-menu dropdown-menu">
-                    <a class="nav-link" href="{{ is_granted('CMS_USER_MANAGE') ? path('admin_user_edit', {id: app.user.id}) : path('app_profile_show') }}">
-                        <i class="fa fa-user"></i>{{ app.user.name }}
-                    </a>
-                    <a class="nav-link" href="{{ path('app_security_logout') }}">
-                        <i class="fa fa-power -off"></i>{{ 'menu.logout'|trans }}
-                    </a>
-                </div>
-            </div>
-        </div>
+{% set userName = app.user.name|default(app.user.userIdentifier|default('Tài khoản')) %}
+<header id="header" class="adm-topbar">
+    <div class="adm-topbar-start">
+        <button type="button" class="adm-topbar-btn adm-sidebar-toggle" id="admSidebarToggle" aria-controls="adm-sidebar" aria-expanded="true" aria-label="Thu gọn hoặc mở rộng menu">
+            <i class="fa fa-bars" aria-hidden="true"></i>
+        </button>
+        <a href="{{ path(is_granted('CMS_DASHBOARD_VIEW') ? 'admin_dashboard_index' : 'admin_news_index') }}" class="adm-topbar-brand" aria-label="Về trang tổng quan quản trị">
+            <span class="adm-topbar-mark"><img src="{{ asset('assets/images/logo-mobile.png') }}" alt="" width="18" height="16"></span>
+            <span>Quản trị</span>
+        </a>
     </div>
 
+    <div class="adm-topbar-end">
+        <a href="{{ path('homepage') }}" class="adm-topbar-link" target="_blank" rel="noopener">
+            <i class="fa fa-external-link" aria-hidden="true"></i><span>Xem website</span>
+        </a>
+
+        <details class="adm-user-menu" data-adm-dropdown>
+            <summary class="adm-user-trigger" aria-label="Tài khoản {{ userName }}">
+                <span class="adm-avatar" aria-hidden="true">{{ userName|slice(0, 1)|upper }}</span>
+                <span class="adm-user-name">{{ userName }}</span>
+                <i class="fa fa-angle-down" aria-hidden="true"></i>
+            </summary>
+            <div class="adm-user-panel">
+                <a href="{{ is_granted('CMS_USER_MANAGE') ? path('admin_user_edit', {id: app.user.id}) : path('app_profile_show') }}">
+                    <i class="fa fa-user-o" aria-hidden="true"></i> Hồ sơ của tôi
+                </a>
+                <a href="{{ path('app_security_logout') }}">
+                    <i class="fa fa-sign-out" aria-hidden="true"></i> Đăng xuất
+                </a>
+            </div>
+        </details>
+    </div>
 </header>
-<!-- /header -->
-<!-- Header-->

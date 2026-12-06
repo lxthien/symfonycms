@@ -1,0 +1,47 @@
+{#
+    Breadcrumb + tiêu đề trang sửa bài viết / trang (giao diện admin v2), đặt trong .adm-page.
+    Biến: object (News), kind 'news' | 'page'
+#}
+{% set statusTone = {published: 'on', draft: 'off', pending_review: 'warn', scheduled: 'info', archived: 'off', trash: 'danger'} %}
+{% set isPublished = object.status == 'published' %}
+{% set publicPath = path('news_show', {slug: object.url}) %}
+{% set previewPath = object.previewToken ? path('news_show', {slug: object.url, preview_token: object.previewToken}) : null %}
+    <nav aria-label="Đường dẫn">
+        <ol class="adm-crumbs">
+            {% if kind == 'page' %}
+                <li><a href="{{ path('admin_page_index') }}">Trang</a></li>
+                {% if object.parent %}<li><a href="{{ path('admin_page_edit', {id: object.parent.id}) }}">{{ object.parent.title }}</a></li>{% endif %}
+            {% else %}
+                <li><a href="{{ path('admin_news_index') }}">Tin tức</a></li>
+                {% set primary = object.categoryPrimary ? object.category|filter(c => c.id == object.categoryPrimary)|first : null %}
+                {% set crumbCategory = primary ?: object.category|first %}
+                {% if crumbCategory %}<li><a href="{{ path('admin_news_list_by_category', {categoryId: crumbCategory.id}) }}">{{ crumbCategory.name }}</a></li>{% endif %}
+            {% endif %}
+            <li aria-current="page">Chỉnh sửa</li>
+        </ol>
+    </nav>
+
+    <header class="adm-head">
+        <div>
+            <h1 class="adm-title">{{ object.title }}</h1>
+            <p class="adm-subtitle">
+                <span class="adm-status adm-status-{{ statusTone[object.status]|default('off') }}">{{ object.statusLabel }}</span>
+                {% if object.status == 'scheduled' and object.scheduledAt %}&nbsp;<i class="fa fa-clock-o" aria-hidden="true"></i> {{ object.scheduledAt|localizeddate('short', 'short', null, 'Asia/Ho_Chi_Minh', 'dd/MM/yyyy HH:mm') }}{% endif %}
+                &nbsp;<span class="adm-url">{{ publicPath }}</span>
+            </p>
+        </div>
+        <div class="adm-head-actions">
+            {% if isPublished %}
+                <a href="{{ publicPath }}" class="adm-btn adm-btn-secondary" target="_blank" rel="noopener">
+                    <i class="fa fa-external-link" aria-hidden="true"></i> Xem trên website
+                </a>
+            {% elseif previewPath %}
+                <a href="{{ previewPath }}" class="adm-btn adm-btn-secondary" target="_blank" rel="noopener">
+                    <i class="fa fa-eye" aria-hidden="true"></i> Xem trước
+                </a>
+            {% endif %}
+            <a href="{{ path(kind == 'page' ? 'admin_page_new' : 'admin_news_new') }}" class="adm-btn adm-btn-ghost">
+                <i class="fa fa-plus" aria-hidden="true"></i> {{ kind == 'page' ? 'Thêm trang' : 'Viết bài mới' }}
+            </a>
+        </div>
+    </header>

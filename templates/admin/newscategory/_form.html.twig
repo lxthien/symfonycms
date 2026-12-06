@@ -1,78 +1,202 @@
-{{ form_start(form, {attr: attr|default({})}) }}
-    {{ form_errors(form) }}
-    {{ form_row(form.parentcat) }}
-    {{ form_row(form.name) }}
-    {{ form_row(form.titleLandingPage) }}
-    {{ form_row(form.url) }}
-    {{ form_row(form.imageFile) }}
-    {{ form_widget(form.mediaImageId) }}
-
-    {% set currentImage = form.vars.data and form.vars.data.images ? vich_uploader_asset(form.vars.data, 'imageFile') : null %}
-    <div class="media-field-picker" data-media-field-picker>
-        <div class="media-field-preview" data-media-field-preview>
-            {% if currentImage %}
-                <img src="{{ currentImage }}" alt="{{ form.vars.data.name }}">
-            {% else %}
-                <span>Chưa chọn ảnh từ Media Library</span>
-            {% endif %}
-        </div>
-        <div class="media-field-actions">
-            <button type="button"
-                    class="btn btn-outline-primary"
-                    data-media-picker-open
-                    data-picker-url="{{ path('admin_media_picker') }}"
-                    data-target-input="#{{ form.mediaImageId.vars.id }}"
-                    data-target-preview="[data-media-field-preview]">
-                <i class="fa fa-picture-o"></i> Chọn từ Media Library
-            </button>
-            <button type="button" class="btn btn-link" data-media-picker-clear data-target-input="#{{ form.mediaImageId.vars.id }}" data-target-preview="[data-media-field-preview]">Bỏ chọn media</button>
-        </div>
-    </div>
-
-    {{ form_row(form.description) }}
-    {{ form_row(form.content) }}
-    {{ form_row(form.enable) }}
-    {{ form_row(form.sortBy) }}
-
-    <div class="card-title">
-        <h3>{{ 'label.seo'|trans }}</h3>
-    </div>
-    <hr>
-
-    {{ form_row(form.pageTitle) }}
-    {{ form_row(form.pageDescription) }}
-    {{ form_row(form.pageKeyword) }}
-    {{ form_row(form.isIndex) }}
-    {{ form_row(form.isFollow) }}
-    {{ form_row(form.schemaMarkup) }}
-
-    <button type="submit" class="{{ button_css|default("btn btn-primary") }}">
-        <i class="fa fa-save" aria-hidden="true"></i> {{ button_label|default('label.create_post'|trans) }}
-    </button>
-
-    {% if form.saveAndCreateNew is defined %}
-        {{ form_widget(form.saveAndCreateNew, {label: 'label.save_and_create_new', attr: {class: 'btn btn-primary'}}) }}
+{#
+    Form tạo / sửa danh mục tin tức (giao diện admin v2).
+    Biến: form, category, is_new (bool)
+#}
+{% set parentUrls = {} %}
+{% for choice in form.parentcat.vars.choices %}
+    {% if choice.data is defined and choice.data %}
+        {% set parentUrls = parentUrls|merge({('c' ~ choice.value): choice.data.url}) %}
     {% endif %}
+{% endfor %}
 
-    {% if include_back_to_home_link|default(false) %}
-        <a href="{{ path('admin_newscategory_index') }}" class="btn btn-link">
-            <i class="fa fa-list-alt" aria-hidden="true"></i> {{ 'action.back_to_list'|trans }}
-        </a>
-    {% endif %}
+{{ form_start(form, {attr: {class: 'adm-form-grid', id: 'adm-category-form', 'data-adm-form': ''}}) }}
+    <div class="adm-form-main">
+        {% if form.vars.errors|length > 0 %}
+            <div class="adm-form-errors" role="alert">{{ form_errors(form) }}</div>
+        {% endif %}
 
-    <div class="modal fade media-picker-modal" id="mediaPickerModal" tabindex="-1" role="dialog" aria-hidden="true">
-        <div class="modal-dialog modal-lg" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                    <h4 class="modal-title">Chọn ảnh từ Media Library</h4>
-                </div>
-                <div class="modal-body" data-media-picker-content>
-                    <div class="text-center text-muted">Đang tải...</div>
+        <section class="adm-section" aria-labelledby="sec-info">
+            <div class="adm-section-head">
+                <h2 id="sec-info">Thông tin danh mục</h2>
+                <p>Tên và đường dẫn quyết định URL công khai của danh mục.</p>
+            </div>
+            <div class="adm-section-body">
+                {{ form_row(form.name, {label: 'Tên danh mục'}) }}
+                {{ form_row(form.url, {
+                    label: 'Đường dẫn (slug)',
+                    help: is_new ? 'Tự tạo từ tên danh mục. Chỉ dùng chữ thường không dấu, số và dấu gạch ngang.' : 'Đổi đường dẫn sẽ tự tạo chuyển hướng 301 từ URL cũ sang URL mới.',
+                }) }}
+                <div class="adm-field-row">
+                    {{ form_row(form.parentcat, {label: 'Danh mục cha'}) }}
+                    {{ form_row(form.titleLandingPage, {label: 'Tiêu đề trang landing'}) }}
                 </div>
             </div>
-        </div>
+        </section>
+
+        <section class="adm-section" aria-labelledby="sec-content">
+            <div class="adm-section-head">
+                <h2 id="sec-content">Nội dung hiển thị</h2>
+                <p>Phần mô tả ngắn hiện đầu trang danh mục; nội dung chi tiết hiện bên dưới danh sách bài viết.</p>
+            </div>
+            <div class="adm-section-body">
+                {{ form_row(form.description, {label: 'Mô tả ngắn'}) }}
+                {{ form_row(form.content, {label: 'Nội dung chi tiết'}) }}
+            </div>
+        </section>
+
+        <section class="adm-section" aria-labelledby="sec-seo">
+            <div class="adm-section-head">
+                <h2 id="sec-seo">Tối ưu tìm kiếm (SEO)</h2>
+                <p>Để trống tiêu đề hoặc mô tả SEO thì website dùng tên và mô tả của danh mục.</p>
+            </div>
+            <div class="adm-section-body"
+                 data-adm-serp
+                 data-host="{{ app.request.host }}"
+                 data-parent-urls="{{ parentUrls|json_encode }}"
+                 data-name-input="#{{ form.name.vars.id }}"
+                 data-url-input="#{{ form.url.vars.id }}"
+                 data-parent-input="#{{ form.parentcat.vars.id }}"
+                 data-title-input="#{{ form.pageTitle.vars.id }}"
+                 data-desc-input="#{{ form.pageDescription.vars.id }}">
+                <div class="adm-serp" aria-hidden="true">
+                    <span class="adm-serp-label">Xem trước trên Google</span>
+                    <div class="adm-serp-url" data-serp-url></div>
+                    <div class="adm-serp-title" data-serp-title></div>
+                    <p class="adm-serp-desc" data-serp-desc></p>
+                </div>
+
+                <div class="form-group{{ form.pageTitle.vars.valid ? '' : ' has-error' }}">
+                    <div class="adm-label-line">
+                        {{ form_label(form.pageTitle, 'Tiêu đề SEO (meta title)') }}
+                        <span class="adm-counter" data-adm-counter-for="{{ form.pageTitle.vars.id }}"></span>
+                    </div>
+                    {{ form_widget(form.pageTitle, {attr: form.pageTitle.vars.attr|merge({'data-adm-count': '60', 'data-adm-count-min': '30'})}) }}
+                    {{ form_errors(form.pageTitle) }}
+                </div>
+
+                <div class="form-group{{ form.pageDescription.vars.valid ? '' : ' has-error' }}">
+                    <div class="adm-label-line">
+                        {{ form_label(form.pageDescription, 'Mô tả SEO (meta description)') }}
+                        <span class="adm-counter" data-adm-counter-for="{{ form.pageDescription.vars.id }}"></span>
+                    </div>
+                    {{ form_widget(form.pageDescription, {attr: form.pageDescription.vars.attr|merge({rows: 3, 'data-adm-count': '160', 'data-adm-count-min': '70'})}) }}
+                    {{ form_errors(form.pageDescription) }}
+                </div>
+
+                {{ form_row(form.pageKeyword, {label: 'Từ khoá SEO', help: 'Ngăn cách các từ khoá bằng dấu phẩy.'}) }}
+
+                {{ form_row(form.schemaMarkup, {
+                    label: 'Schema JSON-LD tuỳ chỉnh',
+                    help: 'Chỉ nhập khi cần ghi đè schema tự động (CollectionPage). Phải là JSON hợp lệ.',
+                    attr: form.schemaMarkup.vars.attr|merge({class: 'adm-code', spellcheck: 'false'}),
+                }) }}
+            </div>
+        </section>
     </div>
+
+    <aside class="adm-form-side" aria-label="Xuất bản và ảnh đại diện">
+        <section class="adm-section" aria-labelledby="sec-publish">
+            <div class="adm-section-head">
+                <h2 id="sec-publish">Xuất bản</h2>
+            </div>
+            <div class="adm-section-body">
+                <div class="adm-switch">{{ form_row(form.enable, {label: 'Hiển thị trên website'}) }}</div>
+                <div class="adm-switch">{{ form_row(form.isIndex, {label: 'Cho Google lập chỉ mục (index)'}) }}</div>
+                <div class="adm-switch">{{ form_row(form.isFollow, {label: 'Cho Google theo liên kết (follow)'}) }}</div>
+
+                <div class="adm-gap-top">
+                    {{ form_row(form.sortBy, {label: 'Thứ tự bài viết trong danh mục'}) }}
+                </div>
+
+                {% if not is_new %}
+                    <dl class="adm-publish-meta adm-gap-top">
+                        {% if category.createdAt %}
+                            <div><dt>Ngày tạo</dt><dd>{{ category.createdAt|localizeddate('medium', 'none', null, 'Asia/Ho_Chi_Minh', 'dd/MM/yyyy HH:mm') }}</dd></div>
+                        {% endif %}
+                        {% if category.updatedAt %}
+                            <div><dt>Cập nhật</dt><dd>{{ category.updatedAt|localizeddate('medium', 'none', null, 'Asia/Ho_Chi_Minh', 'dd/MM/yyyy HH:mm') }}</dd></div>
+                        {% endif %}
+                        {% if category.author %}
+                            <div><dt>Người tạo</dt><dd>{{ category.author.name|default(category.author.username|default('')) }}</dd></div>
+                        {% endif %}
+                    </dl>
+                {% endif %}
+            </div>
+            <div class="adm-publish-actions">
+                <button type="submit" class="adm-btn adm-btn-primary adm-btn-block" data-adm-primary-submit>
+                    <i class="fa fa-check" aria-hidden="true"></i> {{ is_new ? 'Tạo danh mục' : 'Lưu thay đổi' }}
+                </button>
+                {% if form.saveAndCreateNew is defined %}
+                    {{ form_widget(form.saveAndCreateNew, {label: 'Lưu và tạo tiếp', attr: {class: 'adm-btn adm-btn-secondary adm-btn-block'}}) }}
+                {% endif %}
+                <a href="{{ path('admin_newscategory_index') }}" class="adm-btn adm-btn-ghost adm-btn-block">Quay lại danh sách</a>
+            </div>
+        </section>
+
+        <section class="adm-section adm-image-field" aria-labelledby="sec-image">
+            <div class="adm-section-head">
+                <h2 id="sec-image">Ảnh đại diện</h2>
+            </div>
+            <div class="adm-section-body">
+                {{ form_widget(form.mediaImageId) }}
+                {% set currentImage = category and category.images ? vich_uploader_asset(category, 'imageFile') : null %}
+                <div class="media-field-picker" data-media-field-picker>
+                    <div class="media-field-preview" data-media-field-preview>
+                        {% if currentImage %}
+                            <img src="{{ currentImage }}" alt="{{ category.name }}">
+                        {% else %}
+                            <span>Chưa có ảnh đại diện</span>
+                        {% endif %}
+                    </div>
+                    <div class="media-field-actions">
+                        <button type="button"
+                                class="adm-btn adm-btn-secondary"
+                                data-media-picker-open
+                                data-picker-url="{{ path('admin_media_picker') }}"
+                                data-target-input="#{{ form.mediaImageId.vars.id }}"
+                                data-target-preview="[data-media-field-preview]">
+                            <i class="fa fa-picture-o" aria-hidden="true"></i> Chọn từ thư viện
+                        </button>
+                        <button type="button" class="adm-btn adm-btn-ghost" data-media-picker-clear data-target-input="#{{ form.mediaImageId.vars.id }}" data-target-preview="[data-media-field-preview]">Bỏ chọn</button>
+                    </div>
+                </div>
+                <div class="adm-upload">
+                    <div class="form-group{{ form.imageFile.vars.valid ? '' : ' has-error' }}">
+                        {{ form_label(form.imageFile.file, 'Hoặc tải ảnh mới lên') }}
+                        {{ form_widget(form.imageFile.file) }}
+                        {% if form.imageFile.delete is defined %}
+                            {{ form_row(form.imageFile.delete, {label: 'Gỡ ảnh hiện tại khi lưu'}) }}
+                        {% endif %}
+                        {% if form.imageFile.vars.download_uri %}
+                            <a class="adm-help" href="{{ form.imageFile.vars.download_uri }}" target="_blank" rel="noopener">Mở ảnh đang dùng</a>
+                        {% endif %}
+                        {{ form_errors(form.imageFile) }}
+                        {% do form.imageFile.setRendered %}
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        {% if not is_new %}
+            <section class="adm-section" aria-labelledby="sec-danger">
+                <div class="adm-section-head">
+                    <h2 id="sec-danger">Xoá danh mục</h2>
+                </div>
+                <div class="adm-danger-zone">
+                    <p>Xoá vĩnh viễn danh mục này. Thao tác không thể hoàn tác.</p>
+                    <button type="submit" form="adm-delete-form-{{ category.id }}" class="adm-btn adm-btn-danger-quiet adm-btn-block">
+                        <i class="fa fa-trash-o" aria-hidden="true"></i> Xoá danh mục
+                    </button>
+                </div>
+            </section>
+        {% endif %}
+    </aside>
+
 {{ form_end(form) }}
+
+{{ include('admin/media/_picker_modal.html.twig') }}
+
+{% if not is_new %}
+    {{ include('admin/newscategory/_delete_form.html.twig', {category: category, variant: 'hidden'}, with_context = false) }}
+    {{ include('admin/newscategory/_delete_modal.html.twig') }}
+{% endif %}

@@ -116,7 +116,7 @@
                                                 <a href="{{ path('activity_gallery') }}#album-{{ album.slug }}" target="_blank" class="btn btn-sm btn-default" title="Xem trên web">
                                                     <i class="fa fa-eye"></i>
                                                 </a>
-                                                <form method="post" action="{{ path('admin_activity_album_delete', {id: album.id}) }}" style="display: inline;" onsubmit="return confirm('Bạn có chắc muốn xóa album này? (Ảnh gốc trong Media Library vẫn được giữ nguyên)');">
+                                                <form method="post" action="{{ path('admin_activity_album_delete', {id: album.id}) }}" style="display: inline;" onsubmit="return confirm('Bạn có chắc muốn xóa album này? (Ảnh gốc trong thư viện media vẫn được giữ nguyên)');">
                                                     <input type="hidden" name="token" value="{{ csrf_token('delete_activity_album_' ~ album.id) }}">
                                                     <button type="submit" class="btn btn-sm btn-danger" title="Xóa album">
                                                         <i class="fa fa-trash"></i>

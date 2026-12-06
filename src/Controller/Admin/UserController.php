@@ -84,7 +84,7 @@ class UserController extends AbstractController
                 ]);
             }
 
-            $this->addFlash('success', 'Đã tạo user mới.');
+            $this->addFlash('success', 'Đã tạo người dùng mới.');
 
             return $this->redirectToRoute('admin_user_index');
         }
@@ -150,7 +150,7 @@ class UserController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $user->setPassword($passwordHasher->hashPassword($user, $form->get('plainPassword')->getData()));
             $this->getDoctrine()->getManager()->flush();
-            $this->addFlash('success', 'Đã cập nhật mật khẩu user.');
+            $this->addFlash('success', 'Đã cập nhật mật khẩu người dùng.');
 
             return $this->redirectToRoute('admin_user_index');
         }
@@ -181,7 +181,7 @@ class UserController extends AbstractController
 
         $user->setEnabled(!$user->isEnabled());
         $this->getDoctrine()->getManager()->flush();
-        $this->addFlash('success', $user->isEnabled() ? 'Đã mở khóa user.' : 'Đã khóa user.');
+        $this->addFlash('success', $user->isEnabled() ? 'Đã mở khoá người dùng.' : 'Đã khoá người dùng.');
 
         return $this->redirectToRoute('admin_user_index');
     }
@@ -208,9 +208,9 @@ class UserController extends AbstractController
             $em = $this->getDoctrine()->getManager();
             $em->remove($user);
             $em->flush();
-            $this->addFlash('success', 'Đã xóa user.');
+            $this->addFlash('success', 'Đã xoá người dùng.');
         } catch (\Exception $e) {
-            $this->addFlash('danger', 'Không thể xóa user này vì đang liên kết dữ liệu. Hãy khóa tài khoản thay vì xóa.');
+            $this->addFlash('danger', 'Không thể xoá người dùng này vì đang liên kết dữ liệu. Hãy khoá tài khoản thay vì xoá.');
         }
 
         return $this->redirectToRoute('admin_user_index');

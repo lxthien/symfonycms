@@ -4,8 +4,8 @@
             <div class="messages">
                 {% for type, messages in app.flashes %}
                     {% for message in messages %}
-                        <div class="alert alert-dismissible alert-{{ type }}" role="alert">
-                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <div class="alert alert-dismissible alert-{{ type == 'error' ? 'danger' : type }}" role="alert">
+                            <button type="button" class="close" data-dismiss="alert" aria-label="Đóng thông báo">
                                 <span aria-hidden="true">&times;</span>
                             </button>
 

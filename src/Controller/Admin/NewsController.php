@@ -249,13 +249,13 @@ class NewsController extends AbstractController
                     'id' => $news->getId()
                 ));
             } catch (\DBALException $e) {
-                $message = sprintf('DBALException [%i]: %s', $e->getCode(), $e->getMessage());
+                $message = sprintf('Không lưu được nội dung. Lỗi cơ sở dữ liệu (DBAL) [%d]: %s', $e->getCode(), $e->getMessage());
             } catch (\PDOException $e) {
-                $message = sprintf('PDOException [%i]: %s', $e->getCode(), $e->getMessage());
+                $message = sprintf('Không lưu được nội dung. Lỗi kết nối cơ sở dữ liệu (PDO) [%d]: %s', $e->getCode(), $e->getMessage());
             } catch (\ORMException $e) {
-                $message = sprintf('ORMException [%i]: %s', $e->getCode(), $e->getMessage());
+                $message = sprintf('Không lưu được nội dung. Lỗi ORM [%d]: %s', $e->getCode(), $e->getMessage());
             } catch (\Exception $e) {
-                $message = sprintf('Exception [%i]: %s', $e->getCode(), $e->getMessage());
+                $message = sprintf('Không lưu được nội dung. Lỗi không xác định [%d]: %s', $e->getCode(), $e->getMessage());
             }
 
             $this->addFlash('error', $message);
@@ -337,13 +337,13 @@ class NewsController extends AbstractController
                     'id' => $news->getId()
                 ));
             } catch (\DBALException $e) {
-                $message = sprintf('DBALException [%i]: %s', $e->getCode(), $e->getMessage());
+                $message = sprintf('Không lưu được nội dung. Lỗi cơ sở dữ liệu (DBAL) [%d]: %s', $e->getCode(), $e->getMessage());
             } catch (\PDOException $e) {
-                $message = sprintf('PDOException [%i]: %s', $e->getCode(), $e->getMessage());
+                $message = sprintf('Không lưu được nội dung. Lỗi kết nối cơ sở dữ liệu (PDO) [%d]: %s', $e->getCode(), $e->getMessage());
             } catch (\ORMException $e) {
-                $message = sprintf('ORMException [%i]: %s', $e->getCode(), $e->getMessage());
+                $message = sprintf('Không lưu được nội dung. Lỗi ORM [%d]: %s', $e->getCode(), $e->getMessage());
             } catch (\Exception $e) {
-                $message = sprintf('Exception [%i]: %s', $e->getCode(), $e->getMessage());
+                $message = sprintf('Không lưu được nội dung. Lỗi không xác định [%d]: %s', $e->getCode(), $e->getMessage());
             }
 
             $this->addFlash('error', $message);
@@ -490,7 +490,7 @@ class NewsController extends AbstractController
         $em->persist($restoreRevision);
         $em->flush();
 
-        $this->addFlash('success', 'Đã khôi phục nội dung từ revision.');
+        $this->addFlash('success', 'Đã khôi phục nội dung từ phiên bản đã chọn.');
 
         return $this->redirectToRoute('admin_news_edit', ['id' => $news->getId()]);
     }

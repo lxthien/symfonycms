@@ -67,7 +67,7 @@ class MediaSelectionManager
         $targetPath = $targetDir . '/' . $filename;
 
         if (!copy($sourcePath, $targetPath)) {
-            throw new \RuntimeException('Không copy được ảnh từ Media Library.');
+            throw new \RuntimeException('Không copy được ảnh từ thư viện media.');
         }
 
         $this->deleteCurrentNewsCategoryImage($category, $filename);
@@ -120,7 +120,7 @@ class MediaSelectionManager
         $targetPath = $targetDir . '/' . $filename;
 
         if (!copy($sourcePath, $targetPath)) {
-            throw new \RuntimeException('Không copy được ảnh từ Media Library.');
+            throw new \RuntimeException('Không copy được ảnh từ thư viện media.');
         }
 
         $this->deleteCurrentNewsImage($news, $filename);

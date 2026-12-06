@@ -1,55 +1,77 @@
 {% extends 'admin/layout.html.twig' %}
 
+{% block title %}So sánh phiên bản #{{ revision.id }} · {{ parent() }}{% endblock %}
+
 {% block body_id 'admin_news_revision_compare' %}
 
+{% block body_class 'adm-v2' %}
+
 {% block main %}
-    <div class="content mt-3">
-        <div class="animated fadeIn">
-            <div class="row">
-                <div class="col-lg-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <strong class="card-title">So sánh revision #{{ revision.id }}</strong>
-                            <a class="pull-right" href="{{ path('admin_news_edit', {id: news.id}) }}">Quay lại bài viết</a>
-                        </div>
-                        <div class="card-body">
-                            <p class="text-muted">
-                                Revision {{ revision.revisionType }} lúc {{ revision.createdAt|date('H:i:s d/m/Y') }}
-                                bởi {{ revision.author ? revision.author.name : 'System' }}.
-                            </p>
+    {% set editRoute = news.isPage ? 'admin_page_edit' : 'admin_news_edit' %}
+    <div class="adm-page">
+        <nav aria-label="Đường dẫn">
+            <ol class="adm-crumbs">
+                <li><a href="{{ path(news.isPage ? 'admin_page_index' : 'admin_news_index') }}">{{ news.isPage ? 'Trang' : 'Tin tức' }}</a></li>
+                <li><a href="{{ path(editRoute, {id: news.id}) }}">{{ news.title }}</a></li>
+                <li aria-current="page">So sánh phiên bản #{{ revision.id }}</li>
+            </ol>
+        </nav>
 
-                            {% if diff %}
-                                {% for item in diff %}
-                                    <div class="revision-diff-block">
-                                        <h4>{{ item.label }}</h4>
-                                        <div class="row">
-                                            <div class="col-md-6">
-                                                <h5>Revision</h5>
-                                                <pre>{{ item.left }}</pre>
-                                            </div>
-                                            <div class="col-md-6">
-                                                <h5>Hiện tại</h5>
-                                                <pre>{{ item.right }}</pre>
-                                            </div>
-                                        </div>
-                                    </div>
-                                {% endfor %}
-                            {% else %}
-                                <div class="alert alert-success">Revision này giống nội dung hiện tại.</div>
-                            {% endif %}
-
-                            <form method="post" action="{{ path('admin_news_revision_restore', {id: news.id, revisionId: revision.id}) }}" data-confirmation>
-                                <input type="hidden" name="token" value="{{ csrf_token('restore_revision_' ~ revision.id) }}">
-                                <button type="submit" class="btn btn-warning" data-toggle="modal" data-target="#confirmationModalRestoreCompare">
-                                    <i class="fa fa-history"></i> Khôi phục revision này
-                                </button>
-                                <a class="btn btn-link" href="{{ path('admin_news_edit', {id: news.id}) }}">Hủy</a>
-                            </form>
-                            {{ include('admin/news/_restore_confirmation.html.twig', {id: 'RestoreCompare'}) }}
-                        </div>
-                    </div>
-                </div>
+        <header class="adm-head">
+            <div>
+                <h1 class="adm-title">So sánh phiên bản #{{ revision.id }} với hiện tại</h1>
+                <p class="adm-subtitle">
+                    {{ {manual: 'Lưu thủ công', autosave: 'Autosave', restore: 'Khôi phục', current: 'Hiện tại'}[revision.revisionType]|default(revision.revisionType) }}
+                    lúc {{ revision.createdAt|date('H:i d/m/Y') }} · {{ revision.author ? revision.author.name : 'Hệ thống' }}
+                </p>
             </div>
-        </div>
+            <div class="adm-head-actions">
+                <a class="adm-btn adm-btn-secondary" href="{{ path(editRoute, {id: news.id}) }}">Quay lại bài viết</a>
+                <form method="post"
+                      action="{{ path('admin_news_revision_restore', {id: news.id, revisionId: revision.id}) }}"
+                      data-confirmation
+                      data-confirm-target="#adm-restore-modal"
+                      data-confirm-name="#{{ revision.id }}">
+                    <input type="hidden" name="token" value="{{ csrf_token('restore_revision_' ~ revision.id) }}">
+                    <button type="submit" class="adm-btn adm-btn-primary">
+                        <i class="fa fa-history" aria-hidden="true"></i> Khôi phục phiên bản này
+                    </button>
+                </form>
+            </div>
+        </header>
+
+        <section class="adm-section" aria-label="Khác biệt giữa hai phiên bản">
+            <div class="adm-section-body">
+                {% if diff %}
+                    {% for item in diff %}
+                        <div class="revision-diff-block">
+                            <h2 class="adm-diff-title">{{ item.label }}</h2>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h3 class="adm-diff-side">Phiên bản #{{ revision.id }}</h3>
+                                    <pre>{{ item.left }}</pre>
+                                </div>
+                                <div class="col-md-6">
+                                    <h3 class="adm-diff-side">Hiện tại</h3>
+                                    <pre>{{ item.right }}</pre>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="adm-muted-note">Phiên bản này giống hệt nội dung hiện tại.</p>
+                {% endif %}
+            </div>
+        </section>
     </div>
+
+    {{ include('admin/common/_adm_confirm_modal.html.twig', {
+        modal_id: 'adm-restore-modal',
+        title_prefix: 'Khôi phục',
+        noun: 'phiên bản',
+        description: 'Nội dung đang có sẽ được thay ngay bằng phiên bản này.',
+        confirm_label: 'Khôi phục',
+        confirm_icon: 'fa-history',
+        tone: 'primary',
+    }, with_context = false) }}
 {% endblock %}

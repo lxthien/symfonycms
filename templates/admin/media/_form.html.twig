@@ -1,10 +1,42 @@
+{#
+    Form thông tin media (giao diện admin v2), dùng cho trang sửa, popup sửa và trang tải lên.
+    Biến: form, button_label, form_attr (tuỳ chọn), show_back (mặc định true)
+#}
 {{ form_start(form, form_attr|default({})) }}
-    {{ form_widget(form) }}
+    {% if form.vars.errors|length > 0 %}
+        <div class="adm-form-errors" role="alert">{{ form_errors(form) }}</div>
+    {% endif %}
 
-    <button type="submit" class="btn btn-primary">
-        <i class="fa fa-save" aria-hidden="true"></i> {{ button_label|default('Lưu media') }}
-    </button>
-    <a href="{{ path('admin_media_index') }}" class="btn btn-link">
-        <i class="fa fa-list-alt" aria-hidden="true"></i> Quay lại thư viện
-    </a>
+    {% if form.files is defined %}
+        {{ form_row(form.files, {label: 'Chọn tệp', help: 'Có thể chọn nhiều tệp cùng lúc: JPG, PNG, GIF, WebP, PDF.'}) }}
+    {% endif %}
+
+    {% if form.alt is defined %}
+        {{ form_row(form.alt, {label: 'Alt text (mô tả ảnh)', help: 'Mô tả ngắn nội dung ảnh cho Google và trình đọc màn hình. Ví dụ: “Nhà phố 3 tầng mặt tiền kính, quận 7”.'}) }}
+    {% endif %}
+    {% if form.caption is defined %}
+        {{ form_row(form.caption, {label: 'Chú thích', attr: form.caption.vars.attr|merge({rows: 2})}) }}
+    {% endif %}
+    {% if form.credit is defined %}
+        {{ form_row(form.credit, {label: 'Nguồn / tác giả ảnh'}) }}
+    {% endif %}
+
+    <div class="adm-field-row">
+        {{ form_row(form.folder, {label: 'Thư mục'}) }}
+        {{ form_row(form.newFolder, {label: 'Hoặc tạo thư mục mới', attr: {placeholder: 'Tên thư mục mới'}}) }}
+    </div>
+    {{ form_row(form.tagsText, {label: 'Tags', help: 'Cách nhau bằng dấu phẩy.'}) }}
+
+    {{ form_rest(form) }}
+
+    <div class="adm-form-actions">
+        <button type="submit" class="adm-btn adm-btn-primary">
+            <i class="fa fa-check" aria-hidden="true"></i> {{ button_label|default('Lưu thông tin') }}
+        </button>
+        {% if show_back is not defined or show_back %}
+            <a href="{{ path('admin_media_index') }}" class="adm-btn adm-btn-ghost">Quay lại thư viện</a>
+        {% else %}
+            <button type="button" class="adm-btn adm-btn-ghost" data-dismiss="modal">Huỷ</button>
+        {% endif %}
+    </div>
 {{ form_end(form) }}

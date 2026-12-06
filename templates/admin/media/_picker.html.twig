@@ -1,62 +1,81 @@
-<div class="media-picker" data-media-picker>
-    {{ form_start(upload_form, {
-        attr: {
-            class: 'media-picker-upload',
-            'data-media-picker-upload-form': '',
-            'data-picker-refresh-url': path('admin_media_picker', filters|merge({type: 'image'}))
-        }
-    }) }}
-        <div class="media-picker-upload-dropzone" data-media-picker-upload-dropzone>
-            <div class="media-dropzone-icon"><i class="fa fa-cloud-upload"></i></div>
-            <div>
-                <strong>Kéo thả ảnh mới vào đây</strong>
-                <span>Hoặc bấm chọn nhiều ảnh để upload mượt trực tiếp vào Media Library (không tải lại popup).</span>
-            </div>
+{# Nội dung popup chọn ảnh (giao diện admin v2). Giữ nguyên các data-* mà admin.js dùng. #}
+<div class="media-picker adm-picker" data-media-picker>
+    <form class="media-picker-filters adm-picker-filters" method="get" action="{{ path('admin_media_picker') }}" data-media-picker-filter role="search">
+        <div class="adm-picker-search">
+            <label for="adm-picker-q" class="sr-only">Tìm ảnh theo tên, alt, chú thích</label>
+            <i class="fa fa-search" aria-hidden="true"></i>
+            <input type="search" id="adm-picker-q" name="q" value="{{ filters.q }}" class="form-control" placeholder="Tìm ảnh theo tên, alt, chú thích…" autocomplete="off">
         </div>
-        <div class="media-picker-upload-controls">
-            <div class="media-upload-file-input">
-                {{ form_widget(upload_form.files) }}
-            </div>
-            {{ form_widget(upload_form.folder, { attr: { class: 'form-control' } }) }}
-            {{ form_widget(upload_form.newFolder, { attr: { class: 'form-control', placeholder: 'Folder mới' } }) }}
-            {{ form_widget(upload_form.tagsText, { attr: { class: 'form-control' } }) }}
-            <button type="submit" class="btn btn-success" data-media-picker-upload-submit>
-                <i class="fa fa-cloud-upload"></i> Upload
-            </button>
-        </div>
-        <div class="media-picker-upload-options" data-media-picker-auto-select-wrap>
-            <label class="media-picker-auto-select">
-                <input type="checkbox" checked data-media-picker-auto-select>
-                <span data-media-picker-auto-select-label>Tự động thêm ảnh vừa upload vào album</span>
-            </label>
-            <span class="media-picker-upload-hint">Tối đa 20 ảnh/lần · JPG, PNG, WebP</span>
-        </div>
-        <div class="media-picker-upload-preview" data-media-picker-upload-preview></div>
-        <div class="media-picker-upload-status" data-media-picker-upload-status aria-live="polite"></div>
-        {{ form_rest(upload_form) }}
-    {{ form_end(upload_form) }}
-
-    <form class="media-picker-filters" method="get" action="{{ path('admin_media_picker') }}" data-media-picker-filter>
-        <input type="text" name="q" value="{{ filters.q }}" class="form-control" placeholder="Tìm ảnh theo tên, alt, caption">
-        <select name="folder" class="form-control">
-            <option value="">Tất cả folder</option>
+        <label for="adm-picker-folder" class="sr-only">Thư mục</label>
+        <select id="adm-picker-folder" name="folder" class="form-control">
+            <option value="">Tất cả thư mục</option>
             {% for folder in folders %}
                 <option value="{{ folder.id }}" {{ filters.folder == folder.id ? 'selected' : '' }}>{{ folder.name }}</option>
             {% endfor %}
         </select>
-        <select name="tag" class="form-control">
+        <label for="adm-picker-tag" class="sr-only">Tag</label>
+        <select id="adm-picker-tag" name="tag" class="form-control">
             <option value="">Tất cả tag</option>
             {% for tag in tags %}
                 <option value="{{ tag.id }}" {{ filters.tag == tag.id ? 'selected' : '' }}>{{ tag.name }}</option>
             {% endfor %}
         </select>
-        <select name="alt" class="form-control">
-            <option value="">Tất cả alt</option>
+        <label for="adm-picker-alt" class="sr-only">Alt text</label>
+        <select id="adm-picker-alt" name="alt" class="form-control">
+            <option value="">Alt: tất cả</option>
             <option value="missing" {{ filters.alt == 'missing' ? 'selected' : '' }}>Thiếu alt</option>
         </select>
         <input type="hidden" name="type" value="image">
-        <button type="submit" class="btn btn-primary"><i class="fa fa-search"></i> Lọc</button>
+        <button type="submit" class="adm-btn adm-btn-secondary">Lọc</button>
     </form>
+
+    <details class="adm-picker-upload-panel">
+        <summary>
+            <i class="fa fa-cloud-upload" aria-hidden="true"></i>
+            <span>Tải ảnh mới lên</span>
+            <small>Tối đa 20 ảnh/lần · JPG, PNG, WebP</small>
+            <i class="fa fa-angle-down adm-picker-caret" aria-hidden="true"></i>
+        </summary>
+        {{ form_start(upload_form, {
+            attr: {
+                class: 'media-picker-upload',
+                'data-media-picker-upload-form': '',
+                'data-picker-refresh-url': path('admin_media_picker', filters|merge({type: 'image'}))
+            }
+        }) }}
+            <div class="media-picker-upload-dropzone" data-media-picker-upload-dropzone>
+                <div class="media-dropzone-icon"><i class="fa fa-cloud-upload" aria-hidden="true"></i></div>
+                <div>
+                    <strong>Kéo thả ảnh vào đây</strong>
+                    <span>Ảnh tải lên được thêm thẳng vào thư viện, không cần đóng popup.</span>
+                </div>
+            </div>
+            <div class="media-picker-upload-controls">
+                <div class="media-upload-file-input">
+                    <label for="{{ upload_form.files.vars.id }}" class="sr-only">Chọn ảnh</label>
+                    {{ form_widget(upload_form.files) }}
+                </div>
+                <label for="{{ upload_form.folder.vars.id }}" class="sr-only">Thư mục</label>
+                {{ form_widget(upload_form.folder, {attr: {class: 'form-control'}}) }}
+                <label for="{{ upload_form.newFolder.vars.id }}" class="sr-only">Thư mục mới</label>
+                {{ form_widget(upload_form.newFolder, {attr: {class: 'form-control', placeholder: 'Hoặc thư mục mới'}}) }}
+                <label for="{{ upload_form.tagsText.vars.id }}" class="sr-only">Tags</label>
+                {{ form_widget(upload_form.tagsText, {attr: {class: 'form-control', placeholder: 'Tags, cách nhau dấu phẩy'}}) }}
+                <button type="submit" class="adm-btn adm-btn-primary" data-media-picker-upload-submit>
+                    <i class="fa fa-cloud-upload" aria-hidden="true"></i> Tải lên
+                </button>
+            </div>
+            <div class="media-picker-upload-options" data-media-picker-auto-select-wrap>
+                <label class="media-picker-auto-select">
+                    <input type="checkbox" checked data-media-picker-auto-select>
+                    <span data-media-picker-auto-select-label>Tự động thêm ảnh vừa tải lên vào album</span>
+                </label>
+            </div>
+            <div class="media-picker-upload-preview" data-media-picker-upload-preview></div>
+            <div class="media-picker-upload-status" data-media-picker-upload-status aria-live="polite"></div>
+            {{ form_rest(upload_form) }}
+        {{ form_end(upload_form) }}
+    </details>
 
     <div class="media-picker-results" data-media-picker-results>
         {% include 'admin/media/_picker_results.html.twig' %}

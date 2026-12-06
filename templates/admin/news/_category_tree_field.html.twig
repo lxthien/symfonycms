@@ -2,7 +2,7 @@
     {% set primaryValue = form.categoryPrimary.vars.value|default('') %}
 
     <div class="form-group news-category-tree-field">
-        {{ form_label(form.category) }}
+        {{ form_label(form.category, 'Danh mục') }}
         {{ form_errors(form.category) }}
 
         <div class="news-category-tree"

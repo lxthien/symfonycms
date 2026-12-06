@@ -1,60 +1,85 @@
 {% extends 'admin/layout.html.twig' %}
 
+{% block title %}Sửa “{{ media.originalName }}” · {{ parent() }}{% endblock %}
+
 {% block body_id 'admin_media_edit' %}
 
+{% block body_class 'adm-v2' %}
+
 {% block main %}
-    <div class="content mt-3">
-        <div class="animated fadeIn">
-            <div class="row">
-                <div class="col-lg-4">
-                    <div class="card">
-                        <div class="card-header">
-                            <strong class="card-title">Preview</strong>
-                        </div>
-                        <div class="card-body">
-                            <div class="media-edit-preview">
-                                {% if media.isImage() %}
-                                    <img src="{{ asset(media.path) }}" alt="{{ media.alt ?: media.originalName }}">
-                                {% else %}
-                                    <span class="media-file-icon"><i class="fa fa-file-pdf-o"></i></span>
-                                {% endif %}
-                            </div>
-                            <dl class="media-meta-list">
-                                <dt>File</dt>
-                                <dd>{{ media.originalName }}</dd>
-                                <dt>URL</dt>
-                                <dd><code>{{ asset(media.path) }}</code></dd>
-                                <dt>Size</dt>
-                                <dd>{{ (media.size / 1024)|number_format(1) }} KB</dd>
-                                <dt>Kích thước</dt>
-                                <dd>{{ media.width and media.height ? media.width ~ 'x' ~ media.height : '-' }}</dd>
-                                <dt>WebP</dt>
-                                <dd>{{ media.webpPath ? 'Có' : 'Không' }}</dd>
-                            </dl>
-                            {{ include('admin/common/_delete_post_confirmation.html.twig', {id: 'Media' ~ media.id}) }}
-                            <form action="{{ path('admin_media_delete', {id: media.id}) }}" method="post" data-confirmation="true" id="delete-form">
-                                <input type="hidden" name="token" value="{{ csrf_token('delete') }}">
-                                <button type="submit" class="btn btn-danger" data-toggle="modal" data-target="#confirmationModalMedia{{ media.id }}">
-                                    <i class="fa fa-trash" aria-hidden="true"></i> Xóa media
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-8">
-                    <div class="card">
-                        <div class="card-header">
-                            <strong class="card-title">Sửa metadata</strong>
-                        </div>
-                        <div class="card-body">
-                            {{ include('admin/media/_form.html.twig', {
-                                form: form,
-                                button_label: 'Lưu media'
-                            }, with_context = false) }}
-                        </div>
-                    </div>
-                </div>
+    <div class="adm-page">
+        <nav aria-label="Đường dẫn">
+            <ol class="adm-crumbs">
+                <li><a href="{{ path('admin_media_index') }}">Thư viện media</a></li>
+                <li aria-current="page">{{ media.originalName }}</li>
+            </ol>
+        </nav>
+
+        <header class="adm-head">
+            <div>
+                <h1 class="adm-title">{{ media.originalName }}</h1>
+                <p class="adm-subtitle">
+                    {% if media.isImage() and not media.alt %}<span class="adm-status adm-status-warn">Thiếu alt</span>&nbsp;{% endif %}
+                    {{ media.mimeType }}{% if media.folder %} · thư mục {{ media.folder.name }}{% endif %}
+                </p>
             </div>
+            <div class="adm-head-actions">
+                <a href="{{ asset(media.path) }}" class="adm-btn adm-btn-secondary" target="_blank" rel="noopener">
+                    <i class="fa fa-external-link" aria-hidden="true"></i> Mở tệp gốc
+                </a>
+            </div>
+        </header>
+
+        <div class="adm-form-grid adm-media-edit-page">
+            <div class="adm-form-main">
+                <section class="adm-section" aria-labelledby="sec-media-info">
+                    <div class="adm-section-head">
+                        <h2 id="sec-media-info">Thông tin ảnh</h2>
+                        <p>Alt text và chú thích được dùng khi ảnh chèn vào bài viết, trang và album.</p>
+                    </div>
+                    <div class="adm-section-body">
+                        {{ include('admin/media/_form.html.twig', {
+                            form: form,
+                            button_label: 'Lưu thông tin'
+                        }, with_context = false) }}
+                    </div>
+                </section>
+            </div>
+
+            <aside class="adm-form-side" aria-label="Xem trước và thao tác">
+                <section class="adm-section" aria-labelledby="sec-media-preview">
+                    <div class="adm-section-head">
+                        <h2 id="sec-media-preview">Xem trước</h2>
+                    </div>
+                    <div class="adm-section-body">
+                        {{ include('admin/media/_media_meta.html.twig', {media: media}, with_context = false) }}
+                    </div>
+                </section>
+
+                <section class="adm-section" aria-labelledby="sec-media-danger">
+                    <div class="adm-section-head">
+                        <h2 id="sec-media-danger">Xoá media</h2>
+                    </div>
+                    <div class="adm-danger-zone">
+                        <p>Tệp bị xoá khỏi máy chủ; nội dung nào đang chèn trực tiếp đường dẫn tệp này sẽ hiện ảnh lỗi.</p>
+                        <form action="{{ path('admin_media_delete', {id: media.id}) }}"
+                              method="post"
+                              data-confirmation="true"
+                              data-confirm-target="#adm-delete-modal"
+                              data-confirm-name="{{ media.originalName }}">
+                            <input type="hidden" name="token" value="{{ csrf_token('delete') }}">
+                            <button type="submit" class="adm-btn adm-btn-danger-quiet adm-btn-block">
+                                <i class="fa fa-trash-o" aria-hidden="true"></i> Xoá media
+                            </button>
+                        </form>
+                    </div>
+                </section>
+            </aside>
         </div>
     </div>
+
+    {{ include('admin/common/_adm_confirm_modal.html.twig', {
+        noun: 'tệp',
+        description: 'Tệp sẽ bị xoá vĩnh viễn khỏi thư viện và máy chủ, không thể khôi phục.',
+    }, with_context = false) }}
 {% endblock %}

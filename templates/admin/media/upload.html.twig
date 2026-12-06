@@ -1,32 +1,57 @@
 {% extends 'admin/layout.html.twig' %}
 
+{% block title %}Tải media lên · {{ parent() }}{% endblock %}
+
 {% block body_id 'admin_media_upload' %}
 
-{% block main %}
-    <div class="content mt-3">
-        <div class="animated fadeIn">
-            <div class="row">
-                <div class="col-lg-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <strong class="card-title">Upload media</strong>
-                        </div>
-                        <div class="card-body">
-                            <div class="media-dropzone" data-media-dropzone data-file-input="#media_upload_files">
-                                <div class="media-dropzone-icon"><i class="fa fa-cloud-upload"></i></div>
-                                <strong>Kéo thả ảnh/file vào đây</strong>
-                                <span>hoặc bấm chọn file bên dưới. Hỗ trợ JPG, PNG, GIF, WebP, PDF.</span>
-                            </div>
-                            <div class="media-upload-preview" data-media-upload-preview></div>
+{% block body_class 'adm-v2' %}
 
-                            {{ include('admin/media/_form.html.twig', {
-                                form: form,
-                                button_label: 'Upload'
-                            }, with_context = false) }}
-                        </div>
-                    </div>
-                </div>
+{% block main %}
+    <div class="adm-page">
+        <nav aria-label="Đường dẫn">
+            <ol class="adm-crumbs">
+                <li><a href="{{ path('admin_media_index') }}">Thư viện media</a></li>
+                <li aria-current="page">Tải lên</li>
+            </ol>
+        </nav>
+
+        <header class="adm-head">
+            <div>
+                <h1 class="adm-title">Tải media lên</h1>
+                <p class="adm-subtitle">Ảnh được tạo sẵn bản thu nhỏ và lưu vào thư viện để dùng lại ở mọi nơi.</p>
             </div>
-        </div>
+        </header>
+
+        <section class="adm-section adm-media-upload-page" aria-labelledby="sec-upload">
+            <div class="adm-section-head">
+                <h2 id="sec-upload">Chọn tệp</h2>
+            </div>
+            <div class="adm-section-body">
+                {{ form_start(form, {attr: {'data-media-upload-form': ''}}) }}
+                    <div class="media-dropzone" data-media-dropzone data-file-input="#{{ form.files.vars.id }}">
+                        <div class="media-dropzone-icon"><i class="fa fa-cloud-upload" aria-hidden="true"></i></div>
+                        <strong>Kéo thả ảnh hoặc PDF vào đây</strong>
+                        <span>hoặc chọn tệp bên dưới · JPG, PNG, GIF, WebP, PDF</span>
+                    </div>
+                    <div class="media-upload-preview" data-media-upload-preview></div>
+                    <div class="media-upload-status" data-media-upload-status aria-live="polite"></div>
+
+                    {{ form_row(form.files, {label: 'Chọn tệp'}) }}
+                    <div class="adm-field-row">
+                        {{ form_row(form.folder, {label: 'Thư mục'}) }}
+                        {{ form_row(form.newFolder, {label: 'Hoặc tạo thư mục mới', attr: {placeholder: 'Tên thư mục mới'}}) }}
+                    </div>
+                    {{ form_row(form.tagsText, {label: 'Tags', help: 'Cách nhau bằng dấu phẩy.'}) }}
+                    {{ form_rest(form) }}
+
+                    <div class="adm-form-actions">
+                        <button type="submit" class="adm-btn adm-btn-primary" data-media-upload-submit>
+                            <i class="fa fa-cloud-upload" aria-hidden="true"></i> Tải lên
+                        </button>
+                        <a href="{{ path('admin_media_index') }}" class="adm-btn adm-btn-ghost">Quay lại thư viện</a>
+                    </div>
+                {{ form_end(form) }}
+            </div>
+        </section>
     </div>
 {% endblock %}

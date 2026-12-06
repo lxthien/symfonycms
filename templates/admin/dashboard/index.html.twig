@@ -1,425 +1,297 @@
 {% extends 'admin/layout.html.twig' %}
 
+{% block title %}Tổng quan · {{ parent() }}{% endblock %}
+
 {% block body_id 'admin_dashboard_index' %}
 
+{% block body_class 'adm-v2' %}
+
 {% block main %}
-    <div class="content mt-3">
-        <div class="animated fadeIn">
-            <div class="row">
-                <div class="col-sm-6 col-lg-3">
-                    <div class="card text-white bg-flat-color-1 dashboard-kpi">
-                        <div class="card-body">
-                            <div class="stat-widget-one">
-                                <div class="stat-icon dib">
-                                    <i class="fa fa-newspaper-o text-light"></i>
-                                </div>
-                                <div class="stat-content dib">
-                                    <h4 class="mb-0">
-                                        <span class="count">{{ stats.postCount }}</span>
-                                    </h4>
-                                    <p class="text-light">Bài viết</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+    {% set canContent = is_granted('CMS_CONTENT_VIEW') %}
+    {% set canMedia = is_granted('CMS_MEDIA_MANAGE') %}
+    {% set canComment = is_granted('CMS_COMMENT_MANAGE') %}
+    {% set canContact = is_granted('CMS_CONTACT_MANAGE') %}
+    {% set views30 = dashboardCharts.views.views|default([])|reduce((carry, v) => carry + v, 0) %}
+    {% set newPosts30 = dashboardCharts.posts.daily|default([])|reduce((carry, v) => carry + v, 0) %}
+    {% set comments30 = dashboardCharts.comments.total|default([])|reduce((carry, v) => carry + v, 0) %}
+    {% set maxViews = topPosts|length ? max(1, (topPosts|first).viewCounts) : 1 %}
+    {% set seoScore = stats.averageSeoScore %}
+    {% set seoTone = seoScore >= 80 ? 'ok' : (seoScore >= 60 ? 'warn' : 'danger') %}
 
-                <div class="col-sm-6 col-lg-3">
-                    <div class="card text-white bg-flat-color-2 dashboard-kpi">
-                        <div class="card-body">
-                            <div class="stat-widget-one">
-                                <div class="stat-icon dib">
-                                    <i class="fa fa-pencil-square-o text-light"></i>
-                                </div>
-                                <div class="stat-content dib">
-                                    <h4 class="mb-0">
-                                        <span class="count">{{ stats.draftPostCount }}</span>
-                                    </h4>
-                                    <p class="text-light">Bài nháp / đang tắt</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-sm-6 col-lg-3">
-                    <div class="card text-white bg-flat-color-3 dashboard-kpi">
-                        <div class="card-body">
-                            <div class="stat-widget-one">
-                                <div class="stat-icon dib">
-                                    <i class="fa fa-comments-o text-light"></i>
-                                </div>
-                                <div class="stat-content dib">
-                                    <h4 class="mb-0">
-                                        <span class="count">{{ stats.pendingCommentCount }}</span>
-                                    </h4>
-                                    <p class="text-light">Comment chờ duyệt</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-sm-6 col-lg-3">
-                    <div class="card text-white bg-flat-color-4 dashboard-kpi">
-                        <div class="card-body">
-                            <div class="stat-widget-one">
-                                <div class="stat-icon dib">
-                                    <i class="fa fa-address-book-o text-light"></i>
-                                </div>
-                                <div class="stat-content dib">
-                                    <h4 class="mb-0">
-                                        <span class="count">{{ stats.newLeadCount }}</span>
-                                    </h4>
-                                    <p class="text-light">Lead mới 7 ngày</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+    <div class="adm-page adm-dash">
+        <header class="adm-head">
+            <div>
+                <h1 class="adm-title">Tổng quan</h1>
+                <p class="adm-subtitle">
+                    {{ 'now'|date('d/m/Y', 'Asia/Ho_Chi_Minh') }} · nội dung, khách hàng và sức khoẻ SEO của website
+                </p>
             </div>
-
-            <div class="row">
-                <div class="col-xl-3 col-lg-6">
-                    <div class="card dashboard-mini-card">
-                        <div class="card-body">
-                            <div class="stat-widget-one">
-                                <div class="stat-icon dib">
-                                    <i class="ti-files text-primary border-primary"></i>
-                                </div>
-                                <div class="stat-content dib">
-                                    <div class="stat-text">Trang tĩnh</div>
-                                    <div class="stat-digit">{{ stats.pageCount }}</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-xl-3 col-lg-6">
-                    <div class="card dashboard-mini-card">
-                        <div class="card-body">
-                            <div class="stat-widget-one">
-                                <div class="stat-icon dib">
-                                    <i class="ti-folder text-success border-success"></i>
-                                </div>
-                                <div class="stat-content dib">
-                                    <div class="stat-text">Danh mục</div>
-                                    <div class="stat-digit">{{ stats.categoryCount }}</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-xl-3 col-lg-6">
-                    <div class="card dashboard-mini-card">
-                        <div class="card-body">
-                            <div class="stat-widget-one">
-                                <div class="stat-icon dib">
-                                    <i class="ti-alert text-warning border-warning"></i>
-                                </div>
-                                <div class="stat-content dib">
-                                    <div class="stat-text">Lỗi SEO cần xử lý</div>
-                                    <div class="stat-digit">{{ stats.seoIssueCount }}</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-xl-3 col-lg-6">
-                    <div class="card dashboard-mini-card dashboard-index-card">
-                        <div class="card-body">
-                            <div class="stat-widget-one">
-                                <div class="stat-icon dib">
-                                    <i class="ti-dashboard text-danger border-danger"></i>
-                                </div>
-                                <div class="stat-content dib">
-                                    <div class="stat-text">Điểm SEO TB</div>
-                                    <div class="stat-digit">{{ stats.averageSeoScore }}/100</div>
-                                </div>
-                            </div>
-                            <div class="progress progress-xs mt-3" style="height: 5px;">
-                                <div class="progress-bar bg-success" role="progressbar" style="width: {{ stats.averageSeoScore }}%;" aria-valuenow="{{ stats.averageSeoScore }}" aria-valuemin="0" aria-valuemax="100"></div>
-                            </div>
-                            <small class="text-muted">{{ stats.recentPublishedCount }} nội dung mới trong 30 ngày</small>
-                        </div>
-                    </div>
-                </div>
+            <div class="adm-head-actions">
+                {% if canMedia %}
+                    <a href="{{ path('admin_media_upload') }}" class="adm-btn adm-btn-secondary">
+                        <i class="fa fa-cloud-upload" aria-hidden="true"></i> Tải ảnh lên
+                    </a>
+                {% endif %}
+                {% if canContent %}
+                    <a href="{{ path('admin_news_new') }}" class="adm-btn adm-btn-primary">
+                        <i class="fa fa-plus" aria-hidden="true"></i> Viết bài mới
+                    </a>
+                {% endif %}
             </div>
+        </header>
 
-            <script type="application/json" id="dashboard-chart-data">{{ dashboardCharts|json_encode|raw }}</script>
+        <section aria-label="Chỉ số chính">
+            <ul class="adm-kpis">
+                <li class="adm-kpi">
+                    <a class="adm-kpi-link" href="{{ canContent ? path('admin_news_index', {status: 'published'}) : '#' }}">
+                        <span class="adm-kpi-label">Bài viết đã xuất bản</span>
+                        <span class="adm-kpi-value">{{ stats.publishedPostCount|number_format(0, ',', '.') }}</span>
+                        <span class="adm-kpi-note">trên tổng {{ stats.postCount|number_format(0, ',', '.') }} bài · {{ stats.draftPostCount }} bản nháp</span>
+                    </a>
+                </li>
+                <li class="adm-kpi">
+                    <a class="adm-kpi-link" href="{{ canContact ? path('admin_contact_index') : '#' }}">
+                        <span class="adm-kpi-label">Yêu cầu liên hệ mới</span>
+                        <span class="adm-kpi-value">{{ stats.newLeadCount }}</span>
+                        <span class="adm-kpi-note">trong 7 ngày gần nhất</span>
+                    </a>
+                </li>
+                <li class="adm-kpi{{ stats.pendingCommentCount > 0 ? ' is-attention' : '' }}">
+                    <a class="adm-kpi-link" href="{{ canComment ? path('admin_comment_index', {status: 'pending'}) : '#' }}">
+                        <span class="adm-kpi-label">Bình luận chờ duyệt</span>
+                        <span class="adm-kpi-value">{{ stats.pendingCommentCount }}</span>
+                        <span class="adm-kpi-note">
+                            {% if stats.pendingCommentCount > 0 %}
+                                <i class="fa fa-exclamation-circle" aria-hidden="true"></i> cần duyệt để hiển thị
+                            {% else %}
+                                đã xử lý hết
+                            {% endif %}
+                        </span>
+                    </a>
+                </li>
+                <li class="adm-kpi">
+                    <div class="adm-kpi-link">
+                        <span class="adm-kpi-label">Điểm SEO trung bình</span>
+                        <span class="adm-kpi-value">{{ seoScore }}<small>/100</small></span>
+                        <span class="adm-meter adm-meter-{{ seoTone }}" role="meter" aria-valuenow="{{ seoScore }}" aria-valuemin="0" aria-valuemax="100" aria-label="Điểm SEO trung bình {{ seoScore }}/100">
+                            <span style="width: {{ min(100, max(0, seoScore)) }}%"></span>
+                        </span>
+                        <span class="adm-kpi-note">{{ stats.seoIssueCount }} bài cần cải thiện</span>
+                    </div>
+                </li>
+            </ul>
 
-            <div class="row dashboard-chart-row">
-                <div class="col-xl-6">
-                    <div class="card dashboard-chart-card">
-                        <div class="card-header">
-                            <strong class="card-title">Lượt xem 30 ngày</strong>
-                        </div>
-                        <div class="card-body">
-                            <div class="dashboard-chart-wrap">
-                                <canvas id="dashboardViewsChart"></canvas>
-                            </div>
-                        </div>
+            <dl class="adm-dash-strip">
+                <div><dt>Trang tĩnh</dt><dd>{{ stats.pageCount }}</dd></div>
+                <div><dt>Danh mục</dt><dd>{{ stats.categoryCount }}</dd></div>
+                <div><dt>Nội dung mới (30 ngày)</dt><dd>{{ stats.recentPublishedCount }}</dd></div>
+                <div><dt>Lượt xem (30 ngày)</dt><dd>{{ views30|number_format(0, ',', '.') }}</dd></div>
+            </dl>
+        </section>
+
+        <script type="application/json" id="dashboard-chart-data">{{ dashboardCharts|json_encode|raw }}</script>
+
+        <div class="adm-dash-grid">
+            <section class="adm-section adm-dash-span-2" aria-labelledby="dash-views">
+                <div class="adm-section-head adm-dash-head">
+                    <div>
+                        <h2 id="dash-views">Lượt xem 30 ngày</h2>
+                        <p>Tổng {{ views30|number_format(0, ',', '.') }} lượt xem bài viết</p>
                     </div>
                 </div>
-
-                <div class="col-xl-6">
-                    <div class="card dashboard-chart-card">
-                        <div class="card-header">
-                            <strong class="card-title">Top bài viết theo lượt xem</strong>
-                        </div>
-                        <div class="card-body">
-                            <div class="dashboard-chart-wrap">
-                                <canvas id="dashboardTopPostsChart"></canvas>
-                            </div>
-                        </div>
+                <div class="adm-section-body">
+                    <div class="adm-chart">
+                        <canvas id="dashboardViewsChart" role="img" aria-label="Biểu đồ lượt xem theo ngày trong 30 ngày, tổng {{ views30 }} lượt"></canvas>
                     </div>
                 </div>
-            </div>
+            </section>
 
-            <div class="row dashboard-chart-row">
-                <div class="col-xl-8">
-                    <div class="card dashboard-chart-card">
-                        <div class="card-header">
-                            <strong class="card-title">Tăng trưởng bài viết online</strong>
-                        </div>
-                        <div class="card-body">
-                            <div class="dashboard-chart-wrap">
-                                <canvas id="dashboardPostGrowthChart"></canvas>
-                            </div>
-                        </div>
+            <section class="adm-section" aria-labelledby="dash-todo">
+                <div class="adm-section-head adm-dash-head">
+                    <div>
+                        <h2 id="dash-todo">Việc cần xử lý</h2>
+                        <p>Bài chờ duyệt và bài đã đặt lịch đăng</p>
                     </div>
                 </div>
+                <div class="adm-section-body adm-dash-todo">
+                    <h3 class="adm-dash-subhead">
+                        Chờ duyệt <span class="adm-count">{{ pendingPosts|length }}</span>
+                        {% if canContent %}<a href="{{ path('admin_news_index', {status: 'pending_review'}) }}">Xem tất cả</a>{% endif %}
+                    </h3>
+                    {% if pendingPosts|length %}
+                        <ul class="adm-dash-list">
+                            {% for post in pendingPosts %}
+                                <li>
+                                    <a href="{{ path('admin_news_edit', {id: post.id}) }}">{{ post.title }}</a>
+                                    <span class="adm-date">{{ post.updatedAt|date('d/m/Y', 'Asia/Ho_Chi_Minh') }}</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="adm-dash-empty">Không có bài nào chờ duyệt.</p>
+                    {% endif %}
 
-                <div class="col-xl-4">
-                    <div class="card dashboard-chart-card">
-                        <div class="card-header">
-                            <strong class="card-title">Xu hướng bình luận</strong>
-                        </div>
-                        <div class="card-body">
-                            <div class="dashboard-chart-wrap">
-                                <canvas id="dashboardCommentTrendChart"></canvas>
-                            </div>
-                        </div>
+                    <h3 class="adm-dash-subhead">
+                        Đặt lịch đăng <span class="adm-count">{{ scheduledPosts|length }}</span>
+                        {% if canContent %}<a href="{{ path('admin_news_index', {status: 'scheduled'}) }}">Xem tất cả</a>{% endif %}
+                    </h3>
+                    {% if scheduledPosts|length %}
+                        <ul class="adm-dash-list">
+                            {% for post in scheduledPosts %}
+                                <li>
+                                    <a href="{{ path('admin_news_edit', {id: post.id}) }}">{{ post.title }}</a>
+                                    <span class="adm-date">{{ post.scheduledAt ? post.scheduledAt|date('H:i d/m/Y', 'Asia/Ho_Chi_Minh') : '—' }}</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="adm-dash-empty">Không có bài nào đang đặt lịch.</p>
+                    {% endif %}
+                </div>
+            </section>
+
+            <section class="adm-section adm-dash-span-2" aria-labelledby="dash-posts">
+                <div class="adm-section-head adm-dash-head">
+                    <div>
+                        <h2 id="dash-posts">Bài viết mới xuất bản</h2>
+                        <p>{{ newPosts30 }} bài trong 30 ngày · tổng {{ (dashboardCharts.posts.cumulative|default([0])|last)|number_format(0, ',', '.') }} bài đang online</p>
                     </div>
                 </div>
-            </div>
-
-            <div class="row">
-                <div class="col-xl-6">
-                    <div class="card border-warning">
-                        <div class="card-header bg-warning">
-                            <strong class="card-title text-light"><i class="fa fa-clock-o"></i> Bài viết chờ duyệt</strong>
-                            <a class="pull-right text-light" href="{{ path('admin_news_index', {'status': 'pending_review'}) }}">Xem tất cả</a>
-                        </div>
-                        <div class="card-body p-0">
-                            <div class="table-responsive">
-                                <table class="table table-striped mb-0">
-                                    <thead>
-                                        <tr>
-                                            <th>Bài viết</th>
-                                            <th class="text-center">Cập nhật</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {% for post in pendingPosts %}
-                                            <tr>
-                                                <td>
-                                                    <a href="{{ path('admin_news_edit', {id: post.id}) }}">{{ post.title }}</a>
-                                                </td>
-                                                <td class="text-center">{{ post.updatedAt|localizeddate('short', 'none', null, 'Asia/Ho_Chi_Minh', 'd/M/YYYY') }}</td>
-                                            </tr>
-                                        {% else %}
-                                            <tr>
-                                                <td colspan="2" class="text-center text-muted py-3">Không có bài viết nào chờ duyệt.</td>
-                                            </tr>
-                                        {% endfor %}
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
+                <div class="adm-section-body">
+                    <div class="adm-chart">
+                        <canvas id="dashboardPostGrowthChart" role="img" aria-label="Biểu đồ số bài viết mới xuất bản mỗi ngày trong 30 ngày, tổng {{ newPosts30 }} bài"></canvas>
                     </div>
                 </div>
+            </section>
 
-                <div class="col-xl-6">
-                    <div class="card border-info">
-                        <div class="card-header bg-info">
-                            <strong class="card-title text-light"><i class="fa fa-calendar"></i> Bài viết đang đặt lịch</strong>
-                            <a class="pull-right text-light" href="{{ path('admin_news_index', {'status': 'scheduled'}) }}">Xem tất cả</a>
-                        </div>
-                        <div class="card-body p-0">
-                            <div class="table-responsive">
-                                <table class="table table-striped mb-0">
-                                    <thead>
-                                        <tr>
-                                            <th>Bài viết</th>
-                                            <th class="text-center">Ngày đăng (dự kiến)</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {% for post in scheduledPosts %}
-                                            <tr>
-                                                <td>
-                                                    <a href="{{ path('admin_news_edit', {id: post.id}) }}">{{ post.title }}</a>
-                                                </td>
-                                                <td class="text-center">{{ post.scheduledAt|localizeddate('short', 'short', null, 'Asia/Ho_Chi_Minh', 'd/M/YYYY HH:mm') }}</td>
-                                            </tr>
-                                        {% else %}
-                                            <tr>
-                                                <td colspan="2" class="text-center text-muted py-3">Không có bài viết nào đang đặt lịch.</td>
-                                            </tr>
-                                        {% endfor %}
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
+            <section class="adm-section" aria-labelledby="dash-comments">
+                <div class="adm-section-head adm-dash-head">
+                    <div>
+                        <h2 id="dash-comments">Bình luận 30 ngày</h2>
+                        <p>{{ comments30 }} bình luận mới</p>
                     </div>
                 </div>
-            </div>
-
-            <div class="row">
-                <div class="col-xl-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <strong class="card-title">Top bài viết theo lượt xem</strong>
-                            <a class="pull-right" href="{{ path('admin_news_index') }}">Quản lý bài viết</a>
-                        </div>
-                        <div class="card-body">
-                            <div class="table-responsive">
-                            <table class="table table-striped table-bordered dashboard-table">
-                                <thead>
-                                    <tr>
-                                        <th class="dashboard-table-title">Bài viết</th>
-                                        <th class="dashboard-table-number text-center">Lượt xem</th>
-                                        <th class="dashboard-table-date text-center">Cập nhật</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {% for post in topPosts %}
-                                        <tr>
-                                            <td>
-                                                <a href="{{ path('admin_news_edit', {id: post.id}) }}">{{ post.title }}</a>
-                                                <small class="d-block text-muted">
-                                                    <a href="{{ path('news_show', {slug: post.url}) }}" target="_blank">{{ post.url }}.html</a>
-                                                </small>
-                                            </td>
-                                            <td class="text-center">{{ post.viewCounts|number_format(0, '.', ',') }}</td>
-                                            <td class="text-center">{{ post.updatedAt|localizeddate('medium', 'none', null, 'Asia/Ho_Chi_Minh', 'd/M/YYYY') }}</td>
-                                        </tr>
-                                    {% else %}
-                                        <tr>
-                                            <td colspan="3" class="text-center text-muted">Chưa có bài viết đã xuất bản.</td>
-                                        </tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
-                            </div>
-                        </div>
+                <div class="adm-section-body">
+                    <div class="adm-chart">
+                        <canvas id="dashboardCommentTrendChart" role="img" aria-label="Biểu đồ bình luận mới và bình luận đã duyệt theo ngày, tổng {{ comments30 }} bình luận"></canvas>
                     </div>
                 </div>
-            </div>
-
-            <div class="row">
-                <div class="col-xl-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <strong class="card-title">Lead mới nhất</strong>
-                            <a class="pull-right" href="{{ path('admin_contact_index') }}">Xem tất cả</a>
-                        </div>
-                        <div class="card-body">
-                            <div class="table-responsive">
-                            <table class="table table-striped table-bordered dashboard-table">
-                                <thead>
-                                    <tr>
-                                        <th class="dashboard-table-contact-name">Khách hàng</th>
-                                        <th class="dashboard-table-contact">Liên hệ</th>
-                                        <th class="dashboard-table-date">Ngày gửi</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {% for lead in recentLeads %}
-                                        <tr>
-                                            <td>
-                                                <strong>{{ lead.name }}</strong>
-                                                {% if lead.title %}
-                                                    <small class="d-block text-muted">{{ lead.title }}</small>
-                                                {% endif %}
-                                            </td>
-                                            <td>
-                                                {% if lead.phone %}
-                                                    <a href="tel:{{ lead.phone }}">{{ lead.phone }}</a><br>
-                                                {% endif %}
-                                                <a href="mailto:{{ lead.email }}">{{ lead.email }}</a>
-                                            </td>
-                                            <td>{{ lead.createdAt|localizeddate('medium', 'none', null, 'Asia/Ho_Chi_Minh', 'd/M/YYYY') }}</td>
-                                        </tr>
-                                    {% else %}
-                                        <tr>
-                                            <td colspan="3" class="text-center text-muted">Chưa có lead nào.</td>
-                                        </tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="row">
-                <div class="col-xl-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <strong class="card-title">Lỗi SEO cần xử lý</strong>
-                            <span class="badge badge-warning pull-right">{{ stats.seoIssueCount }}</span>
-                        </div>
-                        <div class="card-body">
-                            <div class="table-responsive">
-                            <table class="table table-striped table-bordered dashboard-table">
-                                <thead>
-                                    <tr>
-                                        <th class="dashboard-table-title">Bài viết</th>
-                                        <th class="dashboard-table-score text-center">Điểm SEO</th>
-                                        <th class="dashboard-table-issues">Vấn đề</th>
-                                        <th class="dashboard-table-date text-center">Cập nhật</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {% for item in seoIssues %}
-                                        <tr>
-                                            <td>
-                                                <a href="{{ path('admin_news_edit', {id: item.post.id}) }}">{{ item.post.title }}</a>
-                                                <small class="d-block text-muted">{{ item.post.url }}.html</small>
-                                            </td>
-                                            <td class="text-center">
-                                                {% set scoreClass = item.score >= 90 ? 'success' : (item.score >= 80 ? 'primary' : (item.score >= 60 ? 'warning' : 'danger')) %}
-                                                <span class="badge badge-{{ scoreClass }}">{{ item.score }}/100</span>
-                                                <small class="d-block text-muted">{{ item.status }}</small>
-                                            </td>
-                                            <td>
-                                                {% for reason in item.reasons %}
-                                                    <span class="badge badge-danger">{{ reason }}</span>
-                                                {% endfor %}
-                                                {% for recommendation in item.recommendations %}
-                                                    <span class="badge badge-warning">{{ recommendation }}</span>
-                                                {% endfor %}
-                                            </td>
-                                            <td class="text-center">{{ item.post.updatedAt|localizeddate('medium', 'none', null, 'Asia/Ho_Chi_Minh', 'd/M/YYYY') }}</td>
-                                        </tr>
-                                    {% else %}
-                                        <tr>
-                                            <td colspan="4" class="text-center text-muted">Không phát hiện lỗi SEO cơ bản trong bài đã xuất bản.</td>
-                                        </tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            </section>
         </div>
+
+        <div class="adm-dash-grid adm-dash-grid-even">
+            <section class="adm-section" aria-labelledby="dash-top">
+                <div class="adm-section-head adm-dash-head">
+                    <div>
+                        <h2 id="dash-top">Bài viết xem nhiều nhất</h2>
+                        <p>Xếp theo tổng lượt xem</p>
+                    </div>
+                    {% if canContent %}<a href="{{ path('admin_news_index') }}" class="adm-btn adm-btn-ghost adm-btn-sm">Quản lý bài viết</a>{% endif %}
+                </div>
+                {% if topPosts|length %}
+                    <ol class="adm-rank">
+                        {% for post in topPosts %}
+                            <li>
+                                <span class="adm-rank-no">{{ loop.index }}</span>
+                                <div class="adm-rank-main">
+                                    <a href="{{ path('admin_news_edit', {id: post.id}) }}" class="adm-rank-title">{{ post.title }}</a>
+                                    <span class="adm-rank-bar" aria-hidden="true"><span style="width: {{ (post.viewCounts / maxViews * 100)|round(1) }}%"></span></span>
+                                </div>
+                                <span class="adm-rank-value">{{ post.viewCounts|number_format(0, ',', '.') }}<small> lượt</small></span>
+                                <a href="{{ path('news_show', {slug: post.url}) }}" class="adm-icon-btn" target="_blank" rel="noopener" title="Xem trên website" aria-label="Xem “{{ post.title }}” trên website (tab mới)">
+                                    <i class="fa fa-external-link" aria-hidden="true"></i>
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ol>
+                {% else %}
+                    <p class="adm-dash-empty adm-section-body">Chưa có bài viết đã xuất bản.</p>
+                {% endif %}
+            </section>
+
+            <section class="adm-section" aria-labelledby="dash-leads">
+                <div class="adm-section-head adm-dash-head">
+                    <div>
+                        <h2 id="dash-leads">Liên hệ mới nhất</h2>
+                        <p>Khách gửi yêu cầu qua form trên website</p>
+                    </div>
+                    {% if canContact %}<a href="{{ path('admin_contact_index') }}" class="adm-btn adm-btn-ghost adm-btn-sm">Xem tất cả</a>{% endif %}
+                </div>
+                {% if recentLeads|length %}
+                    <ul class="adm-leads">
+                        {% for lead in recentLeads %}
+                            <li>
+                                <span class="adm-lead-avatar" aria-hidden="true">{{ lead.name|default('?')|trim|first|upper }}</span>
+                                <div class="adm-lead-main">
+                                    <strong>{{ lead.name }}</strong>
+                                    {% if lead.title %}<span class="adm-lead-topic">{{ lead.title }}</span>{% endif %}
+                                    <span class="adm-lead-contact">
+                                        {% if lead.phone %}<a href="tel:{{ lead.phone }}"><i class="fa fa-phone" aria-hidden="true"></i> {{ lead.phone }}</a>{% endif %}
+                                        {% if lead.email %}<a href="mailto:{{ lead.email }}"><i class="fa fa-envelope-o" aria-hidden="true"></i> {{ lead.email }}</a>{% endif %}
+                                    </span>
+                                </div>
+                                <span class="adm-date">{{ lead.createdAt|date('d/m/Y', 'Asia/Ho_Chi_Minh') }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="adm-dash-empty adm-section-body">Chưa có yêu cầu liên hệ nào.</p>
+                {% endif %}
+            </section>
+        </div>
+
+        <section class="adm-section" aria-labelledby="dash-seo">
+            <div class="adm-section-head adm-dash-head">
+                <div>
+                    <h2 id="dash-seo">Bài viết cần cải thiện SEO <span class="adm-count">{{ stats.seoIssueCount }}</span></h2>
+                    <p>Bài đã xuất bản có điểm dưới 80 hoặc thiếu yếu tố cơ bản{% if seoIssues|length < stats.seoIssueCount %} · đang hiện {{ seoIssues|length }} bài điểm thấp nhất{% endif %}</p>
+                </div>
+            </div>
+            {% if seoIssues|length %}
+                <div class="adm-table-scroll">
+                    <table class="adm-table adm-table-seo">
+                        <colgroup>
+                            <col class="col-name">
+                            <col class="col-score">
+                            <col class="col-issues">
+                            <col class="col-date">
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th scope="col">Bài viết</th>
+                                <th scope="col">Điểm</th>
+                                <th scope="col">Cần sửa</th>
+                                <th scope="col">Cập nhật</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in seoIssues %}
+                                {% set tone = item.score >= 80 ? 'on' : (item.score >= 60 ? 'warn' : 'danger') %}
+                                <tr>
+                                    <td>
+                                        <a href="{{ path('admin_news_edit', {id: item.post.id}) }}" class="adm-post-title">{{ item.post.title }}</a>
+                                        <span class="adm-url">/{{ item.post.url }}.html</span>
+                                    </td>
+                                    <td><span class="adm-status adm-status-{{ tone }}">{{ item.score }} · {{ item.status }}</span></td>
+                                    <td>
+                                        <ul class="adm-issue-list">
+                                            {% for reason in item.reasons %}
+                                                <li class="is-critical">{{ reason }}</li>
+                                            {% endfor %}
+                                            {% for recommendation in item.recommendations %}
+                                                <li>{{ recommendation }}</li>
+                                            {% endfor %}
+                                        </ul>
+                                    </td>
+                                    <td><span class="adm-date">{{ item.post.updatedAt|date('d/m/Y', 'Asia/Ho_Chi_Minh') }}</span></td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="adm-dash-empty adm-section-body">Không phát hiện lỗi SEO cơ bản trong bài đã xuất bản.</p>
+            {% endif %}
+        </section>
     </div>
 {% endblock %}

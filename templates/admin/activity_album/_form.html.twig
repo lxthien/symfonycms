@@ -116,7 +116,7 @@
                     data-picker-mode="multiple"
                     data-album-input="#{{ form.albumItems.vars.id }}"
                     data-album-grid="[data-media-album-grid]">
-                <i class="fa fa-plus"></i> Upload / Chọn nhiều ảnh từ Media Library
+                <i class="fa fa-plus"></i> Upload / Chọn nhiều ảnh từ thư viện media
             </button>
         </div>
         <p class="text-muted">Mẹo: Bấm nút trên để kéo thả upload nhiều ảnh cùng lúc (tự động thêm ngay vào album), sau đó kéo thả các khung ảnh bên dưới để sắp xếp thứ tự hoặc nhập chú thích riêng cho từng ảnh.</p>
@@ -140,18 +140,4 @@
     </div>
 {{ form_end(form) }}
 
-<div class="modal fade media-picker-modal" id="mediaPickerModal" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog modal-lg" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-                <h4 class="modal-title">Chọn hoặc upload ảnh từ Media Library</h4>
-            </div>
-            <div class="modal-body" data-media-picker-content>
-                <div class="text-center text-muted" style="padding: 36px 0;">Đang tải Media Library...</div>
-            </div>
-        </div>
-    </div>
-</div>
+{{ include('admin/media/_picker_modal.html.twig') }}

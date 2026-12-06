@@ -1,0 +1,31 @@
+{#
+    Modal xác nhận dùng chung cho giao diện admin v2.
+    Kết nối qua form[data-confirmation][data-confirm-target="#<modal_id>"] (admin.js),
+    tên đối tượng được điền vào [data-confirm-name-slot] (adm-v2.js) từ data-confirm-name của form.
+
+    Biến:
+      modal_id      id của modal (mặc định adm-delete-modal)
+      noun          tên loại đối tượng, ví dụ "bài viết"
+      description   câu giải thích hậu quả
+      confirm_label nhãn nút xác nhận (mặc định "Xoá vĩnh viễn")
+      confirm_icon  icon Font Awesome (mặc định fa-trash-o)
+      tone          danger | primary
+#}
+{% set modal_id = modal_id|default('adm-delete-modal') %}
+{% set tone = tone|default('danger') %}
+<div class="modal adm-modal" id="{{ modal_id }}" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="{{ modal_id }}-title" aria-describedby="{{ modal_id }}-desc" aria-hidden="true" data-backdrop="false">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-body">
+                <h2 id="{{ modal_id }}-title">{{ title_prefix|default('Xoá') }} {{ noun|default('mục') }} <strong data-confirm-name-slot>này</strong>?</h2>
+                <p id="{{ modal_id }}-desc">{{ description|default('Dữ liệu sẽ bị xoá vĩnh viễn và không thể khôi phục.') }}</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="adm-btn adm-btn-secondary" data-dismiss="modal">Huỷ</button>
+                <button type="button" class="adm-btn {{ tone == 'danger' ? 'adm-btn-danger' : 'adm-btn-primary' }}" data-confirm-yes>
+                    <i class="fa {{ confirm_icon|default('fa-trash-o') }}" aria-hidden="true"></i> {{ confirm_label|default('Xoá vĩnh viễn') }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

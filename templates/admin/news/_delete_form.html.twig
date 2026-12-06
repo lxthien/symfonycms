@@ -1,8 +1,20 @@
-{{ include('admin/common/_delete_post_confirmation.html.twig', { 'id': news.id }) }}
-
-<form action="{{ url('admin_news_delete', {id: news.id}) }}" method="post" data-confirmation="true" id="delete-form">
-    <input type="hidden" name="token" value="{{ csrf_token('delete') }}" />
-    <button type="submit" data-toggle="modal" data-target="#confirmationModal{{news.id}}">
-        <i class="fa fa-trash" aria-hidden="true"></i>
-    </button>
+{#
+    Form xoá một bài viết / trang (giao diện admin v2). Xác nhận qua modal dùng chung #adm-delete-modal.
+    Biến: news (entity), route (mặc định admin_news_delete), noun (mặc định "bài viết"),
+          variant 'icon' (nút trong bảng) | 'hidden' (nút nằm nơi khác, trỏ tới bằng form="…")
+#}
+{% set variant = variant|default('icon') %}
+<form action="{{ url(route|default('admin_news_delete'), {id: news.id}) }}"
+      method="post"
+      id="adm-delete-form-{{ news.id }}"
+      data-confirmation="true"
+      data-confirm-target="#adm-delete-modal"
+      data-confirm-name="{{ news.title }}"
+      {% if variant == 'hidden' %}hidden{% endif %}>
+    <input type="hidden" name="token" value="{{ csrf_token('delete') }}">
+    {% if variant == 'icon' %}
+        <button type="submit" class="adm-icon-btn is-danger" title="Xoá" aria-label="Xoá {{ noun|default('bài viết') }} {{ news.title }}">
+            <i class="fa fa-trash-o" aria-hidden="true"></i>
+        </button>
+    {% endif %}
 </form>

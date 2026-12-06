@@ -1,0 +1,22 @@
+{#
+    Popup chọn / tải ảnh từ Media Library (giao diện admin v2), dùng chung cho bài viết, trang,
+    danh mục, album hoạt động và content block. Nội dung nạp bằng AJAX vào [data-media-picker-content] (admin.js).
+#}
+<div class="modal fade media-picker-modal adm-picker-modal" id="mediaPickerModal" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="mediaPickerModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h2 class="modal-title" id="mediaPickerModalTitle">Chọn ảnh từ thư viện</h2>
+                    <p>Bấm vào ảnh để chọn, hoặc kéo thả ảnh mới vào khung tải lên.</p>
+                </div>
+                <button type="button" class="adm-picker-close" data-dismiss="modal" aria-label="Đóng">
+                    <i class="fa fa-times" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div class="modal-body" data-media-picker-content>
+                <div class="adm-picker-loading">Đang tải thư viện…</div>
+            </div>
+        </div>
+    </div>
+</div>

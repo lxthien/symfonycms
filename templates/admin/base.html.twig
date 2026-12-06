@@ -28,7 +28,7 @@
         {% endblock %}
     </head>
 
-    <body id="{% block body_id %}{% endblock %}" class="{% block body_class %}{% endblock %}{% if app.request.cookies.get('minhduy_admin_sidebar_open') == '1' %} open{% endif %}">
+    <body id="{% block body_id %}{% endblock %}" class="{% block body_class %}{% endblock %}{% block shell_class %} adm-shell{% if app.request.cookies.get('minhduy_admin_sidebar_open') == '1' %} adm-sb-collapsed{% endif %}{% endblock %}">
 
         {% block sidebar %}
             {{ include('admin/layout/sidebar.html.twig') }}

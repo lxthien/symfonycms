@@ -83,7 +83,7 @@ class NewsCategoryController extends AbstractController
                     'form' => $form->createView(),
                 ]);
             } catch (\RuntimeException $exception) {
-                $form->addError(new FormError('Không gán được ảnh từ Media Library.'));
+                $form->addError(new FormError('Không gán được ảnh từ thư viện media.'));
 
                 return $this->render('admin/newscategory/new.html.twig', [
                     'category' => $category,
@@ -137,7 +137,7 @@ class NewsCategoryController extends AbstractController
                     'form' => $form->createView(),
                 ]);
             } catch (\RuntimeException $exception) {
-                $form->addError(new FormError('Không gán được ảnh từ Media Library.'));
+                $form->addError(new FormError('Không gán được ảnh từ thư viện media.'));
 
                 return $this->render('admin/newscategory/edit.html.twig', [
                     'category' => $category,

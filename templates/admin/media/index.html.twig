@@ -1,126 +1,192 @@
 {% extends 'admin/layout.html.twig' %}
 
+{% block title %}Thư viện media · {{ parent() }}{% endblock %}
+
 {% block body_id 'admin_media_index' %}
 
+{% block body_class 'adm-v2' %}
+
 {% block main %}
-    <div class="content mt-3">
-        <div class="animated fadeIn">
-            <div class="row">
-                <div class="col-md-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <strong class="card-title">Media Library</strong>
-                        </div>
-                        <div class="card-body">
-                            {{ form_start(upload_form, {
-                                attr: {
-                                    class: 'media-inline-upload',
-                                    'data-media-upload-form': ''
-                                }
-                            }) }}
-                                <div class="media-dropzone compact" data-media-dropzone data-file-input="#media_upload_files">
-                                    <div class="media-dropzone-icon"><i class="fa fa-cloud-upload"></i></div>
-                                    <div>
-                                        <strong>Kéo thả ảnh/file vào đây</strong>
-                                        <span>JPG, PNG, GIF, WebP, PDF</span>
-                                    </div>
-                                </div>
+    {% set hasFilters = filters.q|default('') != '' or filters.folder|default('') != '' or filters.tag|default('') != '' or filters.type|default('') != '' or filters.alt|default('') != '' %}
+    {% set total = pagination.getTotalItemCount %}
 
-                                <div class="media-upload-controls">
-                                    <div class="media-upload-file-input">
-                                        {{ form_widget(upload_form.files) }}
-                                        {{ form_errors(upload_form.files) }}
-                                    </div>
-                                    {{ form_widget(upload_form.folder, { attr: { class: 'form-control' } }) }}
-                                    {{ form_widget(upload_form.newFolder, { attr: { class: 'form-control', placeholder: 'Folder mới' } }) }}
-                                    {{ form_widget(upload_form.tagsText, { attr: { class: 'form-control' } }) }}
-                                    <button type="submit" class="btn btn-success" data-media-upload-submit>
-                                        <i class="fa fa-cloud-upload"></i> Upload
-                                    </button>
-                                </div>
-                                <div class="media-upload-preview" data-media-upload-preview></div>
-                                <div class="media-upload-status" data-media-upload-status aria-live="polite"></div>
-                                {{ form_rest(upload_form) }}
-                            {{ form_end(upload_form) }}
+    <div class="adm-page">
+        <nav aria-label="Đường dẫn">
+            <ol class="adm-crumbs">
+                <li>Nội dung</li>
+                <li aria-current="page">Thư viện media</li>
+            </ol>
+        </nav>
 
-                            <form class="admin-list-filters media-filters" method="get" action="{{ path('admin_media_index') }}">
-                                <div class="media-filter-grid">
-                                    <input type="text" name="q" value="{{ filters.q }}" class="form-control" placeholder="Tìm file, alt, caption, credit">
-                                    <select name="folder" class="form-control">
-                                        <option value="">Tất cả folder</option>
-                                        {% for folder in folders %}
-                                            <option value="{{ folder.id }}" {{ filters.folder == folder.id ? 'selected' : '' }}>{{ folder.name }}</option>
-                                        {% endfor %}
-                                    </select>
-                                    <select name="tag" class="form-control">
-                                        <option value="">Tất cả tag</option>
-                                        {% for tag in tags %}
-                                            <option value="{{ tag.id }}" {{ filters.tag == tag.id ? 'selected' : '' }}>{{ tag.name }}</option>
-                                        {% endfor %}
-                                    </select>
-                                    <select name="type" class="form-control">
-                                        <option value="">Tất cả loại</option>
-                                        <option value="image" {{ filters.type == 'image' ? 'selected' : '' }}>Ảnh</option>
-                                        <option value="pdf" {{ filters.type == 'pdf' ? 'selected' : '' }}>PDF</option>
-                                    </select>
-                                    <select name="alt" class="form-control">
-                                        <option value="">Tất cả alt</option>
-                                        <option value="missing" {{ filters.alt == 'missing' ? 'selected' : '' }}>Thiếu alt</option>
-                                    </select>
-                                </div>
-                                <div class="admin-filter-actions">
-                                    <button type="submit" class="btn btn-primary"><i class="fa fa-search"></i> Lọc</button>
-                                    <a href="{{ path('admin_media_index') }}" class="btn btn-link">Xóa lọc</a>
-                                </div>
-                            </form>
+        <header class="adm-head">
+            <div>
+                <h1 class="adm-title">Thư viện media</h1>
+                <p class="adm-subtitle">
+                    <strong>{{ total }}</strong> tệp{% if hasFilters %} khớp bộ lọc{% endif %}{% if pagination.getPageCount > 1 %} · trang {{ pagination.getCurrentPageNumber }}/{{ pagination.getPageCount }}{% endif %}
+                    · ảnh dùng chung cho bài viết, trang, danh mục và album
+                </p>
+            </div>
+            <div class="adm-head-actions">
+                <a href="{{ path('admin_media_index', {alt: 'missing', type: 'image'}) }}" class="adm-btn adm-btn-secondary">
+                    <i class="fa fa-exclamation-circle" aria-hidden="true"></i> Ảnh thiếu alt
+                </a>
+            </div>
+        </header>
 
-                            <div class="media-grid">
-                                {% for media in pagination %}
-                                    <div class="media-card">
-                                        <a href="{{ path('admin_media_edit', {id: media.id, modal: 1}) }}" class="media-thumb" data-media-edit>
-                                            {% if media.isImage() %}
-                                                <img src="{{ asset(media.thumbnailPath ?: media.path) }}" alt="{{ media.alt ?: media.originalName }}">
-                                            {% else %}
-                                                <span class="media-file-icon"><i class="fa fa-file-pdf-o"></i></span>
-                                            {% endif %}
-                                        </a>
-                                        <div class="media-card-body">
-                                            <a href="{{ path('admin_media_edit', {id: media.id, modal: 1}) }}" class="media-title" data-media-edit>{{ media.originalName }}</a>
-                                            <small class="text-muted">{{ media.width and media.height ? media.width ~ 'x' ~ media.height : media.mimeType }}</small>
-                                            {% if media.isImage() and not media.alt %}
-                                                <span class="badge badge-warning">Thiếu alt</span>
-                                            {% endif %}
-                                            {% if media.folder %}
-                                                <span class="badge badge-primary">{{ media.folder.name }}</span>
-                                            {% endif %}
-                                            {% for tag in media.tags %}
-                                                <span class="badge badge-default">{{ tag.name }}</span>
-                                            {% endfor %}
-                                        </div>
-                                        <div class="media-card-actions">
-                                            <a href="{{ asset(media.path) }}" target="_blank" class="btn-sm"><i class="fa fa-external-link"></i></a>
-                                            <a href="{{ path('admin_media_edit', {id: media.id, modal: 1}) }}" class="btn-sm" data-media-edit><i class="fa fa-edit"></i></a>
-                                        </div>
-                                    </div>
-                                {% else %}
-                                    <p class="text-center text-muted">Chưa có media nào.</p>
-                                {% endfor %}
-                            </div>
-
-                            <div class="admin-pagination">
-                                {{ knp_pagination_render(pagination, '@KnpPaginator/Pagination/twitter_bootstrap_v3_pagination.html.twig') }}
-                            </div>
-
-                            <div class="modal fade media-edit-modal" id="mediaEditModal" tabindex="-1" role="dialog" aria-hidden="true">
-                                <div class="modal-dialog modal-lg" role="document">
-                                    <div class="modal-content" data-media-edit-modal-content>
-                                        <div class="modal-body text-center text-muted">Đang tải...</div>
-                                    </div>
-                                </div>
-                            </div>
+        <section class="adm-section adm-media-upload" aria-labelledby="sec-upload">
+            <h2 id="sec-upload" class="sr-only">Tải tệp lên</h2>
+            {{ form_start(upload_form, {
+                attr: {
+                    class: 'media-inline-upload',
+                    'data-media-upload-form': ''
+                }
+            }) }}
+                <div class="adm-media-upload-row">
+                    <div class="media-dropzone compact" data-media-dropzone data-file-input="#{{ upload_form.files.vars.id }}">
+                        <div class="media-dropzone-icon"><i class="fa fa-cloud-upload" aria-hidden="true"></i></div>
+                        <div>
+                            <strong>Kéo thả ảnh hoặc PDF vào đây</strong>
+                            <span>hoặc bấm “Chọn tệp” · JPG, PNG, GIF, WebP, PDF</span>
                         </div>
                     </div>
+
+                    <div class="media-upload-controls">
+                        <div class="media-upload-file-input">
+                            <label for="{{ upload_form.files.vars.id }}" class="sr-only">Chọn tệp</label>
+                            {{ form_widget(upload_form.files) }}
+                            {{ form_errors(upload_form.files) }}
+                        </div>
+                        <div>
+                            <label for="{{ upload_form.folder.vars.id }}" class="sr-only">Thư mục</label>
+                            {{ form_widget(upload_form.folder, {attr: {class: 'form-control'}}) }}
+                        </div>
+                        <div>
+                            <label for="{{ upload_form.newFolder.vars.id }}" class="sr-only">Thư mục mới</label>
+                            {{ form_widget(upload_form.newFolder, {attr: {class: 'form-control', placeholder: 'Hoặc tạo thư mục mới'}}) }}
+                        </div>
+                        <div>
+                            <label for="{{ upload_form.tagsText.vars.id }}" class="sr-only">Tags</label>
+                            {{ form_widget(upload_form.tagsText, {attr: {class: 'form-control', placeholder: 'Tags, cách nhau dấu phẩy'}}) }}
+                        </div>
+                        <button type="submit" class="adm-btn adm-btn-primary" data-media-upload-submit>
+                            <i class="fa fa-cloud-upload" aria-hidden="true"></i> Tải lên
+                        </button>
+                    </div>
                 </div>
+                <div class="media-upload-preview" data-media-upload-preview></div>
+                <div class="media-upload-status" data-media-upload-status aria-live="polite"></div>
+                {{ form_rest(upload_form) }}
+            {{ form_end(upload_form) }}
+        </section>
+
+        <form class="adm-toolbar adm-filter-form" method="get" action="{{ path('admin_media_index') }}" role="search">
+            <div class="adm-search">
+                <label for="adm-media-q" class="sr-only">Tìm theo tên tệp, alt, chú thích, nguồn</label>
+                <i class="fa fa-search" aria-hidden="true"></i>
+                <input type="search" id="adm-media-q" name="q" value="{{ filters.q }}" class="form-control" placeholder="Tìm tên tệp, alt, chú thích…" autocomplete="off" data-adm-search-shortcut>
+            </div>
+            <div class="adm-filter-select">
+                <label for="adm-media-folder" class="sr-only">Thư mục</label>
+                <select id="adm-media-folder" name="folder" class="form-control" data-adm-autosubmit>
+                    <option value="">Tất cả thư mục</option>
+                    {% for folder in folders %}
+                        <option value="{{ folder.id }}" {{ filters.folder == folder.id ? 'selected' : '' }}>{{ folder.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="adm-filter-select">
+                <label for="adm-media-tag" class="sr-only">Tag</label>
+                <select id="adm-media-tag" name="tag" class="form-control" data-adm-autosubmit>
+                    <option value="">Tất cả tag</option>
+                    {% for tag in tags %}
+                        <option value="{{ tag.id }}" {{ filters.tag == tag.id ? 'selected' : '' }}>{{ tag.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="adm-filter-select adm-filter-select-sm">
+                <label for="adm-media-type" class="sr-only">Loại tệp</label>
+                <select id="adm-media-type" name="type" class="form-control" data-adm-autosubmit>
+                    <option value="">Mọi loại tệp</option>
+                    <option value="image" {{ filters.type == 'image' ? 'selected' : '' }}>Ảnh</option>
+                    <option value="pdf" {{ filters.type == 'pdf' ? 'selected' : '' }}>PDF</option>
+                </select>
+            </div>
+            <div class="adm-filter-select adm-filter-select-sm">
+                <label for="adm-media-alt" class="sr-only">Alt text</label>
+                <select id="adm-media-alt" name="alt" class="form-control" data-adm-autosubmit>
+                    <option value="">Alt: tất cả</option>
+                    <option value="missing" {{ filters.alt == 'missing' ? 'selected' : '' }}>Thiếu alt</option>
+                </select>
+            </div>
+            <button type="submit" class="adm-btn adm-btn-secondary">Lọc</button>
+            {% if hasFilters %}
+                <a href="{{ path('admin_media_index') }}" class="adm-btn adm-btn-ghost">Xoá lọc</a>
+            {% endif %}
+        </form>
+
+        {% if total > 0 %}
+            <ul class="adm-media-grid media-grid" aria-label="Danh sách tệp media">
+                {% for media in pagination %}
+                    {% set missingAlt = media.isImage() and not media.alt %}
+                    <li class="adm-media-card media-card{{ missingAlt ? ' is-missing-alt' : '' }}">
+                        <a href="{{ path('admin_media_edit', {id: media.id, modal: 1}) }}" class="adm-media-thumb media-thumb" data-media-edit aria-label="Sửa thông tin {{ media.originalName }}">
+                            {% if media.isImage() %}
+                                <img src="{{ asset(media.thumbnailPath ?: media.path) }}" alt="" loading="lazy">
+                            {% else %}
+                                <span class="media-file-icon"><i class="fa fa-file-pdf-o" aria-hidden="true"></i></span>
+                            {% endif %}
+                            {% if missingAlt %}<span class="adm-media-flag">Thiếu alt</span>{% endif %}
+                        </a>
+                        <div class="adm-media-body">
+                            <a href="{{ path('admin_media_edit', {id: media.id, modal: 1}) }}" class="adm-media-name media-title" data-media-edit title="{{ media.originalName }}">{{ media.originalName }}</a>
+                            <span class="adm-media-meta">{{ media.width and media.height ? media.width ~ '×' ~ media.height : media.mimeType }}{% if media.size %} · {{ (media.size / 1024)|number_format(0, ',', '.') }} KB{% endif %}</span>
+                            {% if media.folder or media.tags|length %}
+                                <div class="adm-media-chips">
+                                    {% if media.folder %}<span class="adm-chip"><i class="fa fa-folder-o" aria-hidden="true"></i> {{ media.folder.name }}</span>{% endif %}
+                                    {% for tag in media.tags %}<span class="adm-chip">#{{ tag.name }}</span>{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="adm-media-actions">
+                            <a href="{{ path('admin_media_edit', {id: media.id, modal: 1}) }}" class="adm-icon-btn" data-media-edit title="Sửa thông tin" aria-label="Sửa thông tin {{ media.originalName }}">
+                                <i class="fa fa-pencil" aria-hidden="true"></i>
+                            </a>
+                            <a href="{{ asset(media.path) }}" class="adm-icon-btn" target="_blank" rel="noopener" title="Mở tệp gốc" aria-label="Mở tệp gốc {{ media.originalName }} (tab mới)">
+                                <i class="fa fa-external-link" aria-hidden="true"></i>
+                            </a>
+                            <a href="{{ path('admin_media_edit', {id: media.id}) }}" class="adm-icon-btn" title="Trang chi tiết" aria-label="Trang chi tiết {{ media.originalName }}">
+                                <i class="fa fa-expand" aria-hidden="true"></i>
+                            </a>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <div class="adm-table-wrap">
+                <div class="adm-empty">
+                    {% if hasFilters %}
+                        <h2>Không có tệp khớp bộ lọc</h2>
+                        <p>Thử từ khoá khác hoặc bỏ bớt điều kiện lọc.</p>
+                        <a href="{{ path('admin_media_index') }}" class="adm-btn adm-btn-secondary">Xoá bộ lọc</a>
+                    {% else %}
+                        <h2>Thư viện đang trống</h2>
+                        <p>Kéo thả ảnh vào khung phía trên để tải tệp đầu tiên.</p>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+
+        {% if pagination.getPageCount > 1 %}
+            <nav class="adm-pagination admin-pagination" aria-label="Phân trang media">
+                {{ knp_pagination_render(pagination, '@KnpPaginator/Pagination/twitter_bootstrap_v3_pagination.html.twig') }}
+            </nav>
+        {% endif %}
+    </div>
+
+    <div class="modal fade adm-modal adm-modal-wide media-edit-modal" id="mediaEditModal" tabindex="-1" role="dialog" aria-modal="true" aria-label="Sửa thông tin media" aria-hidden="true" data-backdrop="false">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content" data-media-edit-modal-content>
+                <div class="modal-body text-center text-muted">Đang tải…</div>
             </div>
         </div>
     </div>

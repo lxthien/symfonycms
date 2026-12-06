@@ -61,7 +61,7 @@ class TagController extends AbstractController
             $redirectManager->createOrUpdate($oldPublicPath, $newPublicPath, 301);
 
             $this->getDoctrine()->getManager()->flush();
-            $this->addFlash('success', 'updated_successfully');
+            $this->addFlash('success', 'action.updated_successfully');
             return $this->redirectToRoute('admin_tag_index');
         }
 
@@ -89,7 +89,7 @@ class TagController extends AbstractController
         $em->remove($tag);
         $em->flush();
 
-        $this->addFlash('success', 'deleted_successfully');
+        $this->addFlash('success', 'action.deleted_successfully');
 
         return $this->redirectToRoute('admin_tag_index');
     }

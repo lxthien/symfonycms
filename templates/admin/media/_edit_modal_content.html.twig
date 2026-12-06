@@ -1,41 +1,24 @@
 <div class="modal-header">
-    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-        <span aria-hidden="true">&times;</span>
+    <div>
+        <h2 class="modal-title">Sửa thông tin media</h2>
+        <p>{{ media.originalName }}</p>
+    </div>
+    <button type="button" class="adm-icon-btn" data-dismiss="modal" aria-label="Đóng">
+        <i class="fa fa-times" aria-hidden="true"></i>
     </button>
-    <h4 class="modal-title">Sửa media</h4>
 </div>
-<div class="modal-body">
-    <div class="row">
-        <div class="col-md-5">
-            <div class="media-edit-preview">
-                {% if media.isImage() %}
-                    <img src="{{ asset(media.path) }}" alt="{{ media.alt ?: media.originalName }}">
-                {% else %}
-                    <span class="media-file-icon"><i class="fa fa-file-pdf-o"></i></span>
-                {% endif %}
-            </div>
-            <dl class="media-meta-list">
-                <dt>File</dt>
-                <dd>{{ media.originalName }}</dd>
-                <dt>URL</dt>
-                <dd><code>{{ asset(media.path) }}</code></dd>
-                <dt>Size</dt>
-                <dd>{{ (media.size / 1024)|number_format(1) }} KB</dd>
-                <dt>Kích thước</dt>
-                <dd>{{ media.width and media.height ? media.width ~ 'x' ~ media.height : '-' }}</dd>
-                <dt>WebP</dt>
-                <dd>{{ media.webpPath ? 'Có' : 'Không' }}</dd>
-            </dl>
+<div class="modal-body adm-media-edit-body">
+    <div class="adm-media-edit-grid">
+        <div class="adm-media-edit-side">
+            {{ include('admin/media/_media_meta.html.twig', {media: media}, with_context = false) }}
+            <a href="{{ path('admin_media_edit', {id: media.id}) }}" class="adm-help">Mở trang chi tiết (có nút xoá)</a>
         </div>
-        <div class="col-md-7">
+        <div class="adm-media-edit-main">
             {{ include('admin/media/_form.html.twig', {
                 form: form,
-                button_label: 'Lưu media',
-                form_attr: {
-                    attr: {
-                        'data-media-edit-form': ''
-                    }
-                }
+                button_label: 'Lưu thông tin',
+                show_back: false,
+                form_attr: {attr: {'data-media-edit-form': ''}}
             }, with_context = false) }}
         </div>
     </div>

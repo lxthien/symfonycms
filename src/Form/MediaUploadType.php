@@ -27,7 +27,7 @@ class MediaUploadType extends AbstractType
             ->add('folder', EntityType::class, [
                 'class' => MediaFolder::class,
                 'choice_label' => 'name',
-                'placeholder' => 'Không chọn folder',
+                'placeholder' => 'Không chọn thư mục',
                 'required' => false,
                 'mapped' => false,
             ])

@@ -1,67 +1,86 @@
-<div class="revision-panel"
-     data-autosave-url="{{ path('admin_news_autosave', {id: news.id}) }}"
-     data-autosave-token="{{ csrf_token('autosave_news_' ~ news.id) }}">
-    <div class="revision-panel-header">
+{#
+    Lịch sử nội dung + autosave (giao diện admin v2). Nằm ngoài form chính vì chứa form khôi phục riêng.
+    Xác nhận khôi phục qua modal dùng chung #adm-restore-modal.
+#}
+{% set typeLabel = {manual: 'Lưu thủ công', autosave: 'Autosave', restore: 'Khôi phục'} %}
+{% set typeTone = {manual: 'info', autosave: 'warn', restore: 'on'} %}
+<section class="adm-section revision-panel"
+         aria-labelledby="sec-revisions"
+         data-autosave-url="{{ path('admin_news_autosave', {id: news.id}) }}"
+         data-autosave-token="{{ csrf_token('autosave_news_' ~ news.id) }}">
+    <div class="adm-section-head revision-panel-header">
         <div>
-            <h4>Lịch sử nội dung</h4>
-            <p>Autosave chạy mỗi 30 giây khi có thay đổi và không ghi đè bài đang xuất bản.</p>
+            <h2 id="sec-revisions">Lịch sử nội dung</h2>
+            <p>Autosave chạy khi có thay đổi và không ghi đè bài đang xuất bản.</p>
         </div>
         <span class="revision-autosave-status" data-autosave-status>
             {% if latestAutosave %}
-                Autosave gần nhất: {{ latestAutosave.createdAt|date('H:i:s d/m/Y') }}
+                Autosave gần nhất: {{ latestAutosave.createdAt|date('H:i d/m/Y') }}
             {% else %}
                 Chưa có autosave
             {% endif %}
         </span>
     </div>
 
-    <div class="table-responsive">
-        <table class="table table-striped table-bordered revision-table">
-            <thead>
-                <tr>
-                    <th>Thời gian</th>
-                    <th>Loại</th>
-                    <th>Người sửa</th>
-                    <th>Thay đổi</th>
-                    <th class="text-right">Thao tác</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for revision in revisions %}
+    {% if revisions is empty %}
+        <p class="adm-section-body adm-muted-note">Chưa có phiên bản nào được lưu cho nội dung này.</p>
+    {% else %}
+        <div class="adm-table-scroll">
+            <table class="adm-table adm-table-compact revision-table">
+                <caption class="sr-only">Các phiên bản đã lưu, mới nhất ở trên</caption>
+                <thead>
                     <tr>
-                        <td>{{ revision.createdAt|date('H:i:s d/m/Y') }}</td>
-                        <td>
-                            {% set badgeClass = revision.revisionType == 'autosave' ? 'warning' : (revision.revisionType == 'restore' ? 'success' : 'primary') %}
-                            <span class="badge badge-{{ badgeClass }}">{{ revision.revisionType }}</span>
-                        </td>
-                        <td>{{ revision.author ? revision.author.name : 'System' }}</td>
-                        <td>{{ revision.diffSummary }}</td>
-                        <td class="text-right revision-actions">
-                            <button type="button" class="btn btn-sm btn-info" data-toggle="modal" data-target="#revisionCompareModal{{ revision.id }}">
-                                <i class="fa fa-columns"></i> So sánh
-                            </button>
-                            <form method="post" action="{{ path('admin_news_revision_restore', {id: news.id, revisionId: revision.id}) }}" data-confirmation class="revision-restore-form">
-                                <input type="hidden" name="token" value="{{ csrf_token('restore_revision_' ~ revision.id) }}">
-                                <button type="submit" class="btn btn-sm btn-warning" data-toggle="modal" data-target="#confirmationModalRestore{{ revision.id }}">
-                                    <i class="fa fa-history"></i> Khôi phục
-                                </button>
-                            </form>
-                            {{ include('admin/news/_restore_confirmation.html.twig', {
-                                id: 'Restore' ~ revision.id
-                            }) }}
-                            {{ include('admin/news/_revision_compare_modal.html.twig', {
-                                news: news,
-                                revision: revision,
-                                revisionDiffs: revisionDiffs
-                            }, with_context = false) }}
-                        </td>
+                        <th scope="col">Thời gian</th>
+                        <th scope="col">Loại</th>
+                        <th scope="col">Người sửa</th>
+                        <th scope="col">Thay đổi</th>
+                        <th scope="col" class="is-right">Thao tác</th>
                     </tr>
-                {% else %}
-                    <tr>
-                        <td colspan="5" class="text-center text-muted">Chưa có revision nào cho bài viết này.</td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-</div>
+                </thead>
+                <tbody>
+                    {% for revision in revisions %}
+                        <tr>
+                            <td><span class="adm-date">{{ revision.createdAt|date('H:i d/m/Y') }}</span></td>
+                            <td><span class="adm-status adm-status-{{ typeTone[revision.revisionType]|default('off') }}">{{ typeLabel[revision.revisionType]|default(revision.revisionType) }}</span></td>
+                            <td>{{ revision.author ? revision.author.name : 'Hệ thống' }}</td>
+                            <td class="revision-summary">{{ revision.diffSummary }}</td>
+                            <td class="is-right">
+                                <div class="adm-row-actions revision-actions">
+                                    <button type="button" class="adm-btn adm-btn-ghost adm-btn-sm" data-toggle="modal" data-target="#revisionCompareModal{{ revision.id }}">
+                                        <i class="fa fa-columns" aria-hidden="true"></i> So sánh
+                                    </button>
+                                    <form method="post"
+                                          action="{{ path('admin_news_revision_restore', {id: news.id, revisionId: revision.id}) }}"
+                                          class="revision-restore-form"
+                                          data-confirmation
+                                          data-confirm-target="#adm-restore-modal"
+                                          data-confirm-name="#{{ revision.id }} ({{ revision.createdAt|date('H:i d/m/Y') }})">
+                                        <input type="hidden" name="token" value="{{ csrf_token('restore_revision_' ~ revision.id) }}">
+                                        <button type="submit" class="adm-btn adm-btn-secondary adm-btn-sm">
+                                            <i class="fa fa-history" aria-hidden="true"></i> Khôi phục
+                                        </button>
+                                    </form>
+                                </div>
+                                {{ include('admin/news/_revision_compare_modal.html.twig', {
+                                    news: news,
+                                    revision: revision,
+                                    revisionDiffs: revisionDiffs
+                                }, with_context = false) }}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+</section>
+
+{{ include('admin/common/_adm_confirm_modal.html.twig', {
+    modal_id: 'adm-restore-modal',
+    title_prefix: 'Khôi phục',
+    noun: 'phiên bản',
+    description: 'Nội dung đang có sẽ được thay ngay bằng phiên bản này.',
+    confirm_label: 'Khôi phục',
+    confirm_icon: 'fa-history',
+    tone: 'primary',
+}, with_context = false) }}

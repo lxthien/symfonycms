@@ -5,6 +5,7 @@ import Chart from 'chart.js';
 
 import 'bootstrap-sass/assets/javascripts/bootstrap/modal.js';
 import 'bootstrap-sass/assets/javascripts/bootstrap/collapse.js';
+import './adm-v2.js';
 
 $(function() {
     initAdminSidebarState();
@@ -42,38 +43,122 @@ $(function() {
 
     function initAdminSidebarState() {
         var storageKey = 'minhduy_admin_sidebar_open';
+        var body = document.body;
+        var toggle = document.getElementById('admSidebarToggle');
+        var backdrop = document.querySelector('.adm-sidebar-backdrop');
+        var mobileQuery = window.matchMedia('(max-width: 991px)');
+
+        if (!toggle || !body.classList.contains('adm-shell')) {
+            return;
+        }
 
         function setSessionCookie(value) {
             document.cookie = storageKey + '=' + value + '; path=/; SameSite=Lax';
         }
 
-        function persistSidebarState() {
-            var isCollapsed = $('body').hasClass('open');
-            var value = isCollapsed ? '1' : '0';
+        function syncExpanded() {
+            var expanded = mobileQuery.matches
+                ? body.classList.contains('adm-sb-open')
+                : !body.classList.contains('adm-sb-collapsed');
+            toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        }
+
+        function setDrawer(open) {
+            body.classList.toggle('adm-sb-open', open);
+            if (backdrop) {
+                backdrop.hidden = !open;
+            }
+            syncExpanded();
+        }
+
+        // Trạng thái thu gọn (desktop) được nhớ trong phiên làm việc.
+        try {
+            if (sessionStorage.getItem(storageKey) === '1') {
+                body.classList.add('adm-sb-collapsed');
+                setSessionCookie('1');
+            }
+        } catch (error) {}
+
+        toggle.addEventListener('click', function() {
+            if (mobileQuery.matches) {
+                setDrawer(!body.classList.contains('adm-sb-open'));
+                return;
+            }
+
+            var collapsed = body.classList.toggle('adm-sb-collapsed');
+            var value = collapsed ? '1' : '0';
 
             try {
                 sessionStorage.setItem(storageKey, value);
             } catch (error) {}
 
             setSessionCookie(value);
-        }
-
-        try {
-            if (sessionStorage.getItem(storageKey) === '1') {
-                $('body').addClass('open');
-                setSessionCookie('1');
-            }
-        } catch (error) {}
-
-        var menuToggle = document.getElementById('menuToggle');
-
-        if (!menuToggle) {
-            return;
-        }
-
-        menuToggle.addEventListener('click', function() {
-            setTimeout(persistSidebarState, 0);
+            syncExpanded();
+            syncGroups();
         });
+
+        $(document).on('click', '[data-adm-sidebar-close]', function() {
+            setDrawer(false);
+            toggle.focus();
+        });
+
+        $(document).on('keydown', function(event) {
+            if (event.key === 'Escape' && body.classList.contains('adm-sb-open')) {
+                setDrawer(false);
+                toggle.focus();
+            }
+        });
+
+        if (mobileQuery.addEventListener) {
+            mobileQuery.addEventListener('change', function() {
+                setDrawer(false);
+            });
+        }
+
+        // Khi menu thu gọn, chỉ mở một nhóm con tại một thời điểm (dạng flyout).
+        function isRail() {
+            return body.classList.contains('adm-sb-collapsed') && !mobileQuery.matches;
+        }
+
+        function syncGroups() {
+            $('.adm-sidebar details').each(function() {
+                this.open = !isRail() && $(this).closest('.adm-nav-group').hasClass('is-active');
+            });
+        }
+
+        // sự kiện "toggle" của <details> không nổi bọt nên gắn trực tiếp từng phần tử.
+        $('.adm-sidebar details').each(function() {
+            this.addEventListener('toggle', function() {
+                if (this.open && isRail()) {
+                    $('.adm-sidebar details[open]').not(this).prop('open', false);
+                }
+            });
+        });
+
+        if (isRail()) {
+            syncGroups();
+        }
+
+        // Dropdown tài khoản: đóng khi bấm ra ngoài hoặc nhấn Esc.
+        $(document).on('click', function(event) {
+            $('[data-adm-dropdown][open]').each(function() {
+                if (!this.contains(event.target)) {
+                    this.open = false;
+                }
+            });
+
+            if (body.classList.contains('adm-sb-collapsed') && !$(event.target).closest('.adm-sidebar').length) {
+                $('.adm-sidebar details[open]').prop('open', false);
+            }
+        });
+
+        $(document).on('keydown', function(event) {
+            if (event.key === 'Escape') {
+                $('[data-adm-dropdown][open]').prop('open', false);
+            }
+        });
+
+        syncExpanded();
     }
 
     /**
@@ -1907,14 +1992,25 @@ $(function() {
             return;
         }
 
-        Chart.defaults.global.defaultFontFamily = "'Open Sans', Arial, sans-serif";
-        Chart.defaults.global.defaultFontColor = '#5f6b7a';
+        var isV2 = document.body.classList.contains('adm-v2');
+        var seriesA = isV2 ? '#2F6FB8' : '#007bff';
+        var seriesB = isV2 ? '#E0702E' : '#28a745';
+        var inkMuted = '#526071';
+
+        Chart.defaults.global.defaultFontFamily = isV2 ? "'Be Vietnam Pro', -apple-system, 'Segoe UI', sans-serif" : "'Open Sans', Arial, sans-serif";
+        Chart.defaults.global.defaultFontColor = inkMuted;
+        Chart.defaults.global.defaultFontSize = 12;
         Chart.defaults.global.elements.line.tension = 0.25;
 
         var gridColor = 'rgba(148, 163, 184, 0.22)';
 
         function hasCanvas(id) {
             return document.getElementById(id);
+        }
+
+        function rgba(hex, alpha) {
+            var n = parseInt(hex.slice(1), 16);
+            return 'rgba(' + (n >> 16 & 255) + ', ' + (n >> 8 & 255) + ', ' + (n & 255) + ', ' + alpha + ')';
         }
 
         function axisOptions() {
@@ -1924,17 +2020,21 @@ $(function() {
                         display: false
                     },
                     ticks: {
-                        maxTicksLimit: 8
+                        maxTicksLimit: 8,
+                        maxRotation: 0
                     }
                 }],
                 yAxes: [{
                     gridLines: {
                         color: gridColor,
-                        zeroLineColor: gridColor
+                        zeroLineColor: gridColor,
+                        drawBorder: false
                     },
                     ticks: {
                         beginAtZero: true,
-                        precision: 0
+                        precision: 0,
+                        maxTicksLimit: 5,
+                        suggestedMax: 4
                     }
                 }]
             };
@@ -1945,17 +2045,45 @@ $(function() {
                 responsive: true,
                 maintainAspectRatio: false,
                 legend: {
+                    position: 'top',
                     labels: {
-                        boxWidth: 12,
-                        padding: 16
+                        boxWidth: 10,
+                        padding: 14
                     }
                 },
-                tooltips: {
+                hover: {
                     mode: 'index',
                     intersect: false
                 },
+                tooltips: {
+                    mode: 'index',
+                    intersect: false,
+                    backgroundColor: '#11233b',
+                    titleFontStyle: '600',
+                    xPadding: 10,
+                    yPadding: 8,
+                    cornerRadius: 4,
+                    displayColors: true
+                },
                 scales: axisOptions()
             }, extra || {});
+        }
+
+        function lineDataset(label, data, color, fill) {
+            return {
+                label: label,
+                data: data || [],
+                fill: !!fill,
+                backgroundColor: rgba(color, 0.10),
+                borderColor: color,
+                pointBackgroundColor: color,
+                pointBorderColor: '#ffffff',
+                pointBorderWidth: 2,
+                pointRadius: 0,
+                pointHoverRadius: 5,
+                pointHitRadius: 12,
+                borderWidth: 2
+            };
         }
 
         if (hasCanvas('dashboardViewsChart') && chartData.views) {
@@ -1963,15 +2091,7 @@ $(function() {
                 type: 'line',
                 data: {
                     labels: chartData.views.labels || [],
-                    datasets: [{
-                        label: 'Lượt xem',
-                        data: chartData.views.views || [],
-                        backgroundColor: 'rgba(0, 123, 255, 0.12)',
-                        borderColor: '#007bff',
-                        pointBackgroundColor: '#007bff',
-                        pointRadius: 2,
-                        borderWidth: 2
-                    }]
+                    datasets: [lineDataset('Lượt xem', chartData.views.views, seriesA, true)]
                 },
                 options: baseOptions({
                     legend: {
@@ -1989,9 +2109,8 @@ $(function() {
                     datasets: [{
                         label: 'Lượt xem',
                         data: chartData.topPosts.views || [],
-                        backgroundColor: '#17a2b8',
-                        borderColor: '#138496',
-                        borderWidth: 1
+                        backgroundColor: seriesA,
+                        borderWidth: 0
                     }]
                 },
                 options: baseOptions({
@@ -2022,60 +2141,29 @@ $(function() {
             });
         }
 
+        // Một trục: chỉ số bài mới mỗi ngày; tổng tích luỹ hiển thị ở tiêu đề khối.
         if (hasCanvas('dashboardPostGrowthChart') && chartData.posts) {
             new Chart(document.getElementById('dashboardPostGrowthChart'), {
                 type: 'bar',
                 data: {
                     labels: chartData.posts.labels || [],
                     datasets: [{
-                        label: 'Bài mới',
+                        label: 'Bài mới xuất bản',
                         data: chartData.posts.daily || [],
-                        backgroundColor: 'rgba(40, 167, 69, 0.35)',
-                        borderColor: '#28a745',
-                        borderWidth: 1
-                    }, {
-                        label: 'Tổng bài viết',
-                        type: 'line',
-                        data: chartData.posts.cumulative || [],
-                        backgroundColor: 'rgba(255, 193, 7, 0.12)',
-                        borderColor: '#ffc107',
-                        pointBackgroundColor: '#ffc107',
-                        pointRadius: 2,
-                        borderWidth: 2,
-                        yAxisID: 'total'
+                        backgroundColor: seriesA,
+                        hoverBackgroundColor: '#1e3a5f',
+                        borderWidth: 0,
+                        maxBarThickness: 18
                     }]
                 },
                 options: baseOptions({
+                    legend: {
+                        display: false
+                    },
                     scales: {
                         xAxes: [{
-                            gridLines: {
-                                display: false
-                            },
-                            ticks: {
-                                maxTicksLimit: 8
-                            }
-                        }],
-                        yAxes: [{
-                            id: 'daily',
-                            position: 'left',
-                            gridLines: {
-                                color: gridColor,
-                                zeroLineColor: gridColor
-                            },
-                            ticks: {
-                                beginAtZero: true,
-                                precision: 0
-                            }
-                        }, {
-                            id: 'total',
-                            position: 'right',
-                            gridLines: {
-                                display: false
-                            },
-                            ticks: {
-                                beginAtZero: true,
-                                precision: 0
-                            }
+                            categoryPercentage: 0.9,
+                            barPercentage: 0.8
                         }]
                     }
                 })
@@ -2087,23 +2175,10 @@ $(function() {
                 type: 'line',
                 data: {
                     labels: chartData.comments.labels || [],
-                    datasets: [{
-                        label: 'Tổng bình luận',
-                        data: chartData.comments.total || [],
-                        backgroundColor: 'rgba(220, 53, 69, 0.10)',
-                        borderColor: '#dc3545',
-                        pointBackgroundColor: '#dc3545',
-                        pointRadius: 2,
-                        borderWidth: 2
-                    }, {
-                        label: 'Đã duyệt',
-                        data: chartData.comments.approved || [],
-                        backgroundColor: 'rgba(40, 167, 69, 0.10)',
-                        borderColor: '#28a745',
-                        pointBackgroundColor: '#28a745',
-                        pointRadius: 2,
-                        borderWidth: 2
-                    }]
+                    datasets: [
+                        lineDataset('Bình luận mới', chartData.comments.total, seriesA, false),
+                        lineDataset('Đã duyệt', chartData.comments.approved, seriesB, false)
+                    ]
                 },
                 options: baseOptions()
             });
@@ -2190,12 +2265,12 @@ $(function() {
                 $('<small>')
                     .attr('data-media-upload-item-status', '')
                     .addClass('media-upload-item-status')
-                    .text('Chờ upload')
+                    .text('Chờ tải lên')
                     .appendTo($item);
                 $preview.append($item);
             });
 
-            updateStatus(files.length + ' file đã sẵn sàng upload.', 'idle');
+            updateStatus(files.length + ' tệp sẵn sàng tải lên.', 'idle');
         }
 
         $dropzone.on('click', function() {
@@ -2238,9 +2313,9 @@ $(function() {
                 var formData = new FormData($form[0]);
 
                 $submit.prop('disabled', true);
-                setPreviewStatus('Đang upload 0%', 'uploading');
+                setPreviewStatus('Đang tải lên 0%', 'uploading');
                 updateStatus(
-                    '<div class="media-upload-progress"><span style="width: 0%"></span></div><strong>Đang upload 0%</strong>',
+                    '<div class="media-upload-progress"><span style="width: 0%"></span></div><strong>Đang tải lên 0%</strong>',
                     'uploading'
                 );
 
@@ -2263,9 +2338,9 @@ $(function() {
                                 }
 
                                 var percent = Math.round((event.loaded / event.total) * 100);
-                                setPreviewStatus('Đang upload ' + percent + '%', 'uploading');
+                                setPreviewStatus('Đang tải lên ' + percent + '%', 'uploading');
                                 updateStatus(
-                                    '<div class="media-upload-progress"><span style="width: ' + percent + '%"></span></div><strong>Đang upload ' + percent + '%</strong>',
+                                    '<div class="media-upload-progress"><span style="width: ' + percent + '%"></span></div><strong>Đang tải lên ' + percent + '%</strong>',
                                     'uploading'
                                 );
                             });
@@ -2275,7 +2350,7 @@ $(function() {
                     },
                     success: function(response) {
                         setPreviewStatus('Hoàn tất', 'success');
-                        updateStatus(response.message || 'Upload hoàn tất.', 'success');
+                        updateStatus(response.message || 'Tải lên hoàn tất.', 'success');
 
                         setTimeout(function() {
                             window.location.reload();
@@ -2288,7 +2363,7 @@ $(function() {
                             : '';
 
                         setPreviewStatus('Lỗi', 'error');
-                        updateStatus(escapeHtml(response.message || 'Upload thất bại.') + errors, 'error');
+                        updateStatus(escapeHtml(response.message || 'Tải lên thất bại.') + errors, 'error');
                     },
                     complete: function() {
                         $submit.prop('disabled', false);
@@ -2316,14 +2391,14 @@ $(function() {
 
         $modal.on('hidden.bs.modal', function() {
             $modal.removeClass('show');
-            $content.html('<div class="modal-body text-center text-muted">Đang tải...</div>');
+            $content.html('<div class="modal-body text-center text-muted">Đang tải…</div>');
         });
 
         $(document).on('click', '[data-media-edit]', function(event) {
             event.preventDefault();
 
             var url = $(this).attr('href');
-            $content.html('<div class="modal-body text-center text-muted">Đang tải...</div>');
+            $content.html('<div class="modal-body text-center text-muted">Đang tải…</div>');
             $modal.modal('show');
             $modal.addClass('show');
             $('.modal-backdrop').addClass('show');
@@ -2351,7 +2426,7 @@ $(function() {
 
             $button.prop('disabled', true);
             $form.find('[data-media-edit-status]').remove();
-            $form.prepend('<div class="alert alert-info" data-media-edit-status>Đang lưu media...</div>');
+            $form.prepend('<div class="alert alert-info" data-media-edit-status>Đang lưu…</div>');
 
             $.ajax({
                 type: $form.attr('method') || 'POST',
@@ -2364,7 +2439,7 @@ $(function() {
                     $form.find('[data-media-edit-status]')
                         .removeClass('alert-info')
                         .addClass('alert-success')
-                        .text(response.message || 'Media đã được cập nhật.');
+                        .text(response.message || 'Đã lưu thông tin media.');
 
                     setTimeout(function() {
                         $modal.modal('hide');
@@ -2380,7 +2455,7 @@ $(function() {
                     $form.find('[data-media-edit-status]')
                         .removeClass('alert-info')
                         .addClass('alert-danger')
-                        .text('Không lưu được media. Vui lòng thử lại.');
+                        .text('Không lưu được. Vui lòng thử lại.');
                 },
                 complete: function() {
                     $button.prop('disabled', false);
@@ -2425,10 +2500,10 @@ $(function() {
             }
             if (pickerState.mode === 'multiple') {
                 $checkbox.prop('checked', true);
-                $label.text('Tự động thêm ảnh vừa upload vào album');
+                $label.text('Tự động thêm ảnh vừa tải lên vào album');
             } else {
                 $checkbox.prop('checked', false);
-                $label.text('Tự động chọn ngay sau khi upload (khi tải 1 ảnh)');
+                $label.text('Tự động chọn ảnh vừa tải lên (khi tải 1 ảnh)');
             }
         }
 
@@ -2505,7 +2580,7 @@ $(function() {
                 return;
             }
 
-            $content.html('<div class="text-center text-muted" style="padding: 36px 0;">Đang tải Media Library...</div>');
+            $content.html('<div class="adm-picker-loading">Đang tải thư viện…</div>');
 
             pickerXhr = $.ajax({
                 type: 'GET',
@@ -2520,7 +2595,7 @@ $(function() {
                 },
                 error: function(xhr, status) {
                     if (status !== 'abort') {
-                        $content.html('<div class="text-center text-danger">Không tải được Media Library.</div>');
+                        $content.html('<div class="adm-picker-loading text-danger">Không tải được thư viện media.</div>');
                     }
                 }
             });
@@ -2585,7 +2660,7 @@ $(function() {
             }
 
             renderPickerUploadPreview($form, input.files || files);
-            setPickerUploadStatus($form, files.length + ' ảnh đã sẵn sàng upload.', 'idle');
+            setPickerUploadStatus($form, files.length + ' ảnh sẵn sàng tải lên.', 'idle');
         }
 
         function getSelectedAlbumMediaIds() {
@@ -2721,7 +2796,7 @@ $(function() {
 
             var $button = $(this);
             $($button.data('target-input')).val('');
-            $($button.data('target-preview')).html('<span>Chưa chọn ảnh từ Media Library</span>');
+            $($button.data('target-preview')).html('<span>Chưa có ảnh đại diện</span>');
         });
 
         $(document).on('click', '[data-media-picker-upload-dropzone]', function() {
@@ -2767,7 +2842,7 @@ $(function() {
             $button.prop('disabled', true);
             setPickerUploadStatus(
                 $form,
-                '<div class="media-upload-progress"><span style="width: 0%"></span></div><strong>Đang upload 0%</strong>',
+                '<div class="media-upload-progress"><span style="width: 0%"></span></div><strong>Đang tải lên 0%</strong>',
                 'uploading'
             );
 
@@ -2792,7 +2867,7 @@ $(function() {
                             var percent = Math.round((event.loaded / event.total) * 100);
                             setPickerUploadStatus(
                                 $form,
-                                '<div class="media-upload-progress"><span style="width: ' + percent + '%"></span></div><strong>Đang upload ' + percent + '%</strong>',
+                                '<div class="media-upload-progress"><span style="width: ' + percent + '%"></span></div><strong>Đang tải lên ' + percent + '%</strong>',
                                 'uploading'
                             );
                         });
@@ -2846,7 +2921,7 @@ $(function() {
                     $form.find('[data-media-picker-upload-preview]').empty();
                     markSelectedPickerItems();
 
-                    var statusMsg = escapeHtml(response.message || 'Upload hoàn tất.');
+                    var statusMsg = escapeHtml(response.message || 'Tải lên hoàn tất.');
                     if (autoAddedCount > 0) {
                         statusMsg += ' Đã tự động thêm ' + autoAddedCount + ' ảnh vào album.';
                     } else if (imageItems.length > 0) {
@@ -2878,7 +2953,7 @@ $(function() {
                         ? '<ul><li>' + $.map(response.errors, escapeHtml).join('</li><li>') + '</li></ul>'
                         : '';
 
-                    setPickerUploadStatus($form, escapeHtml(response.message || 'Upload thất bại.') + errors, 'error');
+                    setPickerUploadStatus($form, escapeHtml(response.message || 'Tải lên thất bại.') + errors, 'error');
                 },
                 complete: function() {
                     $button.prop('disabled', false);
@@ -3082,15 +3157,15 @@ $(function() {
 // Handling the modal confirmation message.
 $(document).on('submit', 'form[data-confirmation]', function (event) {
     var $form = $(this),
-        $confirm = $($form.find('button').data('target'));
+        $confirm = $($form.data('confirm-target') || $form.find('button').data('target'));
 
     if ($confirm.data('result') !== 'yes') {
         //cancel submit event
         event.preventDefault();
 
         $confirm
-            .off('click', '#btnYes')
-            .on('click', '#btnYes', function () {
+            .off('click', '#btnYes, [data-confirm-yes]')
+            .on('click', '#btnYes, [data-confirm-yes]', function () {
                 $confirm.data('result', 'yes');
                 $form.find('input[type="submit"]').attr('disabled', 'disabled');
                 $form.submit();

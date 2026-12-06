@@ -1,33 +1,52 @@
 {% extends 'admin/layout.html.twig' %}
 
+{% block title %}Sửa “{{ category.name }}” · {{ parent() }}{% endblock %}
+
 {% block body_id 'admin_category_edit' %}
 
+{% block body_class 'adm-v2' %}
+
 {% block main %}
-    <div class="content mt-3">
-        <div class="animated fadeIn">
-            <div class="row">
-                <div class="col-lg-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <strong class="card-title">{{ 'title.edit_newscategory'|trans({'%id%': category.name}) }}</strong>
-                        </div>
-                        <div class="card-body">
-                            <!-- Credit Card -->
-                            <div id="pay-invoice">
-                                <div class="card-body">
-                                    {{ include('admin/newscategory/_form.html.twig', {
-                                        form: form,
-                                        button_label: 'action.save'|trans,
-                                        include_back_to_home_link: true,
-                                    }, with_context = false) }}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- .card -->
-                </div>
-                <!--/.col-->
+    {% set publicPath = null %}
+    {% if category.parentcat is same as('root') %}
+        {% set publicPath = path('news_category', {level1: category.url}) %}
+    {% elseif category.parentcat %}
+        {% set publicPath = path('list_category', {level1: category.parentcat.url, level2: category.url}) %}
+    {% endif %}
+
+    <div class="adm-page">
+        <nav aria-label="Đường dẫn">
+            <ol class="adm-crumbs">
+                <li><a href="{{ path('admin_news_index') }}">Tin tức</a></li>
+                <li><a href="{{ path('admin_newscategory_index') }}">Danh mục</a></li>
+                <li aria-current="page">{{ category.name }}</li>
+            </ol>
+        </nav>
+
+        <header class="adm-head">
+            <div>
+                <h1 class="adm-title">{{ category.name }}</h1>
+                <p class="adm-subtitle">
+                    {% if category.enable %}<span class="adm-status adm-status-on">Hiển thị</span>{% else %}<span class="adm-status adm-status-off">Đang ẩn</span>{% endif %}
+                    {% if publicPath %}&nbsp; <span class="adm-url">{{ publicPath }}</span>{% endif %}
+                </p>
             </div>
-        </div>
+            <div class="adm-head-actions">
+                <a href="{{ path('admin_news_list_by_category', {categoryId: category.id}) }}" class="adm-btn adm-btn-secondary">
+                    <i class="fa fa-list-ul" aria-hidden="true"></i> Bài viết trong danh mục
+                </a>
+                {% if publicPath and category.enable %}
+                    <a href="{{ publicPath }}" class="adm-btn adm-btn-secondary" target="_blank" rel="noopener">
+                        <i class="fa fa-external-link" aria-hidden="true"></i> Xem trên website
+                    </a>
+                {% endif %}
+            </div>
+        </header>
+
+        {{ include('admin/newscategory/_form.html.twig', {
+            form: form,
+            category: category,
+            is_new: false,
+        }, with_context = false) }}
     </div>
 {% endblock %}

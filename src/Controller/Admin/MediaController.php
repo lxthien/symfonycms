@@ -135,19 +135,19 @@ class MediaController extends AbstractController
                         'name' => $resolvedFolder->getName(),
                     ] : null,
                     'message' => $uploaded > 0
-                        ? 'Đã upload ' . $uploaded . ' file media.'
-                        : 'Không upload được file nào.',
+                        ? 'Đã tải lên ' . $uploaded . ' tệp media.'
+                        : 'Không tải lên được tệp nào.',
                 ], $uploaded > 0 ? 200 : 400);
             }
 
             if ($uploaded > 0 && count($errors) === 0) {
-                $this->addFlash('success', 'Đã upload ' . $uploaded . ' file media.');
+                $this->addFlash('success', 'Đã tải lên ' . $uploaded . ' tệp media.');
 
                 return $this->redirectToRoute('admin_media_index');
             }
 
             if ($uploaded > 0) {
-                $this->addFlash('warning', 'Một số file đã upload, một số file bị bỏ qua.');
+                $this->addFlash('warning', 'Đã tải lên một phần; một số tệp bị bỏ qua.');
 
                 return $this->redirectToRoute('admin_media_index');
             }
@@ -162,7 +162,7 @@ class MediaController extends AbstractController
                 'success' => false,
                 'uploaded' => 0,
                 'errors' => $this->getFormErrors($form),
-                'message' => 'Dữ liệu upload chưa hợp lệ.',
+                'message' => 'Dữ liệu tải lên chưa hợp lệ.',
             ], 400);
         }
 
@@ -191,11 +191,11 @@ class MediaController extends AbstractController
             if ($request->isXmlHttpRequest()) {
                 return new JsonResponse([
                     'success' => true,
-                    'message' => 'Media đã được cập nhật.',
+                    'message' => 'Đã lưu thông tin media.',
                 ]);
             }
 
-            $this->addFlash('success', 'Media đã được cập nhật.');
+            $this->addFlash('success', 'Đã lưu thông tin media.');
 
             return $this->redirectToRoute('admin_media_index');
         }
@@ -229,7 +229,7 @@ class MediaController extends AbstractController
 
         $mediaLibrary->delete($media);
 
-        $this->addFlash('success', 'Media đã được xóa.');
+        $this->addFlash('success', 'Đã xoá tệp media.');
 
         return $this->redirectToRoute('admin_media_index');
     }

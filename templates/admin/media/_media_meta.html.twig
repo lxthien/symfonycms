@@ -1,0 +1,21 @@
+{# Ảnh xem trước + thông số kỹ thuật của một media (giao diện admin v2). Biến: media #}
+<figure class="adm-media-preview media-edit-preview">
+    {% if media.isImage() %}
+        <img src="{{ asset(media.path) }}" alt="{{ media.alt ?: media.originalName }}">
+    {% else %}
+        <span class="media-file-icon"><i class="fa fa-file-pdf-o" aria-hidden="true"></i></span>
+    {% endif %}
+</figure>
+<dl class="adm-publish-meta adm-media-meta-list">
+    <div><dt>Tên tệp</dt><dd title="{{ media.originalName }}">{{ media.originalName }}</dd></div>
+    <div><dt>Kích thước</dt><dd>{{ media.width and media.height ? media.width ~ ' × ' ~ media.height ~ ' px' : '—' }}</dd></div>
+    <div><dt>Dung lượng</dt><dd>{{ (media.size / 1024)|number_format(1, ',', '.') }} KB</dd></div>
+    <div><dt>Bản WebP</dt><dd>{{ media.webpPath ? 'Có' : 'Chưa có' }}</dd></div>
+</dl>
+<div class="adm-copy-field">
+    <label for="adm-media-url-{{ media.id }}">Đường dẫn tệp</label>
+    <div class="adm-copy-row">
+        <input type="text" id="adm-media-url-{{ media.id }}" class="form-control adm-code" value="{{ asset(media.path) }}" readonly data-adm-copy-source>
+        <button type="button" class="adm-btn adm-btn-secondary adm-btn-sm" data-adm-copy="#adm-media-url-{{ media.id }}">Sao chép</button>
+    </div>
+</div>

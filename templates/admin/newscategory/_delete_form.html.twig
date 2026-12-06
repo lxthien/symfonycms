@@ -1,8 +1,21 @@
-{{ include('admin/common/_delete_post_confirmation.html.twig', {'id': category.id }) }}
-
-<form action="{{ url('admin_newscategory_delete', {id: category.id}) }}" method="post" data-confirmation="true" id="delete-form">
-    <input type="hidden" name="token" value="{{ csrf_token('delete') }}" />
-    <button type="submit" data-toggle="modal" data-target="#confirmationModal{{category.id}}">
-        <i class="fa fa-trash" aria-hidden="true"></i>
-    </button>
+{#
+    Form xoá một danh mục. Xác nhận qua modal dùng chung #adm-delete-modal
+    (admin.js: handler `form[data-confirmation]`).
+    - variant 'icon' (mặc định): nút icon trong bảng danh sách
+    - variant 'hidden': chỉ có form, nút bấm nằm nơi khác và trỏ tới bằng thuộc tính form="…"
+#}
+{% set variant = variant|default('icon') %}
+<form action="{{ url('admin_newscategory_delete', {id: category.id}) }}"
+      method="post"
+      id="adm-delete-form-{{ category.id }}"
+      data-confirmation="true"
+      data-confirm-target="#adm-delete-modal"
+      data-confirm-name="{{ category.name }}"
+      {% if variant == 'hidden' %}hidden{% endif %}>
+    <input type="hidden" name="token" value="{{ csrf_token('delete') }}">
+    {% if variant == 'icon' %}
+        <button type="submit" class="adm-icon-btn is-danger" title="Xoá" aria-label="Xoá danh mục {{ category.name }}">
+            <i class="fa fa-trash-o" aria-hidden="true"></i>
+        </button>
+    {% endif %}
 </form>

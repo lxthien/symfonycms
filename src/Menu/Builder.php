@@ -129,6 +129,11 @@ class Builder implements ContainerAwareInterface
             'routeParameters' => ['level1' => 'xin-giay-phep-xay-dung']
         ]);
 
+        $menu['Xây dựng']->addChild('Dịch vụ hoàn công nhà ở', [
+            'route' => 'news_category',
+            'routeParameters' => ['level1' => 'dich-vu-hoan-cong']
+        ]);
+
         $menu['Xây dựng']->addChild('Tính chi phí xây dựng online', [
             'route' => 'caculator_cost_construction'
         ]);

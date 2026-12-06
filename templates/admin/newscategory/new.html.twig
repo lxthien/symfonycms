@@ -1,36 +1,32 @@
 {% extends 'admin/layout.html.twig' %}
 
+{% block title %}Thêm danh mục · {{ parent() }}{% endblock %}
+
 {% block body_id 'admin_post_new' %}
 
-{% block body_class 'admin_new new' %}
+{% block body_class 'admin_new new adm-v2' %}
 
 {% block main %}
-    <div class="content mt-3">
-        <div class="animated fadeIn">
-            <div class="row">
-                <div class="col-lg-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <strong class="card-title">{{ 'title.newscategory_new'|trans }}</strong>
-                        </div>
-                        <div class="card-body">
-                            <div id="pay-invoice">
-                                <div class="card-body">
-                                    {{ include('admin/newscategory/_form.html.twig', {
-                                        form: form,
-                                        button_label: 'label.create_newscategory'|trans,
-                                        include_back_to_home_link: true,
-                                    }, with_context = false) }}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- .card -->
-                </div>
-                <!--/.col-->
+    <div class="adm-page">
+        <nav aria-label="Đường dẫn">
+            <ol class="adm-crumbs">
+                <li><a href="{{ path('admin_news_index') }}">Tin tức</a></li>
+                <li><a href="{{ path('admin_newscategory_index') }}">Danh mục</a></li>
+                <li aria-current="page">Thêm mới</li>
+            </ol>
+        </nav>
+
+        <header class="adm-head">
+            <div>
+                <h1 class="adm-title">Thêm danh mục tin tức</h1>
+                <p class="adm-subtitle">Nhấn Ctrl + S để lưu nhanh.</p>
             </div>
-        </div>
-        <!-- .animated -->
+        </header>
+
+        {{ include('admin/newscategory/_form.html.twig', {
+            form: form,
+            category: category,
+            is_new: true,
+        }, with_context = false) }}
     </div>
-    <!-- .content -->
 {% endblock %}

@@ -1,115 +1,180 @@
 {% extends 'admin/layout.html.twig' %}
 
+{% block title %}Danh mục tin tức · {{ parent() }}{% endblock %}
+
 {% block body_id 'admin_category_index' %}
 
-{% block main %}
-    <div class="content mt-3">
-        <div class="animated fadeIn">
-            <div class="row">
-                <div class="col-md-3">
-                    <div class="card add">
-                        <div class="card-body">
-                            <div class="stat-widget-one">
-                                <a href="{{ path('admin_newscategory_new') }}">
-                                    <div class="stat-icon dib">
-                                        <i class="ti-plus text-success border-success"></i>
-                                    </div>
-                                    <div class="stat-content dib">
-                                        <div class="stat-text text-success">{{ 'menu.add_new'|trans }}</div>
-                                    </div>
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-md-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <strong class="card-title">{{ 'title.categories'|trans }}</strong>
-                            <span class="badge badge-primary">{{ totalCategories }}</span>
-                        </div>
-                        <div class="card-body">
-                            <table class="table table-striped table-bordered admin-list-table category-tree-table">
-                                <colgroup>
-                                    <col class="category-tree-col-name">
-                                    <col class="category-tree-col-parent">
-                                    <col class="category-tree-col-url">
-                                    <col class="category-tree-col-status">
-                                    <col class="category-tree-col-date">
-                                    <col class="category-tree-col-date">
-                                    <col class="category-tree-col-actions">
-                                </colgroup>
-                                <thead>
-                                    <tr>
-                                        <th>{{ 'label.name'|trans }}</th>
-                                        <th>{{ 'label.parentcat'|trans }}</th>
-                                        <th>{{ 'label.url'|trans }}</th>
-                                        <th class="text-center">Status</th>
-                                        <th>{{ 'label.published_at'|trans }}</th>
-                                        <th>{{ 'Updated' }}</th>
-                                        <th class="text-center">{{ 'label.actions'|trans }}</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {% for item in categoryTree %}
-                                        {% set row = item.category %}
-                                        <tr class="{{ item.depth == 0 ? 'category-tree-parent' : 'category-tree-child' }}">
-                                            <td class="category-tree-name">
-                                                <span class="category-tree-indent" style="--category-depth: {{ item.depth > 0 ? item.depth - 1 : 0 }}"></span>
-                                                {% if item.depth > 0 %}
-                                                    <i class="fa fa-file-text category-tree-file" aria-hidden="true"></i>
-                                                {% else %}
-                                                    <i class="fa fa-folder category-tree-folder" aria-hidden="true"></i>
-                                                {% endif %}
-                                                <a class="btn-link" href="{{ path('admin_news_list_by_category', {categoryId: row.id}) }}">{{ row.getName() }}</a>
-                                            </td>
-                                            <td>
-                                                {% if item.parent %}
-                                                    {{ item.parent.name }}
-                                                {% else %}
-                                                    <span class="text-muted">-</span>
-                                                {% endif %}
-                                            </td>
-                                            <td>
-                                                <code>{{ row.getUrl() }}</code>
-                                            </td>
-                                            <td class="text-center">
-                                                {% if item.hasCycle %}
-                                                    <span class="badge badge-danger">Cycle</span>
-                                                {% elseif item.isOrphan %}
-                                                    <span class="badge badge-warning">Orphan</span>
-                                                {% elseif row.getEnable() %}
-                                                    <span class="badge badge-success">Online</span>
-                                                {% else %}
-                                                    <span class="badge badge-secondary">Offline</span>
-                                                {% endif %}
-                                            </td>
-                                            <td>{{ row.getCreatedAt() | localizeddate('medium', 'none', null, 'Asia/Ho_Chi_Minh', 'd/M/YYYY') }}</td>
-                                            <td>{{ row.getUpdatedAt() | localizeddate('medium', 'none', null, 'Asia/Ho_Chi_Minh', 'd/M/YYYY') }}</td>
-                                            <td class="text-center">
-                                                <div class="item-actions">
-                                                    <a href="{{ path('admin_newscategory_edit', {id: row.id}) }}" class="btn-sm btn-edit" title="Edit">
-                                                        <i class="fa fa-edit" aria-hidden="true"></i>
-                                                    </a>
+{% block body_class 'adm-v2' %}
 
-                                                    {{ include('admin/newscategory/_delete_form.html.twig', {category: row}, with_context = false) }}
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    {% else %}
-                                        <tr>
-                                            <td colspan="7" class="text-center text-muted">Chưa có danh mục.</td>
-                                        </tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
+{% block main %}
+    {% set onlineCount = categoryTree|filter(i => not i.hasCycle and not i.isOrphan and i.category.enable)|length %}
+    {% set issueCount = categoryTree|filter(i => i.hasCycle or i.isOrphan)|length %}
+    {% set offlineCount = totalCategories - onlineCount - issueCount %}
+
+    <div class="adm-page">
+        <nav aria-label="Đường dẫn">
+            <ol class="adm-crumbs">
+                <li><a href="{{ path('admin_news_index') }}">Tin tức</a></li>
+                <li aria-current="page">Danh mục</li>
+            </ol>
+        </nav>
+
+        <header class="adm-head">
+            <div>
+                <h1 class="adm-title">Danh mục tin tức</h1>
+                <p class="adm-subtitle">
+                    <strong>{{ totalCategories }}</strong> danh mục · {{ onlineCount }} đang hiển thị · {{ offlineCount }} đang ẩn{% if issueCount > 0 %} · <strong>{{ issueCount }}</strong> cần kiểm tra cấu trúc{% endif %}
+                </p>
             </div>
+            <div class="adm-head-actions">
+                <a href="{{ path('admin_newscategory_new') }}" class="adm-btn adm-btn-primary">
+                    <i class="fa fa-plus" aria-hidden="true"></i> Thêm danh mục
+                </a>
+            </div>
+        </header>
+
+        {% if categoryTree is not empty %}
+            <div class="adm-toolbar" data-adm-filter>
+                <div class="adm-search">
+                    <label for="adm-category-search" class="sr-only">Tìm danh mục theo tên hoặc URL</label>
+                    <i class="fa fa-search" aria-hidden="true"></i>
+                    <input type="search" id="adm-category-search" class="form-control" placeholder="Tìm theo tên hoặc URL…" autocomplete="off" data-adm-filter-input>
+                </div>
+
+                <div class="adm-segment" role="group" aria-label="Lọc theo trạng thái">
+                    <button type="button" aria-pressed="true" data-adm-filter-status="all">Tất cả<span>{{ totalCategories }}</span></button>
+                    <button type="button" aria-pressed="false" data-adm-filter-status="on">Đang hiển thị<span>{{ onlineCount }}</span></button>
+                    <button type="button" aria-pressed="false" data-adm-filter-status="off">Đang ẩn<span>{{ offlineCount }}</span></button>
+                    {% if issueCount > 0 %}
+                        <button type="button" aria-pressed="false" data-adm-filter-status="issue">Cần kiểm tra<span>{{ issueCount }}</span></button>
+                    {% endif %}
+                </div>
+
+                <p class="adm-result-note" aria-live="polite" data-adm-filter-note></p>
+            </div>
+        {% endif %}
+
+        <div class="adm-table-wrap">
+            <table class="adm-table">
+                <caption class="sr-only">Cây danh mục tin tức, danh mục con hiển thị thụt lề bên dưới danh mục cha</caption>
+                <colgroup>
+                    <col class="col-img">
+                    <col class="col-name">
+                    <col class="col-url">
+                    <col class="col-status">
+                    <col class="col-date">
+                    <col class="col-actions">
+                </colgroup>
+                <thead>
+                    <tr>
+                        <th scope="col"><span class="sr-only">Ảnh đại diện</span></th>
+                        <th scope="col">Tên danh mục</th>
+                        <th scope="col">Đường dẫn</th>
+                        <th scope="col">Trạng thái · SEO</th>
+                        <th scope="col">Cập nhật</th>
+                        <th scope="col" class="is-right">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in categoryTree %}
+                        {% set row = item.category %}
+                        {% if item.hasCycle or item.isOrphan %}
+                            {% set rowStatus = 'issue' %}
+                        {% elseif row.enable %}
+                            {% set rowStatus = 'on' %}
+                        {% else %}
+                            {% set rowStatus = 'off' %}
+                        {% endif %}
+
+                        {% set publicPath = null %}
+                        {% if rowStatus == 'on' %}
+                            {% if item.depth == 0 and not item.parent %}
+                                {% set publicPath = path('news_category', {level1: row.url}) %}
+                            {% elseif item.depth == 1 and item.parent %}
+                                {% set publicPath = path('list_category', {level1: item.parent.url, level2: row.url}) %}
+                            {% endif %}
+                        {% endif %}
+
+                        <tr class="{{ item.depth == 0 ? 'is-root' : 'is-child' }}"
+                            data-adm-row
+                            data-id="{{ row.id }}"
+                            data-parent="{{ item.parent ? item.parent.id : '' }}"
+                            data-status="{{ rowStatus }}"
+                            data-search="{{ (row.name ~ ' ' ~ row.url)|lower }}">
+                            <td class="cell-img">
+                                {% set thumb = row.images ? vich_uploader_asset(row, 'imageFile') : null %}
+                                {% if thumb %}
+                                    <img class="adm-thumb" src="{{ thumb|imagine_filter('admin_thumb') }}" alt="" width="44" height="44" loading="lazy">
+                                {% else %}
+                                    <span class="adm-thumb adm-thumb-empty" title="Chưa có ảnh đại diện"><i class="fa fa-picture-o" aria-hidden="true"></i><span class="sr-only">Chưa có ảnh</span></span>
+                                {% endif %}
+                            </td>
+                            <td class="cell-name">
+                                <div class="adm-cat-name" style="--depth: {{ item.depth > 0 ? item.depth - 1 : 0 }}">
+                                    {% if item.depth > 0 %}<span class="adm-tree-mark" aria-hidden="true"></span>{% endif %}
+                                    <div class="adm-cat-text">
+                                        <a class="adm-cat-link" href="{{ path('admin_newscategory_edit', {id: row.id}) }}">{{ row.name }}</a>
+                                        <span class="adm-cat-meta">
+                                            {% if item.parent %}Thuộc {{ item.parent.name }}{% else %}Danh mục gốc{% endif %}{% if item.childrenCount > 0 %} · {{ item.childrenCount }} danh mục con{% endif %}
+                                        </span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="cell-url"><span class="adm-url">{{ row.url }}</span></td>
+                            <td class="cell-status">
+                                {% if item.hasCycle %}
+                                    <span class="adm-status adm-status-danger" title="Danh mục cha trỏ vòng lại chính nó">Lặp vòng</span>
+                                {% elseif item.isOrphan %}
+                                    <span class="adm-status adm-status-warn" title="Danh mục cha không còn tồn tại">Mất danh mục cha</span>
+                                {% elseif row.enable %}
+                                    <span class="adm-status adm-status-on">Hiển thị</span>
+                                {% else %}
+                                    <span class="adm-status adm-status-off">Đang ẩn</span>
+                                {% endif %}
+                                <span class="adm-seo-flags">
+                                    <span class="adm-flag {{ row.isIndex ? 'is-on' : 'is-off' }}" title="{{ row.isIndex ? 'Cho Google lập chỉ mục' : 'Chặn lập chỉ mục (noindex)' }}">{{ row.isIndex ? 'index' : 'noindex' }}</span>
+                                    <span class="adm-flag {{ row.isFollow ? 'is-on' : 'is-off' }}" title="{{ row.isFollow ? 'Cho Google theo liên kết' : 'Không theo liên kết (nofollow)' }}">{{ row.isFollow ? 'follow' : 'nofollow' }}</span>
+                                </span>
+                            </td>
+                            <td class="cell-date-updated"><span class="adm-date">{{ row.updatedAt|localizeddate('medium', 'none', null, 'Asia/Ho_Chi_Minh', 'dd/MM/yyyy') }}</span></td>
+                            <td class="cell-actions">
+                                <div class="adm-row-actions">
+                                    <a href="{{ path('admin_newscategory_edit', {id: row.id}) }}" class="adm-icon-btn" title="Sửa" aria-label="Sửa danh mục {{ row.name }}">
+                                        <i class="fa fa-pencil" aria-hidden="true"></i>
+                                    </a>
+                                    <a href="{{ path('admin_news_list_by_category', {categoryId: row.id}) }}" class="adm-icon-btn" title="Bài viết trong danh mục" aria-label="Xem bài viết thuộc {{ row.name }}">
+                                        <i class="fa fa-list-ul" aria-hidden="true"></i>
+                                    </a>
+                                    {% if publicPath %}
+                                        <a href="{{ publicPath }}" class="adm-icon-btn" target="_blank" rel="noopener" title="Mở trên website" aria-label="Mở {{ row.name }} trên website (tab mới)">
+                                            <i class="fa fa-external-link" aria-hidden="true"></i>
+                                        </a>
+                                    {% endif %}
+                                    {{ include('admin/newscategory/_delete_form.html.twig', {category: row}, with_context = false) }}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            {% if categoryTree is empty %}
+                <div class="adm-empty">
+                    <h2>Chưa có danh mục nào</h2>
+                    <p>Tạo danh mục đầu tiên để bắt đầu phân loại bài viết.</p>
+                    <a href="{{ path('admin_newscategory_new') }}" class="adm-btn adm-btn-primary">
+                        <i class="fa fa-plus" aria-hidden="true"></i> Thêm danh mục
+                    </a>
+                </div>
+            {% else %}
+                <div class="adm-empty adm-filter-empty" data-adm-filter-empty>
+                    <h2>Không có danh mục khớp bộ lọc</h2>
+                    <p>Thử từ khoá khác hoặc chọn lại trạng thái “Tất cả”.</p>
+                    <button type="button" class="adm-btn adm-btn-secondary" data-adm-filter-reset>Xoá bộ lọc</button>
+                </div>
+            {% endif %}
         </div>
-        <!-- .animated -->
     </div>
+
+    {{ include('admin/newscategory/_delete_modal.html.twig') }}
 {% endblock %}

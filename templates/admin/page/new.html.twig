@@ -1,34 +1,33 @@
 {% extends 'admin/layout.html.twig' %}
 
+{% block title %}Thêm trang · {{ parent() }}{% endblock %}
+
 {% block body_id 'admin_post_new' %}
 
-{% block body_class 'admin_new new' %}
+{% block body_class 'admin_new new adm-v2' %}
 
 {% block main %}
-    <div class="content mt-3">
-        <div class="animated fadeIn">
-            <div class="row">
-                <div class="col-lg-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <strong class="card-title">{{ 'title.page_new'|trans }}</strong>
-                        </div>
-                        <div class="card-body">
-                            <div id="pay-invoice">
-                                <div class="card-body">
-                                    {{ include('admin/page/_form.html.twig', {
-                                        object: object,
-                                        form: form,
-                                        button_label: 'label.create_news'|trans,
-                                        include_back_to_home_link: true,
-                                        album_json: album_json|default('[]'),
-                                    }, with_context = false) }}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+    <div class="adm-page">
+        <nav aria-label="Đường dẫn">
+            <ol class="adm-crumbs">
+                <li><a href="{{ path('admin_page_index') }}">Trang</a></li>
+                <li aria-current="page">Thêm trang</li>
+            </ol>
+        </nav>
+
+        <header class="adm-head">
+            <div>
+                <h1 class="adm-title">Thêm trang</h1>
+                <p class="adm-subtitle">Trang tĩnh như Giới thiệu, Bảng giá, Quy trình; có thể đặt dưới một trang cha.</p>
             </div>
-        </div>
+        </header>
+
+        {{ include('admin/news/_form.html.twig', {
+            kind: 'page',
+            is_new: true,
+            object: object,
+            form: form,
+            album_json: album_json|default('[]'),
+        }, with_context = false) }}
     </div>
 {% endblock %}

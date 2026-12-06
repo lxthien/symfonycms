@@ -164,15 +164,15 @@
             </trans-unit>
             <trans-unit id="action.created_successfully">
                 <source>action.created_successfully</source>
-                <target>Created successfully</target>
+                <target>Đã tạo thành công.</target>
             </trans-unit>
             <trans-unit id="action.updated_successfully">
                 <source>action.updated_successfully</source>
-                <target>Updated successfully</target>
+                <target>Đã lưu thay đổi.</target>
             </trans-unit>
             <trans-unit id="action.deleted_successfully">
                 <source>action.deleted_successfully</source>
-                <target>Deleted successfully</target>
+                <target>Đã xoá thành công.</target>
             </trans-unit>
 
             <!-- Label -->
@@ -292,7 +292,7 @@
             </trans-unit>
             <trans-unit id="newscategory.created_successfully">
                 <source>newscategory.created_successfully</source>
-                <target>News Category created successfully!</target>
+                <target>Đã tạo danh mục tin tức.</target>
             </trans-unit>
             <trans-unit id="title.newscategory_new">
                 <source>title.newscategory_new</source>
@@ -312,11 +312,11 @@
             </trans-unit>
             <trans-unit id="newscategory.updated_successfully">
                 <source>newscategory.updated_successfully</source>
-                <target>News Category updated successfully!</target>
+                <target>Đã cập nhật danh mục tin tức.</target>
             </trans-unit>
             <trans-unit id="newscategory.deleted_successfully">
                 <source>newscategory.deleted_successfully</source>
-                <target>News Category deleted successfully!</target>
+                <target>Đã xoá danh mục tin tức.</target>
             </trans-unit>
 
             <!-- Posts -->
